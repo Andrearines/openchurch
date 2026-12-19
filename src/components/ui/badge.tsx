@@ -1,6 +1,6 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 
-type Tone = 'primary' | 'secondary' | 'tertiary' | 'neutral';
+type Tone = 'primary' | 'secondary' | 'tertiary' | 'neutral' | 'success' | 'warning' | 'danger';
 
 interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   tone?: Tone;
@@ -9,9 +9,12 @@ interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 
 const TONES: Record<Tone, string> = {
   primary: 'bg-primary-soft text-primary',
-  secondary: 'bg-secondary/20 text-tertiary',
-  tertiary: 'bg-tertiary/15 text-tertiary',
-  neutral: 'bg-surface-2 text-ink-2',
+  secondary: 'bg-accent/15 text-ink dark:text-accent',
+  tertiary: 'bg-surface-2 text-ink-2',
+  neutral: 'border border-line text-ink-2',
+  success: 'bg-success/15 text-ink dark:text-success',
+  warning: 'bg-warning/15 text-ink dark:text-warning',
+  danger: 'border border-danger/40 bg-surface text-danger',
 };
 
 export function Badge({ tone = 'neutral', className = '', children, ...props }: BadgeProps) {

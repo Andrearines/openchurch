@@ -23,20 +23,24 @@ export function InputField({
     .join(' ');
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex min-w-0 flex-col gap-1.5">
       <label htmlFor={inputId} className="text-label-md text-ink">
         {label}
       </label>
-      <div className="relative flex items-center">
+      <div className="relative flex min-w-0 items-center">
         <input
           id={inputId}
           name={name}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy || undefined}
-          className={`w-full rounded border border-line bg-surface-2 px-3.5 py-2.5 text-body-md text-ink placeholder:text-ink-2 transition-colors duration-state-change ease-state-change focus:border-primary focus:bg-surface focus:outline-none focus:ring-1 focus:ring-primary ${error ? 'border-danger' : ''} ${className}`}
+          className={`min-h-11 w-full rounded border border-line bg-surface-2 px-3.5 py-2.5 text-body-md text-ink placeholder:text-ink-2 transition-colors duration-state-change ease-state-change focus:border-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary ${error ? 'border-danger' : ''} ${trailing ? 'pr-11' : ''} ${className}`}
           {...props}
         />
-        {trailing ? <span className="absolute right-3 text-ink-2">{trailing}</span> : null}
+        {trailing ? (
+          <span className="absolute right-3 flex h-11 w-11 items-center justify-center text-ink-2">
+            {trailing}
+          </span>
+        ) : null}
       </div>
       {hint ? (
         <p id={`${inputId}-hint`} className="text-body-sm text-ink-2">

@@ -14,7 +14,7 @@ export function SectionHeader({ title, id, count, description }: SectionHeaderPr
             {title}
           </h2>
           {count !== undefined ? (
-            <span className="shrink-0 rounded-full bg-primary-soft px-2.5 py-0.5 text-label-md tabular-nums text-on-primary-soft">
+            <span className="shrink-0 rounded-full bg-primary-soft px-2.5 py-0.5 text-label-md tabular-nums text-primary">
               {count}
             </span>
           ) : null}

@@ -1,3 +1,4 @@
+import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { LogoutButton } from '@/features/auth/presentation/logout-button';
 import { scopeLabel, type ActiveScope } from '../domain/active-scope';
 import { BrandMark } from './brand-mark';
@@ -13,7 +14,7 @@ interface AppBarProps {
 
 export function AppBar({ churchName, logoUrl, userName, scope, allowedScopes }: AppBarProps) {
   return (
-    <header className="flex min-w-0 items-center justify-between gap-gutter-md overflow-hidden border-b border-line bg-surface px-gutter-lg py-gutter-md">
+    <header className="flex min-w-0 flex-wrap items-center justify-between gap-gutter-sm border-b border-line bg-surface px-gutter-lg py-gutter-sm">
       <div className="min-w-0 md:hidden">
         <BrandMark name={churchName} logoUrl={logoUrl} size={28} />
       </div>
@@ -23,20 +24,21 @@ export function AppBar({ churchName, logoUrl, userName, scope, allowedScopes }: 
         </p>
         <p className="text-body-sm text-ink">Bienvenida de nuevo</p>
       </div>
-      <div className="flex min-w-0 items-center gap-gutter-sm">
-        <ScopePicker scope={scope} allowedScopes={allowedScopes} />
+      <div className="flex min-w-0 shrink-0 flex-wrap items-center justify-end gap-gutter-sm">
+        <ScopePicker scope={scope} allowedScopes={allowedScopes} className="min-h-11" />
         <span
-          className="max-w-[14rem] truncate rounded-full bg-primary-soft px-3 py-1.5 text-label-sm text-primary"
+          className="hidden max-w-[14rem] truncate rounded-full bg-primary-soft px-3 py-1.5 text-label-sm text-primary sm:inline-block"
           title={userName}
         >
           {userName}
         </span>
         <span
           aria-hidden="true"
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-tertiary text-on-tertiary font-label text-label-md"
+          className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-tertiary text-on-tertiary font-label text-label-md sm:flex"
         >
           {userName.trim().charAt(0).toUpperCase() || 'A'}
         </span>
+        <ThemeToggle />
         <LogoutButton />
       </div>
     </header>
