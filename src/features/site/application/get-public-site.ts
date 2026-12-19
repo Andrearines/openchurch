@@ -1,8 +1,11 @@
 import {
+  PrismaPublicSiteImageRepository,
   PrismaPublicSiteRepository,
+  type PublicSiteImageRepository,
   type PublicSiteRepository,
 } from '../data/public-site-repository';
 import type { PublicSede, PublicSite } from '../domain/public-site';
+import { groupSiteImages, type SiteImageGalleries } from '../domain/site-image';
 
 export interface PublicSedeSite {
   sede: PublicSede;
@@ -18,6 +21,12 @@ export async function getPublicSite(
   if (!church) return null;
 
   return { ...church, sedes: await repository.listSedes() };
+}
+
+export async function getSiteImageGalleries(
+  repository: PublicSiteImageRepository = new PrismaPublicSiteImageRepository(),
+): Promise<SiteImageGalleries> {
+  return groupSiteImages(await repository.list());
 }
 
 export async function getPublicSiteForSede(

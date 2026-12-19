@@ -4,7 +4,7 @@ import { parseRange } from '@/features/storage/domain/file-storage-repository';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const SAFE_KEY = /^(logos|posts|sermons|events|projects)\/[A-Za-z0-9._-]+$/;
+const SAFE_KEY = /^(logos|posts|sermons|events|projects|site)\/[A-Za-z0-9._-]+$/;
 
 export async function GET(request: Request, { params }: { params: Promise<{ key: string[] }> }) {
   const { key } = await params;
@@ -21,6 +21,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ key:
       'Content-Length': String(object.body.length),
       'Accept-Ranges': 'bytes',
       'Cache-Control': 'public, max-age=3600',
+      'X-Content-Type-Options': 'nosniff',
     });
     if (object.contentRange) headers.set('Content-Range', object.contentRange);
 

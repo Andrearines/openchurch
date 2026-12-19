@@ -26,6 +26,24 @@ describe('ThemeToggle', () => {
     const button = screen.getByRole('button', { name: 'Tema oscuro activo. Cambiar a tema claro' });
     expect(button).toHaveAttribute('aria-pressed', 'true');
     expect(button.className).toContain('h-11 w-11');
+    expect(button.querySelector('svg.lucide-sun')).not.toBeNull();
+    expect(button.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('el icono acompaña al estado del tema sin sustituir el nombre accesible', () => {
+    document.documentElement.setAttribute('data-theme', 'light');
+
+    const { container } = render(<ThemeToggle />);
+    const button = screen.getByRole('button', { name: 'Tema claro activo. Cambiar a tema oscuro' });
+    expect(container.querySelector('svg.lucide-moon')).not.toBeNull();
+    expect(button).toHaveAttribute('title', 'Tema claro activo. Cambiar a tema oscuro');
+
+    fireEvent.click(button);
+    expect(container.querySelector('svg.lucide-sun')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Tema oscuro activo. Cambiar a tema claro' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
   });
 
   it('alterna el tema, persiste la elección y aplica/retira la guardia', async () => {

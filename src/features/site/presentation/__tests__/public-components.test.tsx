@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { makeSite, sedeFixture } from '../../__tests__/fixtures';
+import type { PublicSiteImage } from '../../domain/site-image';
 import { ContactFooter } from '../contact-footer';
 import { Hero } from '../hero';
 import { PublicHeader } from '../public-header';
@@ -17,6 +18,15 @@ describe('componentes del sitio público', () => {
     expect(screen.getByRole('link', { name: 'Ofrendas' })).toHaveAttribute('href', '/web/ofrendar');
   });
 
+  it('sin logo muestra la marca con Church en vez de una inicial', () => {
+    const { container } = render(<PublicHeader name="Iglesia Gracia" logoUrl={null} />);
+
+    expect(screen.getByText('Iglesia Gracia')).toBeVisible();
+    expect(container.querySelector('svg.lucide-church')).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('span[aria-hidden="true"]')?.textContent).toBe('');
+  });
+
   it('el hero muestra el nombre real y enlaza a las sedes', () => {
     render(<Hero name="Iglesia Gracia" sedeCount={1} />);
 
@@ -25,6 +35,29 @@ describe('componentes del sitio público', () => {
       'href',
       '/web#sedes',
     );
+  });
+
+  it('el hero muestra la primera imagen global con su alt y un placeholder si no hay', () => {
+    const image: PublicSiteImage = {
+      id: 'hero-1',
+      slot: 'hero',
+      objectKey: 'site/hero.png',
+      mime: 'image/png',
+      alt: 'Templo principal por dentro',
+      position: 0,
+      url: '/api/assets/site/hero.png',
+    };
+    const { rerender } = render(<Hero name="Iglesia Gracia" sedeCount={1} image={image} />);
+
+    expect(screen.getByAltText('Templo principal por dentro')).toHaveAttribute(
+      'src',
+      '/api/assets/site/hero.png',
+    );
+
+    rerender(<Hero name="Iglesia Gracia" sedeCount={1} />);
+    expect(screen.queryByRole('img', { name: 'Templo principal por dentro' })).toBeNull();
+    expect(screen.getByText('Imagen de Iglesia Gracia')).toBeVisible();
+    expect(screen.getByText('Sin imagen todavía')).toBeVisible();
   });
 
   it('los módulos sin datos dicen Próximamente sin títulos de ejemplo', () => {

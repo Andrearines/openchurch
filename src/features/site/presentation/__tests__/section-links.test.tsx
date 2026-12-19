@@ -1,5 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import {
+  emptySiteImageGalleries,
+  type PublicSiteImage,
+  type SiteImageGalleries,
+} from '../../domain/site-image';
 import { SectionLinks } from '../section-links';
 
 describe('SectionLinks', () => {
@@ -46,5 +51,26 @@ describe('SectionLinks', () => {
       'href',
       '/web/proyectos',
     );
+  });
+
+  it('muestra la primera imagen ordenada de cada galería global con su alt', () => {
+    const image: PublicSiteImage = {
+      id: 'blog-1',
+      slot: 'blog',
+      objectKey: 'site/blog.png',
+      mime: 'image/png',
+      alt: 'Artículo destacado de la comunidad',
+      position: 0,
+      url: '/api/assets/site/blog.png',
+    };
+    const galleries: SiteImageGalleries = { ...emptySiteImageGalleries(), blog: [image] };
+
+    render(<SectionLinks galleries={galleries} />);
+
+    expect(screen.getByAltText('Artículo destacado de la comunidad')).toHaveAttribute(
+      'src',
+      '/api/assets/site/blog.png',
+    );
+    expect(screen.getAllByText('Sin imagen todavía')).toHaveLength(3);
   });
 });

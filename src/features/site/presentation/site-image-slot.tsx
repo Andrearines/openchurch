@@ -1,0 +1,272 @@
+'use client';
+
+import { Button } from '@/components/ui/button';
+import { InputField } from '@/components/ui/input-field';
+import { ArrowDown, ArrowUp, ImagePlus, Trash2 } from 'lucide-react';
+import { useActionState, useEffect, useRef, useState, type ChangeEvent } from 'react';
+import {
+  INITIAL_SITE_IMAGE_STATE,
+  deleteSiteImageAction,
+  reorderSiteImagesAction,
+  updateSiteImageAction,
+  uploadSiteImageAction,
+} from '../actions/site-image-actions';
+import { siteImageUrl, type SiteImage, type SiteImageSlotInfo } from '../domain/site-image';
+
+interface SiteImageSlotProps {
+  slot: SiteImageSlotInfo;
+  images: readonly SiteImage[];
+}
+
+interface SiteImageItemProps {
+  image: SiteImage;
+  index: number;
+  total: number;
+  canMoveUp: boolean;
+  canMoveDown: boolean;
+  onMoveUp: () => void;
+  onMoveDown: () => void;
+}
+
+function Feedback({ state }: { state: { error: string | null; success: string | null } }) {
+  return (
+    <>
+      {state.error ? (
+        <p role="alert" className="text-body-sm text-danger">
+          {state.error}
+        </p>
+      ) : null}
+      {state.success ? (
+        <p role="status" className="text-body-sm text-success">
+          {state.success}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
+function SiteImageItem({
+  image,
+  index,
+  total,
+  canMoveUp,
+  canMoveDown,
+  onMoveUp,
+  onMoveDown,
+}: SiteImageItemProps) {
+  const [altState, altAction, altPending] = useActionState(
+    updateSiteImageAction,
+    INITIAL_SITE_IMAGE_STATE,
+  );
+  const [deleteState, deleteAction, deletePending] = useActionState(
+    deleteSiteImageAction,
+    INITIAL_SITE_IMAGE_STATE,
+  );
+  const [confirming, setConfirming] = useState(false);
+
+  return (
+    <li className="flex min-w-0 flex-col gap-gutter-md rounded border border-line bg-surface p-gutter-md sm:flex-row">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={siteImageUrl(image.objectKey)}
+        alt={image.alt}
+        className="h-32 w-full min-w-0 shrink-0 rounded border border-[#3A424B] bg-[#2A3037] object-cover sm:w-40"
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-gutter-sm">
+        <p className="text-label-md tabular-nums text-ink-2">{`${index + 1} de ${total}`}</p>
+        <form action={altAction} className="flex min-w-0 flex-wrap items-end gap-gutter-sm">
+          <input type="hidden" name="imageId" value={image.id} />
+          <InputField
+            id={`alt-${image.id}`}
+            label={`Descripción de la imagen ${index + 1}`}
+            name="alt"
+            defaultValue={image.alt}
+            required
+            className="min-w-0 flex-1"
+          />
+          <Button type="submit" variant="secondary" pending={altPending}>
+            Guardar descripción
+          </Button>
+          <Feedback state={altState} />
+        </form>
+        <div role="group" aria-label={`Acciones de ${image.alt}`} className="flex min-w-0 flex-wrap gap-gutter-sm">
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={!canMoveUp}
+            aria-label={`Subir ${image.alt}`}
+            onClick={onMoveUp}
+          >
+            <ArrowUp aria-hidden="true" size={18} />
+            Subir
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={!canMoveDown}
+            aria-label={`Bajar ${image.alt}`}
+            onClick={onMoveDown}
+          >
+            <ArrowDown aria-hidden="true" size={18} />
+            Bajar
+          </Button>
+          {confirming ? (
+            <div className="flex min-w-0 flex-wrap items-center gap-gutter-sm">
+              <p className="text-body-sm text-ink">¿Retirar esta imagen?</p>
+              <form action={deleteAction} className="flex min-w-0 gap-gutter-sm">
+                <input type="hidden" name="imageId" value={image.id} />
+                <Button type="submit" variant="danger" pending={deletePending}>
+                  Sí, retirar
+                </Button>
+              </form>
+              <Button type="button" variant="secondary" onClick={() => setConfirming(false)}>
+                Cancelar
+              </Button>
+              <Feedback state={deleteState} />
+            </div>
+          ) : (
+            <Button
+              type="button"
+              variant="danger"
+              aria-label={`Retirar ${image.alt}`}
+              onClick={() => setConfirming(true)}
+            >
+              <Trash2 aria-hidden="true" size={18} />
+              Retirar
+            </Button>
+          )}
+        </div>
+      </div>
+    </li>
+  );
+}
+
+export function SiteImageSlot({ slot, images }: SiteImageSlotProps) {
+  const [uploadState, uploadAction, uploadPending] = useActionState(
+    uploadSiteImageAction,
+    INITIAL_SITE_IMAGE_STATE,
+  );
+  const [orderState, orderAction, orderPending] = useActionState(
+    reorderSiteImagesAction,
+    INITIAL_SITE_IMAGE_STATE,
+  );
+  const [lastImages, setLastImages] = useState(images);
+  const [order, setOrder] = useState<string[]>(() => images.map((image) => image.id));
+  const [preview, setPreview] = useState<{ url: string; name: string } | null>(null);
+  const previewUrl = useRef<string | null>(null);
+
+  if (images !== lastImages) {
+    setLastImages(images);
+    setOrder(images.map((image) => image.id));
+  }
+
+  useEffect(
+    () => () => {
+      if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
+    },
+    [],
+  );
+
+  function selectFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0] ?? null;
+    if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
+    if (!file) {
+      previewUrl.current = null;
+      setPreview(null);
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    previewUrl.current = url;
+    setPreview({ url, name: file.name });
+  }
+
+  function move(index: number, delta: number) {
+    const target = index + delta;
+    if (target < 0 || target >= order.length) return;
+    setOrder((current) => {
+      const next = [...current];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+  }
+
+  const byId = new Map(images.map((image) => [image.id, image]));
+
+  return (
+    <section aria-labelledby={`gallery-${slot.slot}`} className="flex min-w-0 flex-col gap-gutter-md">
+      <div className="flex min-w-0 flex-col gap-gutter-xs">
+        <h3 id={`gallery-${slot.slot}`} className="font-display text-headline-md text-ink">
+          {slot.label}
+        </h3>
+        <p className="text-body-sm text-ink-2">{slot.description}</p>
+      </div>
+
+      <form action={uploadAction} className="flex min-w-0 flex-col gap-gutter-sm">
+        <input type="hidden" name="slot" value={slot.slot} />
+        <InputField
+          id={`image-${slot.slot}`}
+          label={`Imagen para ${slot.label} (PNG, JPEG o WebP de hasta 2 MB)`}
+          name="image"
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          onChange={selectFile}
+        />
+        <InputField
+          id={`alt-${slot.slot}`}
+          label={`Descripción de la imagen para ${slot.label}`}
+          name="alt"
+          required
+          hint="Describe lo que se ve, para quienes no pueden verla."
+        />
+        <Button type="submit" pending={uploadPending}>
+          <ImagePlus aria-hidden="true" size={18} />
+          {uploadPending ? 'Subiendo…' : 'Añadir imagen'}
+        </Button>
+        {preview ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={preview.url}
+            alt={`Vista previa para ${slot.label}`}
+            className="h-24 w-full min-w-0 rounded border border-[#3A424B] bg-[#2A3037] object-cover sm:w-40"
+          />
+        ) : null}
+        <Feedback state={uploadState} />
+      </form>
+
+      {order.length > 0 ? (
+        <>
+          <ol className="flex min-w-0 flex-col gap-gutter-md">
+            {order.map((id, index) => {
+              const image = byId.get(id);
+              if (!image) return null;
+              return (
+                <SiteImageItem
+                  key={id}
+                  image={image}
+                  index={index}
+                  total={order.length}
+                  canMoveUp={index > 0}
+                  canMoveDown={index < order.length - 1}
+                  onMoveUp={() => move(index, -1)}
+                  onMoveDown={() => move(index, 1)}
+                />
+              );
+            })}
+          </ol>
+          <form action={orderAction} className="flex min-w-0 flex-wrap items-center gap-gutter-sm">
+            <input type="hidden" name="slot" value={slot.slot} />
+            {order.map((id) => (
+              <input key={id} type="hidden" name="imageIds" value={id} />
+            ))}
+            <Button type="submit" variant="secondary" pending={orderPending}>
+              Guardar orden
+            </Button>
+            <Feedback state={orderState} />
+          </form>
+        </>
+      ) : (
+        <p className="text-body-sm text-ink-2">Todavía no hay imágenes en esta galería.</p>
+      )}
+    </section>
+  );
+}

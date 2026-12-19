@@ -1,304 +1,373 @@
-# Funcionalidad F-10 — Rediseño integral UI: Azul de Adviento, editorial tipográfico
+# Funcionalidad F-10 — Rediseño integral UI: Gris oscuro + azul, dark-first y fotográfico
 
-- **Estado:** Activa — `US-022` **completada (2026-12-19)**; `US-023`…`US-027` pendientes y secuenciales.
-- **Objetivo:** Rediseñar toda la experiencia —instalación, acceso, shell, sitio público, panel y CRUDs— para que OpenChurch sea hermoso, moderno, funcional y fácil de usar, sin alterar las reglas de negocio ya entregadas.
-- **Historia actual / siguiente:** `US-023` — Instalación y acceso editorial (`US-022` entregada).
-- **Numeración:** `US-022`…`US-027`; tareas `T-079`…`T-106`, continuando `US-021`/`T-078`. `F-LEGAL` se numera al cierre (`D-057`).
-- **Preguntas abiertas:** ninguna bloqueante para esta funcionalidad. `Q-019` (caducidad de invitaciones) permanece fuera de alcance y no se reabre por el rediseño.
+- **Estado:** Activa — replanificada por decisión del usuario; `US-022` **reabierta, implementada el 2026-12-19 y pendiente de revisión/aprobación**.
+- **Objetivo:** rediseñar instalación, acceso, shell, sitio público, panel y CRUDs con una base **gris oscuro + azul**, fotografías protagonistas, iconografía consistente y navegación clara, sin alterar las reglas de negocio ya entregadas salvo la persistencia de imágenes autorizada en `US-025`.
+- **Historia actual / siguiente:** `US-022` — Base Gris oscuro + azul, tema e iconografía Lucide (`T-107`…`T-111`).
+- **Numeración activa:** historias consecutivas `US-022`…`US-028`; tareas nuevas consecutivas `T-107`…`T-139`. La primera entrega de `US-022` conserva el histórico `T-079`…`T-083`; las tareas pendientes antiguas `T-084`…`T-106` se retiran sin implementarse y **no se reutilizan** (`D-064`). `F-LEGAL` queda al final, sin historia numerada hasta el cierre.
+- **Motivo de la reapertura:** el usuario rechazó la base Azul de Adviento (`D-052`) y la ausencia de imágenes (`D-055`) después de la primera entrega. La evidencia anterior se conserva, pero no constituye aprobación de la nueva base.
+- **Preguntas abiertas:** ninguna bloqueante para `US-022`. `Q-019` permanece fuera de alcance.
+- **Adelanto por petición del usuario:** `US-025` se implementó el 2026-12-19 sobre la base de `US-022` reabierta; no se declara aprobada y no cambia el orden del roadmap (`US-023`/`US-024` siguen pendientes).
 
 ## Visión y dirección visual
 
-OpenChurch adopta **«Azul de Adviento, editorial tipográfico»**: una interfaz serena de azules, con Fraunces para display, DM Sans para UI/lectura, escala fluida, capas tonales, hairlines y contenido real como estructura. El sitio público prescinde de imágenes: hero y tarjetas son tipográficos. La marca sigue siendo **OpenChurch** (`D-004`).
+OpenChurch adopta **«Gris oscuro + azul»**: una experiencia dark-first de superficies grafito, texto frío, hairlines y azul como acento. Las fotografías, los marcos multimedia y los carruseles dan voz al sitio público; el contenido real y la jerarquía tipográfica siguen sosteniendo la comprensión. La interfaz evita sombras pesadas, cristal, `backdrop-blur`, decoración sin propósito y movimiento continuo no controlado.
 
-La referencia normativa es `docs/pantatallas/advent_blue_editorial_design_system.md`. Hearth y los `code.html` anteriores quedan como histórico, no como regla vigente.
+La dirección anterior **Azul de Adviento** y la regla de un sitio público exclusivamente tipográfico quedan históricas. Se conserva el toggle claro/oscuro: el oscuro es el tema inicial sin preferencia explícita y el claro usa papel frío con azul profundo. Fraunces + DM Sans se mantienen como tipografías ya instaladas, sin convertirlas en la protagonista exclusiva ni añadir otra familia no pedida.
+
+La referencia normativa es **`docs/pantatallas/graphite_blue_design_system.md`**. La marca sigue siendo **OpenChurch** (`D-004`).
 
 ## Decisiones registradas
 
 | ID | Decisión | Motivo / consecuencia |
 |---|---|---|
-| `D-052` | Rediseño integral con dirección **Azul de Adviento, editorial tipográfico**, paleta claro/oscuro aprobada y nuevas reglas de contraste, tipografía, composición y componentes. Sustituye la sección Hearth de `AGENTS.md`; Hearth pasa a histórico. `D-004` se conserva. | Libertad creativa total otorgada por el usuario el 2026-12-19. Se sincronizan `AGENTS.md`, `memory.md` y el design system. |
-| `D-053` | Se autoriza la dependencia actual **`motion`**, fijada en `package.json` y lock al implementar `US-022`. No se instala `framer-motion`; tampoco `next-themes`. | Movimiento declarativo y accesible sin duplicar librerías ni incorporar un gestor de tema no autorizado. |
-| `D-054` | Tema mediante `data-theme` en `<html>`, script inline anti-FOUC, variante Tailwind `@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *))`, guardia `[data-theme-switching] *` y toggles en menú de usuario/header público. Sin preferencia explícita se sigue el sistema; la elección se conserva localmente. | Oscuro consistente, sin flash ni hydration mismatch, sin persistencia en BD ni dependencia adicional. |
-| `D-055` | El sitio público no añade imágenes ni assets: cabecera con wordmark, hero y tarjetas 100% tipográficos. Las portadas/binarios y sus formularios admin se conservan, pero las rutas públicas rediseñadas no las necesitan. Los iconos funcionales serán SVG inline, sin librería nueva. | El contenido real —nombres, títulos, fechas, sedes y metadatos— se convierte en la estructura visual. |
-| `D-056` | Sistema de movimiento con `MotionConfig reducedMotion="user"`, `useReducedMotion()`, imports `motion/react-client`, `AnimatePresence`, `layoutId`, drawer con drag y feedback en el control de origen. Solo transform/opacity (+ color para feedback); nunca `transition: all` ni animación de dimensiones/posición. `ViewTransition` es opcional y nunca debe romper foco, teclado o reduced motion. | Continuidad sin fricción ni pérdida de accesibilidad; Next 16 no requiere flag experimental para view transitions. |
-| `D-057` | El rediseño ocupa `US-022`…`US-027` y `T-079`…`T-106`. Se retira la reserva anterior de `US-022` para legal; `F-LEGAL` queda al final y su historia se numerará cuando se planifique al cierre. | Evita huecos o colisiones con la antigua reserva de `memory.md`; legal nunca bloquea el rediseño. |
+| `D-052` | Dirección Azul de Adviento, editorial tipográfico. | **Supersedida por `D-059`** tras el rechazo explícito del usuario; su documento queda histórico. |
+| `D-053` | Dependencia `motion`, ya instalada y fijada en `motion@12.23.24`; no `next-themes` ni imports directos de `framer-motion`. | Vigente. El motor transitivo de `motion` no constituye una dependencia directa. |
+| `D-054` | `data-theme`, script anti-FOUC, dark variant por atributo, preferencia local y toggles conectados. | Vigente salvo el arranque: `D-059` fija oscuro por defecto cuando no existe elección explícita; el resto del mecanismo se conserva. |
+| `D-055` | Sitio público sin imágenes e iconos SVG inline sin librería. | **Supersedida por `D-060` y `D-061`**: vuelven las imágenes públicas editables y se adopta Lucide. |
+| `D-056` | Movimiento solo transform/opacity (+ color de feedback), `MotionConfig reducedMotion="user"`, `AnimatePresence`, continuidad y feedback en el control de origen. | Vigente; los carruseles direccionales de `D-063` lo consumen sin autoplay bajo reduced motion. |
+| `D-057` | Antigua secuencia `US-022`…`US-027`, `T-079`…`T-106`. | **Supersedida por `D-064`**; legal sigue al final y sin numerar. |
+| `D-058` | Imports reales de Motion: proxies desde `motion/react-client`; `MotionConfig`, `AnimatePresence` y `useReducedMotion` desde `motion/react` en islas cliente. `framer-motion` solo transitivo. | Vigente. El retiro del puente visual de contraste corresponde ahora a `US-028`. |
+| `D-059` | Nueva base global **Gris oscuro + azul**, dark-first, con lienzo `#1F2429`, superficies `#2A3037`/`#343B43`, hairline `#3A424B`, texto `#F2F5F8`/`#AAB4BF` y acento `#3D7BE0`; claro de papel frío + azul profundo. Contraste normal ≥4.5:1. | **Supersede `D-052`**. Motivo: el usuario no aceptó la base visual anterior. `#3D7BE0` no sirve como texto normal ni botón con blanco; el sistema añade variantes interactivas accesibles. |
+| `D-060` | Imágenes globales editables desde `/admin/personalizar` para hero, prédicas, eventos, blog, proyectos y ofrendar; múltiples imágenes ordenables, alt, borrado y placeholders en marco grafito. Binarios en RustFS y metadatos en PostgreSQL; permiso `manageSettings`, scope `null`. | **Supersede la parte visual de `D-055`**. Las galerías son globales y compartidas por `/web` y `/web/[sede]`; no se inventa personalización por sede. Requiere migración acotada en `US-025`. |
+| `D-061` | **`lucide-react` autorizado**, instalación exacta en `US-022`, imports por nombre y tree-shaking. `Church` sustituye la letra de marca cuando no hay logo; `UserRound` sustituye iniciales de avatar; set común para navegación y acciones. | Sustituye la regla SVG-only de `D-055`; no se autoriza otra librería de iconos. Los nombres visibles y labels accesibles no desaparecen. |
+| `D-062` | Nav bar horizontal en sitio público y admin; el admin conserva también el sidebar y una única fuente de destinos/estado activo. | Mejora orientación y acceso; no cambia rutas, scope ni permisos. |
+| `D-063` | Carruseles en hero, eventos y prédicas, alimentados por las galerías de `D-060`; teclado, `AnimatePresence` direccional, pausa en hover/foco y control de reproducción. | Fotos protagonistas sin sacrificar accesibilidad: sin autoplay ni desplazamiento forzado con `prefers-reduced-motion`; no se añade librería de carrusel. |
+| `D-064` | Replan `F-10`: se reabre `US-022`; secuencia `US-022`…`US-028`, tareas nuevas `T-107`…`T-139`; `US-025` queda reservada para imágenes y `US-028` para QA. | Evita reutilizar IDs ni huecos/ambigüedad. La evidencia `T-079`…`T-083` queda histórica; `T-084`…`T-106` se retira. `F-LEGAL` permanece último y sin bloquear. |
 
 ## Referencias aplicables
 
-- **Vigente:** `docs/pantatallas/advent_blue_editorial_design_system.md`.
+- **Vigente:** `docs/pantatallas/graphite_blue_design_system.md`.
 - **Plan e historias:** `docs/features/010-rediseno-ui.md`.
-- **Histórico no normativo:** `docs/pantatallas/hearth_ekklesia_cms_design_system.md` y `docs/pantatallas/*/code.html`.
-- **Código existente que se conserva funcionalmente:** rutas App Router, `src/features/*/{domain,data,application,actions}`, Prisma/RustFS, autorización, streaming `Range`, formularios y Server Actions.
+- **Histórico no normativo:** `docs/pantatallas/advent_blue_editorial_design_system.md`, `docs/pantatallas/hearth_ekklesia_cms_design_system.md` y `docs/pantatallas/*/code.html`.
+- **Trazabilidad de alcance:** el marcado de `advent_blue_editorial_design_system.md` como histórico (front matter, aviso y propósito en pasado) provino de la **replanificación autorizada `D-059`** del planificador, no de la implementación de `US-022`; se conserva en el árbol sin revertir.
+- **Funcionalidad que se conserva:** rutas App Router, Prisma/RustFS, autenticación/autorización, scope, publicación, streaming `Range`, formularios y Server Actions ya entregados.
 
 ## Plan técnico breve transversal
 
-- **Arquitectura:** se mantiene `D-006`. `src/app` compone rutas; los componentes de cada feature viven en `presentation`; los primitivos compartidos en `src/components/ui`; providers en `src/components/providers`. RSC por defecto e islas cliente solo para tema, motion, menús, diálogos, drag, clipboard y audio.
-- **Sin cambios de negocio:** no se modifican schema/migraciones, repositorios, dominio, casos de uso, autorización, Server Actions, endpoints de assets/upload ni contratos de persistencia. Si aparece un bug funcional no causado por el rediseño, se documenta y se solicita alcance separado; no se corrige de forma encubierta.
-- **Compatibilidad incremental:** los alias técnicos Hearth que todavía consumen pantallas no migradas pueden mantenerse temporalmente, pero resuelven a la nueva paleta. Cada historia sustituye composición y clases; `US-027` elimina restos sin consumidores.
-- **Tema:** script estático previo al pintado + `MotionProvider` cliente. `ThemeToggle` se conecta ya en `US-022` al AppBar y header actuales; `US-024` lo ubica dentro del menú de usuario sin perder el toggle público.
-- **Accesibilidad:** foco visible y gestionado, landmarks, nombres accesibles, targets de 44 px, contraste por pares aprobados, estados no basados solo en color y reduced motion.
-- **Verificación:** tests Vitest + React Testing Library por comportamiento, contratos visuales mínimos y regresiones de rutas/acciones existentes; `npm run test`, `lint`, `typecheck` y `build` al cierre de cada historia. Ningún test se elimina, omite o relaja para acomodar el rediseño.
-- **Dependencias/assets:** única adición autorizada: `motion`. Sin `next-themes`, `framer-motion`, librerías de iconos, imágenes nuevas ni paquetes de QA nuevos.
+- **Arquitectura:** se mantiene `D-006`. `src/app` compone; presentación por feature; primitivos en `src/components/ui`; providers en `src/components/providers`. RSC por defecto e islas cliente solo para tema, motion, menús, overlays, carruseles, clipboard y audio.
+- **Cambio funcional acotado:** `US-022`…`US-024` no tocan persistencia ni negocio. **Solo `US-025`** añade el modelo/migración, repositorios, casos de uso y acciones necesarios para las imágenes. `US-026`…`US-028` consumen esa lectura sin nuevas reglas de negocio.
+- **Persistencia de medios:** un objeto por archivo en RustFS bajo `site/`; PostgreSQL guarda `objectKey`, MIME, tamaño, slot, alt y orden. Subida de un archivo por Server Action, validación PNG/JPEG/WebP ≤2 MB, compensación si falla BD y borrado del objeto anterior cuando corresponda. No `data/uploads/`, `BYTEA` ni credenciales S3 en cliente.
+- **Iconos:** imports directos por nombre desde `lucide-react`; iconos decorativos con `aria-hidden`, controles icon-only con nombre accesible, targets ≥44 px. No se sustituyen textos esenciales por iconos ambiguos.
+- **Tema:** oscuro inicial sin elección guardada, script estático previo al pintado y persistencia local de la elección claro/oscuro. Se conservan `data-theme`, `color-scheme`, guardia de switching y `MotionProvider`.
+- **Carruseles:** componente controlado, estado de índice/dirección, botones anterior/siguiente, indicadores, teclado local, autoplay pausable solo sin reduced motion y contenido/alt reales. No dependencia nueva de carrusel.
+- **Accesibilidad y responsive:** foco visible/gestionado, landmarks, nombres accesibles, contraste ≥4.5:1 para texto normal, objetivos 44 px, estados no basados solo en color y composiciones verificadas en 320/768/1440 px.
+- **Verificación:** Vitest + React Testing Library por comportamiento, regresiones funcionales y contratos visuales; `npm run test`, `npm run lint`, `npm run typecheck` y `npm run build` al cierre de cada historia. Ningún test se elimina, omite o relaja.
+- **Dependencias:** `motion` ya instalado; única adición nueva autorizada en este replan: **`lucide-react`**. Sin `next-themes`, imports directos de `framer-motion`, otra librería de iconos, carrusel o QA.
 
 ## Secuencia de entrega
 
-| Historia | Slice | Resultado utilizable inmediatamente |
-|---|---|---|
-| `US-022` | 0 — Sistema de diseño | Toda la app hereda la nueva base visual y el usuario puede cambiar claro/oscuro desde las cabeceras actuales. |
-| `US-023` | 1 — Instalación y acceso | Instalación guiada, login y aceptación de invitación rediseñados, con foco, errores y contraseña accesibles. |
-| `US-024` | 2 — Shell y navegación | Navegación admin responsive, rail activo, drawer móvil, menú de usuario, breadcrumbs y skip link. |
-| `US-025` | 3 — Sitio público | Sitio global/por sede y todos sus módulos con composición tipográfica, audio propio, progreso y copia de cuentas. |
-| `US-026` | 4 — Panel y CRUDs | Panel y todas las administraciones comparten patrones, estados, diálogos, toasts y listas animadas sin cambiar operaciones. |
-| `US-027` | 5 — QA final | Contraste, teclado, reduced motion, responsive, bundle y gates documentados en verde o con limitaciones honestas. |
+| Historia | Slice | Resultado utilizable inmediatamente | Tareas activas |
+|---|---|---|---|
+| `US-022` **reabierta** | Base gris/azul + iconos | Toda la app hereda la nueva base, abre en oscuro por defecto, conserva el toggle y muestra marca/avatares/acciones con Lucide. | `T-107`…`T-111` |
+| `US-023` | Instalación y acceso | Wizard, login e invitación rediseñados con foco, errores y contraseña accesibles. | `T-112`…`T-115` |
+| `US-024` | Shell + nav bar admin | Admin con nav bar horizontal, sidebar, drawer móvil, menú de usuario y orientación responsive. | `T-116`…`T-120` |
+| `US-025` **nueva** | Imágenes personalizables | El superadmin gestiona seis galerías en `/admin/personalizar`; las imágenes/placeholders ya se ven en el sitio público con marco grafito. | `T-121`…`T-125` |
+| `US-026` | Sitio público + carruseles | Sitio global/por sede con nav bar, landing fotográfica y carruseles accesibles en hero, eventos y prédicas. | `T-126`…`T-130` |
+| `US-027` | Panel y CRUDs | Panel y administraciones comparten patrones e iconos de usuario/acción, incluido el calendario admin. | `T-131`…`T-135` |
+| `US-028` | QA integral | Matriz final de contraste, teclado, carruseles, reduced motion, responsive, bundle y regresiones. | `T-136`…`T-139` |
 
 ---
 
-## `US-022` — Sistema de diseño Azul de Adviento y tema claro/oscuro
+## `US-022` — Base Gris oscuro + azul, tema e iconografía Lucide **(reabierta)**
 
-> **Estado: `[x]` Completada el 2026-12-19.** Evidencia: `npm run test` → 177 archivos / 606 tests en verde; `npm run lint`, `npm run typecheck` y `npm run build` (Next 16.5.3) en verde. Sin tests omitidos ni relajados.
+> **Estado: `[x]` Implementada (2026-12-19), pendiente de revisión y aprobación del revisor.** La primera entrega Azul de Adviento fue aprobada con 177 archivos/606 tests, pero el usuario rechazó esa base; la nueva implementación conserva esa evidencia como histórico y no se declara aprobada.
 >
-> **Como** administrador o visitante de OpenChurch, **quiero** una identidad Azul de Adviento consistente, controles accesibles y la posibilidad de elegir tema claro u oscuro **para** usar cualquier pantalla con comodidad y continuidad visual.
+> **Como** administrador o visitante de OpenChurch, **quiero** una base gris oscuro + azul consistente, tema claro/oscuro e iconos reconocibles en marca, avatares, navegación y acciones **para** usar la aplicación con una identidad actual, legible y coherente.
 
-- **Usabilidad al terminar:** las rutas existentes heredan la nueva paleta, tipografía y escala; quien instala, administra o visita puede alternar claro/oscuro desde las cabeceras actuales, conservar su elección y usar los primitivos con teclado y reduced motion. No hay una “galería de componentes” aislada: el tema está conectado a la app real.
-- **Arquitectura / patrones:** tokens semánticos en Tailwind `@theme`, variantes dark por atributo, provider cliente compositor (`MotionConfig` + toaster), script inline estático, primitivos controlados y accesibles, RSC conservado en cabeceras con una isla `ThemeToggle`. No hay estado de negocio nuevo ni persistencia remota.
+- **Usabilidad al terminar:** las rutas existentes muestran la nueva base oscura por defecto, permiten elegir tema claro y conservar la preferencia; la marca usa `Church` cuando no hay logo, los avatares existentes usan `UserRound` y la navegación/acciones comparten Lucide. Todo sigue conectado a las rutas y operaciones reales; no es una galería aislada ni adelanta imágenes, nav bars nuevas o carruseles.
+- **Arquitectura / patrones:** tokens semánticos Tailwind `@theme`, variantes por `data-theme`, script inline estático, primitivo compartido `UserAvatar`, imports Lucide por nombre y composición de iconos en presentación. Se preservan `MotionProvider`, RSC y contratos de datos; no hay persistencia remota de tema ni estado de negocio nuevo.
 
 ### Criterios de aceptación
 
-1. **Dado** cualquier layout existente, **cuando** renderiza después de esta historia, **entonces** usa los tokens Azul de Adviento, Fraunces/DM Sans, escala fluida y hairlines; no quedan valores Hearth activos en `globals.css` y las pantallas todavía no rediseñadas conservan datos, rutas y operaciones.
-2. **Dado** una primera visita sin preferencia guardada, **cuando** la página se pinta, **entonces** el script inline resuelve el tema del sistema antes del primer frame, fija `data-theme` y `color-scheme`, y no aparece flash claro/oscuro ni error de hidratación.
-3. **Dado** una elección explícita, **cuando** pulso `ThemeToggle` y recargo, **entonces** se alterna `data-theme`, se conserva localmente la elección y durante el flip se aplica y retira `[data-theme-switching]` sin animaciones heredadas.
-4. **Dado** el AppBar admin actual, **cuando** lo abro con sesión, **entonces** puedo cambiar el tema; **dado** el header público actual, **cuando** visito `/web`, **entonces** dispone del mismo control accesible. En `US-024` el control admin se trasladará al menú de usuario.
-5. **Dado** el provider raíz, **cuando** se inspecciona, **entonces** usa `<MotionConfig reducedMotion="user">` y `motion/react-client`; `package.json`/lock contienen `motion` y no aparecen `framer-motion` ni `next-themes`.
-6. **Dado** `prefers-reduced-motion: reduce`, **cuando** interactúo con un primitivo, **entonces** desaparecen transform/layout animados y solo se conserva opacidad/color para comunicar estado.
-7. **Dado** Button, IconButton, InputField, Card, Badge, EmptyState, PageHeader, Skeleton y Progress, **cuando** se usan con ratón, teclado o lector de pantalla, **entonces** exponen etiquetas/estados correctos, foco visible, errores asociados y targets mínimos de 44 px en controles.
-8. **Dado** Dialog o Drawer, **cuando** se abre desde un control, **entonces** tiene nombre accesible, contiene el foco, permite Escape y devuelve el foco al disparador al cerrar; no bloquea el foco fuera sin razón.
-9. **Dado** CopyButton, **cuando** Clipboard escribe correctamente, **entonces** el propio botón cambia de “Copiar” a “Copiado”; **cuando** la API falla o no existe, **entonces** muestra error honesto y nunca éxito falso ni toast como único aviso.
-10. **Dado** Toaster, **cuando** se informa un resultado sin origen visible, **entonces** usa una región viva adecuada, permite descartar y no desplaza contenido; no sustituye errores de campo ni confirmaciones locales.
-11. **Dado** la implementación CSS/motion, **cuando** se revisa, **entonces** no hay `transition: all`, sombras pesadas, `backdrop-blur`, animaciones de `width/height/top/left` ni reveals continuos; press usa `scale(0.97)` y `touch-action: manipulation` donde aplique.
-12. **Dado** los pares documentados en el design system, **cuando** se calcula contraste en claro y oscuro, **entonces** el texto normal alcanza ≥4.5:1; `success`/`warning` claros y ámbar se limitan a los usos accesibles documentados.
-13. **Dado** viewport 320, 768 o 1440 px, **cuando** recorro las cabeceras y primitivos conectados, **entonces** no hay overflow horizontal accidental, targets recortados ni texto esencial solapado.
-14. **Dado** el alcance, **cuando** reviso el diff, **entonces** no hay cambios en Prisma, dominio, datos, application, actions, APIs, auth, ScopeResolver ni contratos de formularios.
-15. **Dado** el proyecto, **cuando** ejecuto `npm run test`, `npm run lint`, `npm run typecheck` y `npm run build`, **entonces** pasan sin tests omitidos y se registra el resultado real en `memory.md`.
+1. **Dado** cualquier layout existente, **cuando** renderiza, **entonces** usa los tokens Gris oscuro + azul del design system vigente; no quedan valores Azul de Adviento/Hearth activos en `globals.css` y datos, rutas y operaciones permanecen intactos.
+2. **Dado** una primera visita sin preferencia guardada, **cuando** se ejecuta el script previo al pintado, **entonces** fija `data-theme="dark"` y `color-scheme="dark"` sin FOUC ni hydration mismatch; una elección explícita clara u oscura prevalece y persiste al recargar.
+3. **Dado** el tema claro, **cuando** se inspeccionan superficies, texto, enlaces y botones, **entonces** usa papel frío y azul profundo; **dado** el oscuro, **entonces** usa la paleta grafito acordada y el azul interactivo accesible, sin perder el toggle existente.
+4. **Dado** los pares documentados, **cuando** se calcula contraste, **entonces** todo texto normal alcanza ≥4.5:1. En particular, `#3D7BE0` no se usa como texto normal sobre las superficies ni como fondo de botón con texto blanco; se limita a los usos gráficos permitidos y las variantes accesibles cubren interacción.
+5. **Dado** `package.json`/lock, **cuando** se revisa la dependencia, **entonces** `lucide-react` queda fijado con versión exacta y los componentes usan imports por nombre desde `lucide-react`; `motion@12.23.24` se conserva, no hay otra librería de iconos, `next-themes` ni dependencia/import directo de `framer-motion`.
+6. **Dado** `BrandMark` sin logo, **cuando** se muestra en admin o público, **entonces** presenta `Church` en lugar de «O»/la inicial; **dado** un logo real existente, **entonces** se conserva su render y el nombre OpenChurch/iglesia sigue visible o accesible.
+7. **Dado** el avatar del AppBar o las iniciales de `AdminList`, **cuando** se renderiza un usuario, **entonces** un `UserAvatar` compartido con `UserRound` sustituye las letras sin ocultar nombre, correo, rol ni acciones; los iconos decorativos son `aria-hidden`.
+8. **Dado** el placeholder de sede que usaba «S», **cuando** no hay logo, **entonces** usa un icono Lucide coherente en vez de una letra; no quedan `charAt`/iniciales como sustitutos visuales en los componentes incluidos en esta historia.
+9. **Dado** `NAV_ITEMS`, Sidebar y MobileNav, **cuando** se recorren los destinos, **entonces** muestran un set Lucide consistente con labels, rutas, orden y `aria-current` previos; la nueva nav bar horizontal y el drawer gestual se dejan para `US-024`.
+10. **Dado** ThemeToggle, Dialog, Drawer, Toaster, CopyButton y LogoutButton, **cuando** se usan, **entonces** sus iconos de tema, cierre, copiado/éxito/error y salida proceden de Lucide; los controles conservan texto o nombre accesible, feedback honesto y targets ≥44 px.
+11. **Dado** teclado o lector de pantalla, **cuando** interactúo con marca, navegación y acciones, **entonces** foco, landmarks, nombres y estados no dependen del icono ni solo del color.
+12. **Dado** `prefers-reduced-motion: reduce`, **cuando** cambio tema o uso un primitivo, **entonces** no aparecen transform/layout animados; se mantienen `MotionConfig reducedMotion="user"` y los imports técnicos de `D-058`.
+13. **Dado** la implementación visual, **cuando** se revisa CSS, **entonces** no hay `backdrop-blur`, sombras pesadas, `transition: all`, reveals continuos ni animaciones de dimensiones/posición.
+14. **Dado** 320/768/1440 px y scope global/sede, **cuando** recorro cabeceras y navegación existente, **entonces** no hay overflow accidental ni controles recortados y scope/logout/rutas conservan comportamiento; la inspección visual no disponible se declara para `US-028`, no se afirma como ejecutada.
+15. **Dado** el diff y los cuatro comandos de verificación, **cuando** termina la historia, **entonces** no hay cambios en Prisma, dominio, datos, application, actions, APIs, autenticación/sesión o contratos de formularios (salvo el icono de presentación de `LogoutButton`); tests/lint/typecheck/build pasan sin omisiones y la evidencia real queda en `memory.md`.
 
-### Tareas
+### Tareas nuevas
 
-- [x] `T-079`: Sincronizar la dirección `D-052` y tokens: actualizar `globals.css` con paleta claro/oscuro, `@custom-variant`, escala `clamp()`, tipografía, foco, `color-scheme`, guardia de switching y alias semánticos temporales; mantener el design system vigente y los motivos documentales ya aprobados.
-- [x] `T-080`: Añadir `motion` a manifiesto/lock e integrar `MotionProvider` y script de tema en `layout.tsx`; implementar persistencia local, resolución inicial por sistema y ausencia de FOUC/hydration mismatch sin `next-themes`.
-- [x] `T-081`: Migrar los primitivos existentes y crear Dialog, Drawer, Toaster, EmptyState, CopyButton, Skeleton, Progress, ThemeToggle y PageHeader con estados, teclado, foco, motion y feedback accesibles; sin lógica de negocio.
-- [x] `T-082`: Conectar `ThemeToggle` al AppBar y `PublicHeader` existentes, comprobando que layouts reales heredan tokens y que no cambian props de datos, rutas, logout, scope ni contenido.
-- [x] `T-083`: Añadir tests de tokens/pares de contraste, script y persistencia de tema, provider/reduced motion, foco de Dialog/Drawer, CopyButton/Toaster y cabeceras; ejecutar toda la suite, lint, typecheck y build y actualizar estados/bitácora.
+- [x] `T-107`: Sustituir tokens y alias activos por la base Gris oscuro + azul en claro/oscuro; definir variantes interactivas y pares de contraste accesibles, conservando hairlines, tipografía instalada, foco y reglas de movimiento.
+- [x] `T-108`: Ajustar el script/tema para arranque oscuro sin preferencia y persistencia explícita; confirmar la documentación vigente, instalar/fijar `lucide-react` con `--save-exact`, crear `UserAvatar` y migrar los primitivos/acciones compartidos a iconos Lucide accesibles.
+- [x] `T-109`: Migrar `BrandMark`, `NAV_ITEMS`, Sidebar/MobileNav, AppBar y los placeholders actuales de `AdminList`/Sedes; sustituir todas las letras-iniciales dentro del alcance sin alterar labels, rutas, scope ni datos.
+- [x] `T-110`: Añadir/actualizar tests reales de tokens y contraste, arranque/persistencia de tema, imports/iconos, marca/logo, avatares, navegación, acciones y regresiones de cabeceras; verificar contratos responsive y ausencia de cambios funcionales.
+- [x] `T-111`: Ejecutar suite completa, lint, typecheck y build; revisar diff de alcance y registrar entrega, evidencia y limitaciones visuales en este documento/`memory.md` sin dar la historia por aprobada antes de revisión.
 
-**Notas técnicas de la entrega:**
-- `motion@12.23.24` fijado en `package.json`/lock. `motion/react-client` exporta los proxies `motion.*` seguros para RSC (usados por el Toaster); `MotionConfig`/`AnimatePresence` se importan desde `motion/react` dentro de islas cliente porque la librería no los exporta en `react-client` (verificado con la documentación de Motion y el paquete instalado). No hay dependencia directa ni import de `framer-motion`/`next-themes`; `framer-motion` aparece solo como motor interno transitivo de `motion` en el lock.
-- Puente temporal de contraste documentado en `docs/pantatallas/advent_blue_editorial_design_system.md`: las clases heredadas de estado resuelven a alias legibles (`success-ink`, `warning-ink`, `danger-ink`, `success-solid`, `on-success-ink`) sin alterar los indicadores normativos; se retira en `US-027`.
-- El drag horizontal del Drawer se implementa en `US-024`/`T-089`; `US-022` entrega el primitivo con foco, Escape, nombre accesible y opacidad.
-- **Corrección de revisión (Mayor, motivo declarado):** `AppBar` pasa `className="min-h-11"` al `ScopePicker` para cumplir los 44 px; `scope-picker.tsx` queda intacto por fuera de alcance y el test de AppBar cubre el target mínimo y la operación del selector sin relajar ninguna comprobación previa.
-- Inspección visual real en 320/768/1440 px no disponible en este entorno (sin navegador); se verifican por contrato las clases `flex-wrap`, `min-h-11`/`h-11 w-11` y la ausencia de `overflow-hidden` en las cabeceras. `US-027` registra la matriz visual completa.
+### Archivos permitidos/esperados de `US-022`
 
-### Archivos permitidos/esperados
+- **Base/tema:** `src/app/globals.css`, `src/app/layout.tsx` y `src/app/layout.test.tsx` solo si cambia la composición del script; `src/components/providers/theme-script.tsx`, `src/components/providers/theme-script.test.tsx` y `src/components/providers/motion-provider.test.tsx`.
+- **Dependencia:** `package.json`, `package-lock.json` — **solo `lucide-react`** y su lock; conservar `motion@12.23.24`.
+- **Primitivos compartidos:** nuevo `src/components/ui/user-avatar.tsx` y `src/components/ui/__tests__/user-avatar.test.tsx`; `src/components/ui/theme.ts` para la resolución oscura inicial y `src/components/ui/{theme-toggle,dialog,drawer,toaster,copy-button,icon-button}.tsx` solo para tema/iconografía/integración, con `src/components/ui/__tests__/**` asociados.
+- **Shell conectado:** `src/features/shell/presentation/brand-mark.tsx`, `app-bar.tsx`, `sidebar.tsx`, `mobile-nav.tsx` y `nav-items.ts` (todas bajo esa misma carpeta), más tests de `src/features/shell/presentation/**` afectados; `src/features/site/presentation/__tests__/{public-components,public-header-theme}.test.tsx` solo para expectativas de marca/iconos, sin rediseñar el header.
+- **Acción existente:** `src/features/auth/presentation/logout-button.tsx` y su test asociado si se añade; no tocar `auth/actions`, sesión ni `signOutAction`.
+- **Letras-iniciales existentes:** `src/features/panel/presentation/admin-list.tsx`, `src/features/sedes/presentation/sedes-manager.tsx` y únicamente sus tests de presentación afectados. La incorporación de avatares a todos los CRUDs se completa en `US-027`.
+- **Documentación:** `docs/features/010-rediseno-ui.md`, `memory.md`, `AGENTS.md` solo para precisión vigente y `docs/pantatallas/graphite_blue_design_system.md` para pares verificados.
+- **No tocar:** `prisma/**`, `src/proxy.ts`, `src/features/*/{domain,data,application,actions}/**`, `src/app/api/**`, `next.config.ts`, Docker, setup, páginas públicas, carruseles, imágenes, nav bar nueva ni otras pantallas/features de presentación.
 
-- **Modificar base:** `src/app/globals.css`, `src/app/layout.tsx`, `package.json`, `package-lock.json` (única dependencia: `motion`).
-- **Primitivos y providers:** `src/components/ui/**` (migración de `button.tsx`, `icon-button.tsx`, `input-field.tsx`, `card.tsx`, `badge.tsx`, `section-header.tsx`; nuevos `dialog.tsx`, `drawer.tsx`, `toaster.tsx`, `empty-state.tsx`, `copy-button.tsx`, `skeleton.tsx`, `progress.tsx`, `theme-toggle.tsx`, `page-header.tsx` y tests); `src/components/providers/{motion-provider.tsx,theme-script.tsx}` y sus tests; `src/test/setup.ts` solo para mocks compartidos de APIs de navegador necesarios en pruebas.
-- **Conexión usable:** `src/features/shell/presentation/app-bar.tsx`, `src/features/site/presentation/public-header.tsx` y tests de presentación asociados (`src/features/shell/presentation/**/*.test.{ts,tsx}`, `src/features/site/presentation/**/*.test.{ts,tsx}`); `src/app/layout.test.tsx` si se añade.
-- **Documentación aprobada:** `docs/features/010-rediseno-ui.md`, `memory.md`, `AGENTS.md` y `docs/pantatallas/advent_blue_editorial_design_system.md`. **Motivo explícito para tocar `AGENTS.md` y el design system:** el usuario aprobó sustituir Hearth y registrar/sincronizar `D-052`; no es un cambio visual improvisado. `memory.md` y este feature registran avance y evidencia.
-- **No tocar:** `docs/pantatallas/hearth_ekklesia_cms_design_system.md` (histórico), `prisma/**`, `src/proxy.ts`, `src/features/*/{domain,data,application,actions}/**`, `src/app/api/**`, `next.config.ts`, Docker ni otras páginas/features de presentación.
+### Entrega y evidencia de la reapertura (2026-12-19)
+
+- **Base:** `@theme` declara la paleta oscura Gris oscuro + azul (`#1F2429`/`#2A3037`/`#343B43`, `#F2F5F8`/`#AAB4BF`, `primary #77A9E8`, `accent #3D7BE0`), `:root` fija `color-scheme: dark` y `:root[data-theme='light']` sobrescribe con papel frío + azul profundo. Se añaden `primary-hover` (`#9CC3EF` oscuro / `#1B4F8C` claro) y alias `inverse` equivalente; el acento se mantiene solo gráfico y un puente de contraste resuelve `dark:text-accent` a `--color-primary`.
+- **Tema:** `THEME_SCRIPT` estático fija oscuro sin preferencia, no consulta `prefers-color-scheme`, prevalece la elección explícita en `localStorage` y se conserva el toggle, `color-scheme`, la guardia de switching y `MotionConfig reducedMotion="user"` (`D-058`). `theme.ts` expone `DEFAULT_THEME`/`resolveInitialTheme()`.
+- **Iconos:** `lucide-react@1.94.0` con `--save-exact` (única dependencia nueva); `motion@12.23.24` intacto. `Church` en marca sin logo y sedes sin logo, `UserAvatar`/`UserRound` en AppBar y `AdminList`, `NAV_ITEMS` con `LucideIcon` por nombre, y `Sun`/`Moon`/`X`/`Copy`/`Check`/`CircleAlert`/`CircleCheck`/`Info`/`LogOut` en tema, overlays, toaster, copiado y logout. Sin letras-iniciales, SVG inline ni `iconPath` en los componentes del alcance.
+- **Correcciones tras el rechazo del revisor (2026-12-19):** `MobileNav` pasa `className="min-h-11"` al `ScopePicker` compuesto (sin tocar `scope-picker.tsx`) y `shell-icons.test.tsx` añade la regresión con dos ámbitos, el `select` móvil localizado por `Ámbito activo`, `min-h-11` y la invocación real de `setActiveScopeAction('sede-a')`. Se registra la trazabilidad del diff de Advent como autoría de la replanificación `D-059` (ver «Referencias aplicables»), sin revertirlo. Riesgos aceptados por el revisor sin modificar.
+- **Verificación literal (2026-12-19, tras las correcciones):**
+  - `npm run test` → `Test Files 181 passed (181)` · `Tests 631 passed (631)` (base histórica 177/606; +4 archivos y +25 tests, ninguno omitido ni relajado).
+  - `npm run lint` → sin errores (exit 0).
+  - `npm run typecheck` → sin errores (exit 0).
+  - `npm run build` → `✓ Compiled successfully in 2.3s`, `Finished TypeScript in 12.4s`, 3 páginas estáticas generadas, rutas `ƒ` intactas y `ƒ Proxy (Middleware)`.
+  - Revisión del diff: solo archivos permitidos; sin cambios en Prisma, dominio/datos/application/actions, APIs, `src/proxy.ts`, `next.config.ts`, Docker ni setup. `package-lock.json` solo añade `lucide-react` y reetiqueta dos peers como `devOptional`.
+- **Limitaciones declaradas:** no se ejecutó inspección visual real en 320/768/1440 px ni en el contenedor Docker (sin daemon/socket accesible en este entorno); los contratos responsive se cubren con tests de clases/composición y la inspección visual pertenece a `US-028`. No se hizo `git commit`. La historia **no se declara aprobada**: corresponde al revisor.
+
+### Histórico preservado de la primera entrega (no es el plan activo)
+
+- `T-079`…`T-083` entregaron Azul de Adviento, tema, Motion y primitivos; evidencia real: **177 archivos / 606 tests**, lint/typecheck/build en verde el 2026-12-19.
+- `motion@12.23.24` y la precisión de imports `D-058` se conservan. El drag del Drawer sigue asignado al shell (`US-024`).
+- La inspección visual 320/768/1440 quedó pendiente y ahora pertenece a `US-028`.
+- Las antiguas tareas pendientes `T-084`…`T-106` se retiran por `D-064`; no se marcan completadas ni se reutilizan.
 
 ---
 
-## `US-023` — Instalación y acceso editorial
+## `US-023` — Instalación y acceso con la nueva base
 
 > **Estado: `[ ]` Pendiente.**
 >
-> **Como** persona que instala o accede a OpenChurch, **quiero** un wizard y formularios de acceso claros, con transiciones comprensibles y errores recuperables **para** completar la configuración o entrar sin fricción.
+> **Como** persona que instala o accede a OpenChurch, **quiero** un wizard y formularios claros, con transiciones comprensibles y errores recuperables **para** completar la configuración o entrar sin fricción.
 
-- **Usabilidad al terminar:** `/setup`, `/login` e `/invitacion/[token]` comparten el lenguaje editorial; el wizard conserva datos entre pasos, guía el foco, permite soltar/seleccionar logo y resume errores; login e invitación permiten revelar contraseña sin cambiar autenticación.
+- **Usabilidad al terminar:** `/setup`, `/login` e `/invitacion/[token]` comparten Gris oscuro + azul, iconos Lucide, foco guiado, dropzone accesible y contraseña revelable sin cambiar autenticación.
 
 ### Criterios de aceptación
 
-1. **Dado** un avance o retroceso del wizard, **cuando** cambia el paso, **entonces** `AnimatePresence mode="wait"` usa dirección coherente, el encabezado recibe foco y reduced motion elimina el desplazamiento.
-2. **Dado** el progreso, **cuando** avanzo, **entonces** distingue completado/actual/pendiente con texto y `aria-current="step"`, no solo con color.
-3. **Dado** un paso ya cumplimentado, **cuando** voy y vuelvo o envío el último paso, **entonces** todos los valores y el archivo siguen presentes en el `FormData`; montar solo el paso activo no puede perder campos ni logo.
-4. **Dado** el dropzone, **cuando** selecciono por teclado o arrastro PNG/JPEG/WebP ≤2 MB, **entonces** veo preview y nombre; SVG, >2 MB o tipo inválido conserva el rechazo de `validateLogo` y revoca las object URLs al sustituir/desmontar.
-5. **Dado** errores de servidor en otro paso, **cuando** se recibe el estado, **entonces** vuelvo al primer paso con error, un resumen enlaza a los campos, los valores permanecen y el foco llega al resumen/encabezado de forma anunciada.
-6. **Dado** login o aceptación de invitación, **cuando** pulso mostrar/ocultar contraseña, **entonces** cambia el tipo del campo con nombre accesible/estado y no se alteran credenciales, cookie, token ni Server Action.
-7. **Dado** un envío pendiente o fallido, **cuando** se resuelve, **entonces** hay estado pending/error/éxito honesto, sin dobles envíos ni éxito si la acción falló.
-8. **Dado** los flujos previos, **cuando** ejecuto las regresiones, **entonces** instalación → panel, guard de instalación, login/logout e invitación mantienen sus contratos y los cuatro comandos de verificación pasan.
+1. **Dado** un avance/retroceso, **cuando** cambia el paso, **entonces** `AnimatePresence mode="wait"` usa dirección coherente, el encabezado recibe foco y reduced motion elimina desplazamiento.
+2. **Dado** el progreso, **cuando** avanzo, **entonces** distingue completado/actual/pendiente con texto e `aria-current="step"`, no solo color/icono.
+3. **Dado** un paso cumplimentado, **cuando** voy y vuelvo o envío, **entonces** valores y archivo permanecen en `FormData`; montar solo el paso activo no pierde campos ni logo.
+4. **Dado** el dropzone, **cuando** selecciono por teclado o arrastro PNG/JPEG/WebP ≤2 MB, **entonces** veo preview/nombre; entradas inválidas conservan el rechazo actual y las object URLs se revocan.
+5. **Dado** errores en otro paso, **cuando** llega el estado, **entonces** vuelvo al primero con error, un resumen enlaza campos y los valores permanecen.
+6. **Dado** login/invitación, **cuando** revelo contraseña o envío, **entonces** icono, nombre accesible, pending/error/éxito son honestos y credenciales/cookie/token/acciones no cambian.
+7. **Dado** los flujos previos, **cuando** ejecuto regresiones y gates, **entonces** instalación, guard, login/logout e invitación conservan contratos y pasan sin omisiones.
 
 ### Tareas
 
-- [ ] `T-084`: Rediseñar `SetupWizard` y `WizardProgress`; añadir navegación direccional con `mode="wait"`, foco al encabezado, estados de progreso y serialización completa de valores/archivo entre pasos.
-- [ ] `T-085`: Crear dropzone accesible con preview y resumen de errores enlazado; reutilizar `validateLogo` y el contrato actual de `setupAction` sin tocar dominio ni acciones.
-- [ ] `T-086`: Aplicar acceso editorial a login e invitación, crear/reutilizar `PasswordField` y conectar pending/error/éxito sin cambiar sesión, invitación ni rutas públicas de acceso.
-- [ ] `T-087`: Tests de dirección/foco/reduced motion, conservación de FormData/File, dropzone, resumen de errores, reveal y flujos completos; suite + lint/typecheck/build.
+- [ ] `T-112`: Rediseñar wizard/progreso con navegación direccional, foco, estados y serialización completa entre pasos.
+- [ ] `T-113`: Crear dropzone y resumen de errores accesibles reutilizando validación/contrato existentes.
+- [ ] `T-114`: Aplicar la base a login/invitación, `PasswordField` e iconos; conectar estados sin cambiar acciones.
+- [ ] `T-115`: Tests de pasos, foco, reduced motion, FormData/File, dropzone, errores, reveal y flujos; suite + gates + memoria.
 
 ### Archivos permitidos/esperados
 
-- `src/features/setup/presentation/**` y `src/features/setup/__tests__/**` (incluye nuevos `setup-step.tsx`, `logo-dropzone.tsx`, `setup-error-summary.tsx` y tests).
-- `src/app/(setup)/setup/page.tsx` solo si cambia la composición; `src/app/(auth)/layout.tsx`, `src/app/(auth)/login/page.tsx`, `src/app/(auth)/invitacion/[token]/page.tsx` y sus tests solo para composición.
-- `src/features/auth/presentation/login-form.tsx` y `src/features/auth/presentation/__tests__/**`; `src/features/users/presentation/accept-invitation-form.tsx` y su test.
-- `src/components/ui/password-field.tsx` y su test; reutilización sin cambios de los demás primitivos.
-- `docs/features/010-rediseno-ui.md`, `memory.md`.
-- **No tocar:** setup/auth/users `domain`, `data`, `application`, `actions`, `src/proxy.ts`, Prisma, storage ni APIs.
+- `src/features/setup/presentation/**`, `src/features/setup/__tests__/**`; rutas setup/auth solo composición y tests.
+- `src/features/auth/presentation/login-form.tsx`, `src/features/users/presentation/accept-invitation-form.tsx` y tests.
+- `src/components/ui/password-field.tsx` y test; documentación `010-rediseno-ui.md`/`memory.md`.
+- **No tocar:** dominio/datos/application/actions, `src/proxy.ts`, Prisma, storage ni APIs.
 
 ---
 
-## `US-024` — Shell administrativo y navegación adaptable
+## `US-024` — Shell administrativo, nav bar y navegación adaptable
 
 > **Estado: `[ ]` Pendiente.**
 >
-> **Como** usuario administrativo, **quiero** navegar por el panel con orientación clara en escritorio y móvil **para** llegar a cada módulo y controlar mi cuenta sin perder contexto.
+> **Como** usuario administrativo, **quiero** una nav bar horizontal y un sidebar coherentes en escritorio y móvil **para** llegar a cada módulo y controlar mi cuenta sin perder contexto.
 
-- **Usabilidad al terminar:** el admin tiene rail activo con continuidad visual, sidebar colapsable, drawer móvil gestual y accesible, menú desde avatar con tema/logout, breadcrumbs reales y skip link; scope y permisos siguen intactos.
+- **Usabilidad al terminar:** el admin tiene nav bar superior, sidebar persistente, drawer móvil, menú de usuario con avatar/tema/logout, breadcrumbs y skip link; todos comparten `NAV_ITEMS`, iconos y estado activo sin cambiar scope/permisos.
 
 ### Criterios de aceptación
 
-1. **Dado** una ruta admin, **cuando** cambio de sección, **entonces** el rail activo usa `layoutId`, corresponde a la ruta real y no duplica indicadores ni cambia entradas/permiso de navegación.
-2. **Dado** escritorio, **cuando** colapso/expande el sidebar, **entonces** conserva acceso y nombre accesible a todos los destinos; el cambio no anima `width` ni oculta el foco.
-3. **Dado** móvil, **cuando** abro el drawer, **entonces** puedo cerrarlo con botón, Escape, overlay o drag horizontal con `dragElastic`/momentum; focus trap y retorno al disparador funcionan también sin gesto.
-4. **Dado** el avatar, **cuando** abro el menú, **entonces** puedo recorrerlo por teclado, cambiar tema sin cerrarlo inesperadamente y cerrar sesión con la acción existente; Escape devuelve foco al avatar.
-5. **Dado** cualquier página admin, **cuando** uso Tab por primera vez o consulto breadcrumbs, **entonces** el skip link lleva a `<main>` y las migas reflejan ruta/ámbito reales sin enlaces inventados.
-6. **Dado** reduced motion o navegación por teclado, **cuando** se evalúa la `ViewTransition` opcional, **entonces** se omite si puede afectar foco/comprensión; nunca se añade `experimental.viewTransition` ni se sacrifica accesibilidad por activarla.
-7. **Dado** scope global/sede y usuario con permisos limitados, **cuando** navego, **entonces** `ScopePicker`, deep-links y autorización conservan exactamente su comportamiento.
-8. **Dado** 320/768/1440 px y los checks, **entonces** no hay overflow ni controles <44 px y tests/lint/typecheck/build pasan.
+1. **Dado** escritorio, **cuando** cambio de sección, **entonces** nav bar y sidebar reflejan la misma ruta/estado activo desde una única fuente, sin destinos divergentes.
+2. **Dado** móvil, **cuando** abro el drawer, **entonces** puedo cerrarlo con botón, Escape, overlay o drag horizontal; foco y retorno al disparador funcionan también sin gesto.
+3. **Dado** el avatar `UserRound`, **cuando** abro el menú, **entonces** puedo recorrerlo por teclado, cambiar tema y cerrar sesión con la acción existente.
+4. **Dado** cualquier página admin, **cuando** uso Tab o migas, **entonces** skip link lleva a `<main>` y breadcrumbs reflejan ruta/ámbito reales.
+5. **Dado** scope/roles, **cuando** navego, **entonces** selector, deep-links, permisos y operaciones conservan comportamiento.
+6. **Dado** reduced motion y 320/768/1440 px, **entonces** drag/transform desaparecen según preferencia, no hay overflow ni targets <44 px y los gates pasan.
 
 ### Tareas
 
-- [ ] `T-088`: Recomponer `AppShell`, `Sidebar`, `AppBar` y `MobileNav` con landmarks, rail `layoutId`, colapso no animado en dimensiones y skip link/main id.
-- [ ] `T-089`: Implementar drawer móvil sobre el primitivo accesible con drag, dismiss por momentum, foco y reduced motion.
-- [ ] `T-090`: Crear menú de usuario desde avatar con tema y `LogoutButton`, más breadcrumbs derivados de rutas reales; conservar `ScopePicker` y `nav-items`.
-- [ ] `T-091`: Evaluar e integrar `ViewTransition` solo si supera reduced motion/teclado/foco; dejarla fuera si no aporta una transición segura, sin configuración experimental.
-- [ ] `T-092`: Tests de navegación activa, colapso, menú/teclado, drawer/gestos con mocks deterministas, skip link/breadcrumbs, scope y regresiones; suite + gates.
+- [ ] `T-116`: Recomponer AppShell/AppBar como nav bar horizontal y Sidebar compartiendo destinos, iconos, landmarks y estado activo.
+- [ ] `T-117`: Implementar drawer móvil con drag/dismiss, foco y reduced motion sobre el primitivo existente.
+- [ ] `T-118`: Crear menú de usuario con avatar, tema y logout; añadir breadcrumbs y skip link derivados de rutas reales.
+- [ ] `T-119`: Integrar continuidad visual solo con transform/opacity; evaluar y omitir `ViewTransition` si compromete foco o accesibilidad.
+- [ ] `T-120`: Tests de nav/sidebar/drawer/menú/teclado/breadcrumbs/scope/responsive y regresiones; suite + gates + memoria.
 
 ### Archivos permitidos/esperados
 
-- `src/features/shell/presentation/**` (incluye nuevos `user-menu.tsx`, `breadcrumbs.tsx`, `skip-link.tsx`, `admin-drawer.tsx`, `navigation-transition.tsx` opcional y tests).
-- `src/features/auth/presentation/logout-button.tsx` solo para integración visual en el menú y su test; `src/app/(admin)/admin/layout.tsx` solo composición.
-- `src/components/ui/{drawer,dialog,theme-toggle}.tsx` solo si una integración demuestra un defecto del primitivo, declarado en bitácora, con tests.
-- `docs/features/010-rediseno-ui.md`, `memory.md`.
-- **No tocar:** `src/features/shell/application/**`, `domain/**`, `actions/**`, auth fuera de `logout-button`, páginas de módulos, `src/proxy.ts`, Prisma ni APIs.
+- `src/features/shell/presentation/**`, `src/features/auth/presentation/logout-button.tsx` solo integración y `src/app/(admin)/admin/layout.tsx` solo composición, con tests.
+- `src/components/ui/{drawer,dialog,theme-toggle,user-avatar}.tsx` solo defectos demostrados y declarados con tests.
+- Documentación `010-rediseno-ui.md`/`memory.md`.
+- **No tocar:** shell application/domain/actions, páginas de módulos, `src/proxy.ts`, Prisma, APIs ni dependencias.
 
 ---
 
-## `US-025` — Sitio público editorial tipográfico
+## `US-025` — Imágenes personalizables del sitio en RustFS **(nueva)**
 
-> **Estado: `[ ]` Pendiente.**
+> **Estado: `[x]` Implementada el 2026-12-19 por petición anticipada del usuario; pendiente de revisión y aprobación del revisor.** No se declara aprobada: `US-022` reabierta sigue en revisión y `US-023`/`US-024` continúan pendientes en el roadmap.
 >
-> **Como** visitante, **quiero** descubrir la iglesia, leer contenidos, escuchar prédicas, consultar eventos/proyectos y copiar cuentas en una experiencia editorial sin imágenes **para** encontrar y usar la información con claridad.
+> **Como** superadministrador, **quiero** subir, describir, ordenar y retirar imágenes del hero, las secciones y ofrendar desde `/admin/personalizar` **para** mantener un sitio público fotográfico sin editar código ni almacenar archivos en la aplicación.
 
-- **Usabilidad al terminar:** `/web` y `/web/[sede]`, blog, prédicas, eventos, proyectos y ofrendar tienen hero/tarjetas tipográficos, header sticky, una única entrada de hero, reproductor propio sobre audio real, progreso animado y copia confirmada en el botón.
+- **Usabilidad al terminar:** el superadmin gestiona seis galerías globales —`hero`, `sermons`, `events`, `blog`, `projects`, `giving`— con múltiples imágenes, alt y orden. Al guardar, la primera imagen ordenada ya aparece en el marco correspondiente de `/web` y `/web/[sede]` (y ofrendar); sin imágenes se muestra un placeholder grafito honesto. Las galerías quedan listas para los carruseles de `US-026`.
+- **Alcance funcional:** las imágenes son **globales y compartidas** por el sitio global y las sedes; no se añade `sedeId`, personalización por sede ni otro permiso. La edición de identidad/logo existente se conserva.
+- **Arquitectura / patrones:** nuevo `SiteImage` asociado a `ChurchSettings`, con `slot`, `objectKey`, `mime`, `size`, `alt`, `position` y timestamps; índice por configuración/slot/orden. Repositorio Prisma, casos de uso con inyección de `FileStorageRepository`, Server Actions delgadas y mapper a DTO público. Put → escritura BD con compensación; borrado de referencia antes de retirar objeto; reorden transaccional. Lectura pública separada y segura.
 
 ### Criterios de aceptación
 
-1. **Dado** cualquier ruta pública rediseñada, **cuando** carga, **entonces** no solicita portadas/logos ni assets visuales nuevos; wordmark, hero y tarjetas usan contenido real y no se borran binarios/campos del admin.
-2. **Dado** el hero global o de sede, **cuando** entra, **entonces** el nombre usa escala fluida/balance sobre cuadrícula con regla vertical y metadatos disponibles; hay una sola secuencia de entrada y ningún reveal por sección/scroll.
-3. **Dado** un metadato ausente, **cuando** se compone el hero o una tarjeta, **entonces** se omite con honestidad; nunca se inventan horario, fecha, sede, cifra o contenido.
-4. **Dado** el header sticky, **cuando** hago scroll o cambio tema, **entonces** conserva navegación y contraste con hairline/superficie, sin `backdrop-blur`, y los targets son ≥44 px.
-5. **Dado** una prédica publicada, **cuando** uso play/pausa, seek, tiempo o mute, **entonces** los controles propios operan un `<audio>` real accesible con `preload="none"` y la URL existente; hay fallback nativo sin JS y `Range` del servidor queda intacto.
-6. **Dado** un evento, **cuando** veo lista/detalle, **entonces** fecha/hora/lugar y sedes usan los datos y zona horaria ya resueltos, con cifras tabulares y sin duplicar eventos compartidos.
-7. **Dado** un proyecto, **cuando** cambia su progreso real, **entonces** el número hace pop-in sin animar dimensiones y reduced motion usa solo opacidad; el cálculo sigue viniendo de `calculateProgress`, nunca de donaciones.
-8. **Dado** `/web/[sede]/ofrendar`, **cuando** copio una cuenta, **entonces** el botón confirma “Copiado” o muestra error real; el formulario conserva creación `pending`, anti-abuso y validación por slug/cuenta sin introducir pagos online.
-9. **Dado** blog y demás detalles, **cuando** leo, **entonces** los párrafos siguen escapados, con medida de lectura ≤65 ch, estados vacíos/error/404 honestos y datos publicados únicamente.
-10. **Dado** 320/768/1440 px, teclado/reduced motion y los comandos de verificación, **entonces** no hay overflow, los recorridos existentes pasan y no se modifica lógica pública ni API.
+1. **Dado** un superadmin en `/admin/personalizar`, **cuando** abre «Imágenes del sitio», **entonces** puede gestionar los seis slots y ve imágenes reales o placeholders con fondo `#2A3037`, borde `#3A424B` y texto legible también en tema claro.
+2. **Dado** un usuario sin `manageSettings` global o una llamada directa, **cuando** intenta subir/editar/ordenar/borrar, **entonces** página y cada Server Action/caso de uso rechazan con `AuthorizationService.can(user,'manageSettings',null)` y no escriben BD ni RustFS.
+3. **Dado** un PNG/JPEG/WebP ≤2 MB y alt no vacío, **cuando** subo una imagen por acción, **entonces** se almacena en `site/<uuid>.<ext>` en RustFS y PostgreSQL guarda clave/MIME/tamaño/slot/alt/orden; no hay `data/uploads/`, `BYTEA` ni credenciales en cliente.
+4. **Dado** archivo vacío, SVG, MIME no admitido, >2 MB, slot desconocido o alt vacío, **cuando** envío, **entonces** recibo error junto al control, no aparece éxito ni referencia pública y no queda objeto huérfano por una validación posterior fallida.
+5. **Dado** un fallo de BD después del put o una compensación, **cuando** termina la operación, **entonces** se intenta borrar el objeto nuevo y se devuelve error recuperable; al retirar una imagen ya no existe referencia pública aunque el borrado físico best-effort falle.
+6. **Dado** varias imágenes en un slot, **cuando** edito alt, las ordeno con botones utilizables por teclado o las elimino tras confirmación, **entonces** el orden es determinista, se persiste sin afectar otros slots y pending/error/éxito son honestos.
+7. **Dado** el endpoint de assets, **cuando** solicito una clave `site/` válida, **entonces** sirve el objeto con MIME actual; claves fuera del patrón siguen rechazadas y los prefijos anteriores/`Range` de audio no se debilitan.
+8. **Dado** una galería guardada, **cuando** visito el sitio global o una sede, **entonces** hero, prédicas, eventos, blog, proyectos y ofrendar usan la colección global correspondiente, muestran la primera imagen ordenada con su alt y revalidan tras cambios; no se duplican ni se inventan imágenes por sede.
+9. **Dado** un slot vacío o un objeto ausente, **cuando** renderiza el sitio, **entonces** muestra placeholder grafito con icono Lucide y texto, sin URL rota, falsa fotografía, contenido ficticio ni dependencia de `backdrop-blur`.
+10. **Dado** la migración, **cuando** se aplica sobre datos existentes, **entonces** conserva settings, logo, sedes y contenidos; solo añade el modelo/relaciones de imágenes globales y no altera donaciones, permisos ni reglas de publicación.
+11. **Dado** 320/768/1440 px, teclado y reduced motion, **cuando** gestiono o consulto imágenes, **entonces** marcos no desbordan, controles son ≥44 px, contraste es ≥4.5:1 y no hay movimiento no esencial.
+12. **Dado** tests de dominio/repositorio/casos de uso/acciones/UI/endpoint/rutas públicas y los cuatro comandos, **cuando** termina la historia, **entonces** cubren permiso negativo, validación, compensación, orden, borrado, placeholders y visibilidad global/sede; resultados reales quedan registrados.
 
 ### Tareas
 
-- [ ] `T-093`: Rediseñar layout público, `PublicHeader`, `Hero`, `SectionLinks`, `SedeList`, `ContactFooter` y home global/sede con wordmark, grid editorial, una entrada y toggle; retirar dependencia pública de imágenes.
-- [ ] `T-094`: Aplicar composición tipográfica a listados/detalles/estados de blog y eventos, conservando repositorios, fechas, párrafos, filtros de publicación y `notFound()`.
-- [ ] `T-095`: Crear reproductor cliente accesible sobre `<audio>` real y aplicarlo a prédicas públicas; conservar fuente, `preload`, fallback nativo y endpoint `Range` sin cambios.
-- [ ] `T-096`: Rediseñar proyectos y ofrendar con progreso/number pop-in, `CopyButton` por cuenta y formulario actual; completar estados vacíos/404 y selector `/web/ofrendar`.
-- [ ] `T-097`: Tests de ausencia de imágenes/assets, contenido real, una entrada, controles audio, fechas sin duplicados, progreso, clipboard, donación y regresiones de todas las rutas; suite + gates.
+- [x] `T-121`: Añadir migración/modelo `SiteImage`, enum/catálogo de slots, validación de imagen/alt/orden y repositorios Prisma con mapper; conservar todos los datos existentes.
+- [x] `T-122`: Implementar casos de uso de subida, edición de alt, reorden y borrado con permiso global, almacenamiento RustFS `site/`, transacciones/compensación y pruebas de fallos.
+- [x] `T-123`: Conectar Server Actions y la sección «Imágenes del sitio» en `/admin/personalizar`: un archivo por envío, previews con revocación, alt, orden teclado, confirmación, estados y feedback accesible.
+- [x] `T-124`: Ampliar lectura pública/DTO y `SAFE_KEY` para `site/`; conectar marcos/placeholders en hero, secciones y ofrendar global/por sede, con revalidación y sin carruseles todavía.
+- [x] `T-125`: Tests conectados e integración de permisos, validación, storage/BD, orden/borrado, endpoint, admin y visibilidad pública; migración validada + suite/lint/typecheck/build + memoria.
 
-### Archivos permitidos/esperados
+### Archivos permitidos/esperados de `US-025`
 
-- `src/app/(public)/web/**` (páginas, layout, loading/error/not-found si se añaden y tests); `src/features/site/presentation/**` y sus tests.
-- Blog: `src/features/blog/presentation/{post-card,post-detail,posts-empty-state}.tsx` y `__tests__/public-post-components.test.tsx`.
-- Prédicas: `src/features/sermons/presentation/{sermon-card,sermon-detail,sermons-empty-state}.tsx`, nuevo `audio-player.tsx` y tests públicos.
-- Eventos: `src/features/events/presentation/{event-card,public-events-calendar,events-empty-state}.tsx` y tests públicos.
-- Proyectos: `src/features/projects/presentation/{project-card,project-detail,projects-empty-state,progress-bar}.tsx` y tests públicos.
-- Donaciones: `src/features/donations/presentation/donation-form.tsx`, sus tests públicos y componentes nuevos exclusivamente visuales para cuentas si hacen falta.
-- `docs/features/010-rediseno-ui.md`, `memory.md`, `docs/pantatallas/advent_blue_editorial_design_system.md` solo si se precisa una regla pública ya aprobada.
-- **No tocar:** `domain`, `data`, `application`, `actions` de ninguna feature; `/api/assets/**`, `/api/uploads/**`, admin, Prisma/RustFS, assets nuevos ni dependencias.
+- **Persistencia:** `prisma/schema.prisma` y una única `prisma/migrations/<timestamp>_add_site_images/migration.sql`; `prisma generate`/validación sin editar migraciones anteriores.
+- **Dominio:** nuevos `src/features/site/domain/site-image.ts` y tests; `src/features/site/domain/{site-settings,public-site}.ts` solo para DTO/relación de galerías.
+- **Datos:** nuevo `src/features/site/data/site-image-repository.ts` y tests; `src/features/site/data/{site-settings-repository,public-site-repository}.ts` y tests solo para lectura/asociación de imágenes.
+- **Application:** nuevos `src/features/site/application/{upload-site-image,update-site-image,reorder-site-images,delete-site-image}.ts` y tests; `src/features/site/application/get-public-site.ts` y tests solo para incluir galerías.
+- **Actions:** nuevo `src/features/site/actions/site-image-actions.ts` y tests; `src/features/site/actions/site-settings-action.ts` solo si la composición de revalidación compartida lo exige, motivo declarado.
+- **Admin:** `src/app/(admin)/admin/personalizar/page.tsx` y test; nuevos `src/features/site/presentation/{site-images-manager,site-image-slot,site-image-frame}.tsx`, primitivos exclusivamente visuales asociados y tests; `site-settings-form.tsx` solo si se integra navegación entre secciones.
+- **Público conectado:** `src/features/site/presentation/{hero,section-links}.tsx` y tests; `src/app/(public)/web/page.tsx`, `src/app/(public)/web/[sede]/page.tsx`, `src/app/(public)/web/ofrendar/page.tsx`, `src/app/(public)/web/[sede]/ofrendar/page.tsx` y sus tests solo composición/props; presentación de donaciones solo para insertar el marco sin tocar el formulario ni su acción.
+- **Assets:** `src/app/api/assets/[...key]/route.ts`, `route.test.ts` y `route.safe-key.test.ts` solo para añadir el prefijo `site/` con pruebas negativas.
+- **Documentación:** `docs/features/010-rediseno-ui.md`, `memory.md` y `docs/pantatallas/graphite_blue_design_system.md`.
+- **No tocar:** `FileStorageRepository`/adaptador RustFS salvo defecto demostrado y aprobado como alcance separado, setup, `src/proxy.ts`, auth/matriz, dominio/datos/application/actions de otras features, uploads de audio, `next.config.ts`, dependencias ni carruseles.
+
+### Entrega e evidencia (2026-12-19)
+
+- **Persistencia:** único modelo `SiteImage` con `slot`/`objectKey`/`mime`/`size`/`alt`/`position` y timestamps, relacionado con `ChurchSettings` (`onDelete: Cascade`) e índice `@@index([settingsId, slot, position])`. Migración `20261219000001_add_site_images` (solo `CREATE TABLE`, índice y FK; sin tocar migraciones anteriores). `npx prisma validate` → `The schema at prisma/schema.prisma is valid 🚀`; `npx prisma generate` → `✔ Generated Prisma Client (v6.19.3)`; `npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script` reproduce el mismo DDL de `SiteImage`. `npx prisma migrate deploy` no pudo ejecutarse: sin PostgreSQL accesible ni daemon de Docker en el entorno (`P1001`); queda para el VPS, como en entregas previas.
+- **Capas:** repositorio Prisma con mapper, catálogo de seis slots y validación de archivo/alt/orden en dominio; cuatro casos de uso con `FileStorageRepository` inyectado, permiso `can(user,'manageSettings',null)` en servidor, put → BD con compensación y borrado de referencia antes del objeto; acciones delgadas con revalidación de `/admin/personalizar`, `/web`, `/web/[sede]`, `/web/ofrendar` y `/web/[sede]/ofrendar`. Lectura pública separada (`getSiteImageGalleries` + `PrismaPublicSiteImageRepository`) sin `settingsId`/tamaño en el DTO.
+- **UI y conexión:** `/admin/personalizar` añade «Imágenes del sitio» con seis galerías, un archivo por envío, vista previa revocada al sustituir/desmontar, alt editable, botones nativos de subida/bajada con guardado explícito del orden, retirado tras confirmación en línea y errores/éxitos en línea. El marco `SiteImageFrame` usa valores fijos grafito `bg-[#2A3037]`/`border-[#3A424B]` y texto `#F2F5F8`/`#AAB4BF` en ambos temas (`D-065`): no se tocó `globals.css` por estar fuera de alcance. Hero, cuatro secciones y ofrendar (global y por sede) muestran la primera imagen ordenada o placeholder con `ImageOff`; no hay carruseles. `SAFE_KEY` acepta `site/` sin debilitar prefijos previos ni `Range`.
+- **Verificación literal (tras la corrección de revisión):** `npm run test` → `Test Files 192 passed (192)` · `Tests 732 passed (732)` (base 189/708; +3 archivos y +24 tests, ninguno omitido ni relajado); `npm run lint` → exit 0; `npm run typecheck` → exit 0; `npm run build` → `✓ Compiled successfully in 3.7s`, `Finished TypeScript in 14.6s`, rutas `ƒ` conservadas y `ƒ Proxy (Middleware)`.
+- **Corrección tras revisión (RECHAZADO, 1 Mayor + 1 Menor):** `validateSiteImageFile` comprueba ahora los **magic bytes** contra el MIME declarado — PNG `89 50 4E 47 0D 0A 1A 0A`, JPEG `FF D8 FF`, WebP `RIFF` + `WEBP` en 8–11 — tras validar tamaño y longitud, y devuelve `Formato no admitido` si no coinciden (SVG/HTML/ejecutable renombrado ya no se publica), en línea con `D-043`. Se actualizaron los fixtures `file()` de dominio y aplicación con firmas reales mediante el helper de test `src/features/site/__tests__/site-image-file-fixtures.ts` (`site-image-fakes.ts` no contiene fixtures de archivo y no requirió cambios) y se añadieron regresiones de MIME falso en dominio y caso de uso. `reorder` usa el cliente Prisma inyectado: `this.client.$transaction` cuando es un `PrismaClient` (con guard de tipo porque `Prisma.TransactionClient` no expone `$transaction`) y escribe directo cuando ya está dentro de una transacción; test de regresión con cliente inyectado. Defensa en profundidad: `/api/assets/[...key]` añade `X-Content-Type-Options: nosniff`, cubierto en `route.test.ts`. Sin dependencias nuevas.
+- **Declaraciones de alcance:** se ampliaron los fakes de Prisma de dos tests de integración existentes (`setup-to-panel-flow.test.tsx` y `sede-reflection.test.ts`) con `siteImage.findMany: async () => []`, único cambio fuera de la lista por la nueva composición de las rutas públicas; ninguna aserción se eliminó ni relajó. Sin dependencias nuevas, sin carruseles y sin inspección visual real en 320/768/1440 px (pertenece a `US-028`). No se declara aprobación: corresponde al revisor.
 
 ---
 
-## `US-026` — Panel y CRUDs coherentes
+## `US-026` — Sitio público fotográfico, nav bar y carruseles
 
 > **Estado: `[ ]` Pendiente.**
 >
-> **Como** usuario con permisos administrativos, **quiero** que panel y CRUDs compartan jerarquía, filtros, formularios y feedback **para** gestionar contenido y configuración con rapidez y sin errores evitables.
+> **Como** visitante, **quiero** navegar por una landing fotográfica y recorrer hero, eventos y prédicas con controles accesibles **para** descubrir la iglesia y usar sus contenidos con claridad.
 
-- **Usabilidad al terminar:** panel global/por sede, blog, prédicas, eventos, proyectos, donaciones, cuentas, usuarios, sedes y personalizar usan encabezado, filtros, tablas responsive, estados vacíos/carga/error, secciones de formulario, confirmaciones y toasts coherentes, conservando cada operación y permiso actual.
+- **Usabilidad al terminar:** todas las rutas públicas comparten nav bar responsive; landing global/sede usa las galerías de `US-025`; hero/eventos/prédicas tienen carruseles reales; blog/proyectos/ofrendar conservan marcos; audio, calendario, progreso, copia y formulario siguen operativos.
 
 ### Criterios de aceptación
 
-1. **Dado** cualquier módulo admin, **cuando** lo abro, **entonces** presenta `PageHeader`, acción primaria identificable, filtros solo si resuelven recuperación y contenido con jerarquía común, sin tarjetas anidadas ni métricas inventadas.
-2. **Dado** una tabla en 320/768 px, **cuando** no cabe, **entonces** se convierte en filas apiladas con labels o scroll explícito sin perder acciones, montos, fechas ni números tabulares.
-3. **Dado** datos cargando/vacíos/error/éxito, **cuando** cambia el estado, **entonces** skeleton reproduce geometría real sin retrasos artificiales, EmptyState propone una acción válida y el error permite reintentar/corregir sin borrar entradas.
-4. **Dado** un formulario, **cuando** lo completo o falla, **entonces** agrupa secciones, mantiene labels/hints/errores y valores, conserva validaciones de dominio y distingue guardar de acciones destructivas.
-5. **Dado** cancelar evento, desactivar cuenta u otra operación destructiva **ya existente**, **cuando** la invoco, **entonces** un Dialog accesible explica consecuencia y confirma en el origen; no se añaden deletes ni permisos nuevos.
-6. **Dado** una fila que sale de la vista por filtro, confirmación o desactivación existente, **cuando** se actualiza la lista, **entonces** `layout`/`AnimatePresence mode="popLayout"` mantiene continuidad sin animar dimensiones y reduced motion usa opacidad.
-7. **Dado** un resultado sin control visible, **cuando** termina, **entonces** Toaster lo anuncia; si el control sigue visible, el feedback permanece en ese control y no hay toast redundante.
-8. **Dado** roles, scope global/sede y acciones directas, **cuando** se ejecutan las regresiones, **entonces** autorización, aislamiento, uploads, publicación, checklist, confirmación de donaciones y personalización conservan sus contratos; no se cambian Server Actions.
-9. **Dado** todos los módulos y los cuatro comandos, **cuando** finaliza la historia, **entonces** no quedan pantallas admin Hearth sin migrar, no hay controles falsos y tests/lint/typecheck/build pasan.
+1. **Dado** cualquier ruta pública, **cuando** uso la nav bar en escritorio/móvil, **entonces** enlaces reales, estado activo, tema y menú accesible funcionan sin `backdrop-blur` ni cambios de rutas/permisos.
+2. **Dado** un carrusel con varias imágenes, **cuando** uso botones, indicadores o flechas del teclado con foco dentro, **entonces** cambia índice/dirección con `AnimatePresence`, alt/leyenda y posición correctos sin secuestrar flechas fuera del componente.
+3. **Dado** autoplay sin reduced motion, **cuando** hover/foco entra o pulso pausa, **entonces** se detiene; **dado** `prefers-reduced-motion: reduce`, **entonces** no inicia autoplay ni transform direccional y todos los slides siguen disponibles manualmente.
+4. **Dado** slot vacío/una imagen, **cuando** renderiza, **entonces** muestra placeholder o imagen estática sin controles innecesarios; con varias, el orden es el definido en admin y no hay imágenes inventadas.
+5. **Dado** landing y calendario/eventos, **cuando** se revisan datos, **entonces** fechas/sedes/filtros/no duplicados/publicación se conservan y el nuevo diseño no altera negocio.
+6. **Dado** prédicas, **cuando** uso audio, **entonces** los controles accesibles operan el `<audio>` real con `preload="none"`, fallback nativo y `Range` intacto.
+7. **Dado** blog/proyectos/ofrendar, **cuando** leo/copio/declaro una ofrenda, **entonces** párrafos escapados, progreso calculado, clipboard honesto y creación `pending`/anti-abuso conservan contratos.
+8. **Dado** 320/768/1440 px, temas, teclado/reduced motion y gates, **entonces** no overflow/solapes, contraste ≥4.5:1, targets ≥44 px y regresiones pasan.
 
 ### Tareas
 
-- [ ] `T-098`: Crear patrones admin compartidos (filtros, tabla responsive, secciones de formulario y confirmación) y aplicarlos a blog/prédicas, conservando upload/publicación y estados reales.
-- [ ] `T-099`: Migrar eventos/proyectos —calendario, selección de sedes, checklist y progreso— a patrones y motion de listas sin cambiar reglas temporales, permisos ni cálculo.
-- [ ] `T-100`: Migrar donaciones/cuentas con badges accesibles, montos tabulares, confirmación idempotente y reportes reales, sin pasarelas ni cambios de estado de negocio.
-- [ ] `T-101`: Migrar panel global/por sede, usuarios/roles, sedes y personalizar; conservar scope, invitaciones, logo/RustFS, indicadores y textos completos sin overflow.
-- [ ] `T-102`: Tests por módulo de estados, responsive, foco/diálogos/toasts/listas y regresiones funcionales/autorización existentes; revisión de ausencia de Hearth admin + suite/lint/typecheck/build.
+- [ ] `T-126`: Rediseñar layout/nav bar pública y landing global/sede con marcos, contenido real y placeholders; conservar toggle y rutas.
+- [ ] `T-127`: Crear carrusel accesible sin dependencia nueva y conectar hero/eventos/prédicas a las galerías ordenadas.
+- [ ] `T-128`: Migrar blog, eventos/calendario y proyectos públicos a la composición fotográfica, preservando portadas/datos existentes y estados.
+- [ ] `T-129`: Migrar prédicas/audio y ofrendar/copias/formulario, completando estados vacíos/error/404 sin cambios funcionales.
+- [ ] `T-130`: Tests de nav, carrusel/teclado/dirección/pausa/reduced motion, placeholders, datos, audio, calendario, progreso, donación y rutas; suite + gates + memoria.
 
 ### Archivos permitidos/esperados
 
-- **Patrones compartidos nuevos:** `src/components/ui/{data-table,filter-bar,form-section,confirm-dialog}.tsx` y tests; primitivos `US-022` se reutilizan.
-- **Panel:** `src/features/panel/presentation/**` y tests.
-- **Blog:** `src/features/blog/presentation/{post-form,posts-panel}.tsx` y tests admin asociados.
-- **Prédicas:** `src/features/sermons/presentation/{sermon-form,sermons-panel}.tsx` y tests admin asociados.
-- **Eventos:** `src/features/events/presentation/{event-form,events-calendar}.tsx` y tests admin asociados.
-- **Proyectos:** `src/features/projects/presentation/{project-form,projects-panel,checklist-panel}.tsx` y tests admin asociados.
-- **Donaciones/cuentas:** `src/features/donations/presentation/{donations-panel,donation-report,accounts-panel,bank-account-form}.tsx` y tests admin asociados.
-- **Usuarios/sedes/personalizar:** `src/features/users/presentation/{users-panel,roles-panel}.tsx`, `src/features/sedes/presentation/{sedes-manager,sede-form}.tsx`, `src/features/site/presentation/site-settings-form.tsx` y tests asociados.
-- `src/app/(admin)/admin/**` solo composición de páginas, loading/error y tests; `docs/features/010-rediseno-ui.md`, `memory.md`.
-- **No tocar:** presentación pública ya migrada salvo defecto declarado, `domain`, `data`, `application`, `actions`, matriz de permisos, `src/proxy.ts`, Prisma, APIs, package/lock ni nuevas operaciones CRUD.
+- `src/app/(public)/web/**`, `src/features/site/presentation/**`, nuevo `src/components/ui/image-carousel.tsx` y tests.
+- Componentes **públicos** de blog/prédicas/eventos/proyectos/donaciones y tests asociados; `audio-player.tsx` nuevo en prédicas si hace falta.
+- Documentación `010-rediseno-ui.md`, `memory.md`, design system solo precisiones verificadas.
+- **No tocar:** dominio/datos/application/actions, admin, Prisma/RustFS, APIs, package/lock ni nuevas operaciones.
 
 ---
 
-## `US-027` — QA integral del rediseño
+## `US-027` — Panel y CRUDs coherentes con iconos de usuario
 
 > **Estado: `[ ]` Pendiente.**
 >
-> **Como** coordinador del proyecto, **quiero** una verificación final de accesibilidad, responsive, movimiento, bundle y regresiones **para** aceptar el rediseño completo con evidencia fiable.
+> **Como** usuario con permisos administrativos, **quiero** panel y CRUDs con jerarquía, iconos, formularios y feedback coherentes **para** gestionar contenido y configuración sin errores evitables.
 
-- **Usabilidad al terminar:** existe una matriz de QA con resultados reproducibles; las rutas y flujos rediseñados funcionan en claro/oscuro, teclado y reduced motion, y cualquier limitación de entorno queda explícita en vez de afirmar una validación no ejecutada.
+- **Usabilidad al terminar:** panel global/sede, blog, prédicas, eventos/calendario, proyectos, donaciones, cuentas, usuarios/roles, sedes y personalizar comparten patrones responsive; cada usuario/invitación usa `UserAvatar`/Lucide y las acciones tienen iconos + labels accesibles.
 
 ### Criterios de aceptación
 
-1. **Dado** la matriz de rutas públicas/admin/setup/acceso, **cuando** se revisa en claro y oscuro, **entonces** todos los pares de texto usados cumplen ≥4.5:1 y los estados no dependen solo del color.
-2. **Dado** solo teclado, **cuando** recorro navegación, wizard, menús, diálogos, drawer, formularios y audio, **entonces** foco visible, focus trap, Escape, retorno de foco, skip link y orden de Tab son correctos.
-3. **Dado** targets táctiles y viewports 320/768/1440, **cuando** inspecciono contenido corto/largo/vacío/error, **entonces** controles son ≥44 px, no hay overflow/solapes y las tablas conservan datos/acciones.
-4. **Dado** `prefers-reduced-motion: reduce`, **cuando** recorro los flujos, **entonces** no hay transform/layout/drag animado ni secuencia de hero; solo opacidad/color de feedback.
-5. **Dado** el build, **cuando** inspecciono imports y salida, **entonces** el cliente usa `motion/react-client`, no hay `framer-motion`, `next-themes`, flag `experimental.viewTransition` ni assets nuevos; no se afirma una cifra de bundle sin medirla.
-6. **Dado** los flujos críticos, **cuando** ejecuto regresiones, **entonces** setup, login/logout, invitación, scope/roles, CRUDs, uploads/RustFS, audio `Range`, publicación, eventos compartidos, checklist, donaciones y clipboard mantienen comportamiento.
-7. **Dado** `npm run test`, `npm run lint`, `npm run typecheck` y `npm run build`, **cuando** finaliza QA, **entonces** los cuatro resultados reales quedan registrados; cualquier inspección visual no disponible se marca pendiente con pasos, no como verde.
-8. **Dado** el roadmap, **cuando** `US-022`…`US-027` están aprobadas, **entonces** `F-10` queda completada y `F-LEGAL` permanece como última fase sin numerar hasta su planificación al cierre, sin bloquear la entrega.
+1. **Dado** cualquier módulo, **cuando** lo abro, **entonces** presenta PageHeader, acción primaria, filtros útiles y jerarquía común sin métricas inventadas ni tarjetas innecesarias.
+2. **Dado** usuarios/roles/invitaciones/panel, **cuando** se listan personas, **entonces** cada una tiene icono de usuario consistente y nombre/rol/correo visibles; no reaparecen iniciales como avatar.
+3. **Dado** tablas/listas/calendario en 320/768 px, **cuando** no caben, **entonces** se apilan o ofrecen scroll explícito sin perder labels, fechas, montos ni acciones.
+4. **Dado** loading/vacío/error/éxito/formularios, **cuando** cambia estado, **entonces** skeleton/EmptyState/error/valores/pending son reales y recuperables.
+5. **Dado** una operación destructiva existente, **cuando** la invoco, **entonces** Dialog explica consecuencia y no añade deletes/permisos nuevos.
+6. **Dado** roles/scope/acciones directas, **cuando** ejecuto regresiones, **entonces** autorización, aislamiento, uploads, publicación, checklist, donaciones e imágenes conservan contratos.
+7. **Dado** todos los módulos y gates, **entonces** no quedan bases Azul/Hearth activas, controles falsos ni tests omitidos.
 
 ### Tareas
 
-- [ ] `T-103`: Ejecutar y documentar matriz de contraste claro/oscuro, foco/teclado/focus trap, targets 44 px, reduced motion y responsive 320/768/1440 en todas las familias de pantalla; corregir solo defectos visuales dentro del alcance acumulado.
-- [ ] `T-104`: Auditar bundle/imports y ausencia de dependencias/assets/config no autorizados; revisar diff completo y restos Hearth activos, eliminando solo alias sin consumidores.
-- [ ] `T-105`: Ejecutar regresiones funcionales y tests de accesibilidad/contratos del rediseño, más `npm run test`, `lint`, `typecheck` y `build`; no omitir ni relajar tests.
-- [ ] `T-106`: Registrar evidencia, limitaciones y cierre de `F-10` en este documento y `memory.md`; dejar `F-LEGAL` al final sin planificar ni numerar todavía.
+- [ ] `T-131`: Crear patrones admin compartidos y migrar blog/prédicas conservando uploads/publicación.
+- [ ] `T-132`: Migrar eventos/calendario/proyectos/checklist con iconos y motion de listas sin cambiar reglas.
+- [ ] `T-133`: Migrar donaciones/cuentas/reportes con badges, montos y confirmaciones existentes.
+- [ ] `T-134`: Migrar panel, usuarios/roles/invitaciones, sedes y personalizar; completar `UserAvatar` e iconos de acciones.
+- [ ] `T-135`: Tests por módulo de estados, responsive, foco/diálogos/listas/iconos y regresiones; suite + gates + memoria.
 
 ### Archivos permitidos/esperados
 
-- Tests nuevos de QA bajo `src/test/redesign/**` y tests existentes de `src/components/**`, `src/app/**`, `src/features/*/presentation/**` solo para corregir regresiones reales.
-- Correcciones limitadas a archivos permitidos por `US-022`…`US-026`; cada una debe citar el criterio QA que resuelve. No se autorizan cambios de dominio/datos/application/actions/API para “aprovechar” QA.
-- `docs/features/010-rediseno-ui.md`, `memory.md`, `AGENTS.md` solo si una regla vigente necesita precisión por evidencia, y `docs/pantatallas/advent_blue_editorial_design_system.md` para registrar pares/limitaciones verificadas.
-- **Sin dependencias nuevas, assets, commits, cambios legales ni operaciones de publicación.**
+- Nuevos `src/components/ui/{data-table,filter-bar,form-section,confirm-dialog}.tsx` y tests; `user-avatar.tsx` solo si integración lo exige.
+- Presentación admin de panel/blog/prédicas/eventos/proyectos/donaciones/users/sedes/site y tests; `src/app/(admin)/admin/**` solo composición/estados/tests.
+- Documentación `010-rediseno-ui.md`/`memory.md`.
+- **No tocar:** presentación pública salvo defecto declarado, dominio/datos/application/actions, matriz, `src/proxy.ts`, Prisma, APIs ni package/lock.
+
+---
+
+## `US-028` — QA integral del rediseño
+
+> **Estado: `[ ]` Pendiente.**
+>
+> **Como** coordinador del proyecto, **quiero** una verificación final de accesibilidad, responsive, movimiento, imágenes/carruseles, bundle y regresiones **para** aceptar el rediseño con evidencia fiable.
+
+- **Usabilidad al terminar:** existe una matriz reproducible de QA; rutas y flujos funcionan en claro/oscuro, teclado y reduced motion, y cualquier limitación queda explícita.
+
+### Criterios de aceptación
+
+1. **Dado** la matriz de rutas, **cuando** reviso ambos temas, **entonces** texto normal cumple ≥4.5:1, marcos/placeholders son legibles y estados no dependen solo del color.
+2. **Dado** solo teclado, **cuando** recorro nav bars, sidebar, wizard, menús, overlays, formularios, audio y carruseles, **entonces** foco/escape/retorno/orden/controles son correctos.
+3. **Dado** reduced motion, **cuando** recorro los flujos, **entonces** no hay transform/layout/drag ni autoplay forzado; el contenido sigue disponible.
+4. **Dado** 320/768/1440 px y contenido corto/largo/vacío/error, **entonces** no overflow/solapes, targets ≥44 px y tablas/carruseles conservan datos y acciones.
+5. **Dado** build/imports, **cuando** audito, **entonces** solo están autorizados `motion` y `lucide-react` como incorporaciones del rediseño; no hay `next-themes`, imports directos de `framer-motion`, otra librería de iconos/carrusel ni assets estáticos inventados.
+6. **Dado** flujos críticos, **cuando** ejecuto regresiones, **entonces** setup/auth/scope/CRUDs/uploads/RustFS/imágenes/Range/eventos/checklist/donaciones/clipboard mantienen comportamiento.
+7. **Dado** los cuatro comandos, **cuando** finaliza QA, **entonces** resultados reales y limitaciones visuales quedan registrados; no se declara verde lo no ejecutado.
+8. **Dado** `US-022`…`US-028` aprobadas, **entonces** `F-10` se completa y `F-LEGAL` sigue último, sin numerar ni bloquear.
+
+### Tareas
+
+- [ ] `T-136`: Ejecutar/documentar matriz de contraste, teclado/foco, targets, reduced motion, responsive, imágenes y carruseles; corregir solo defectos visuales del alcance acumulado.
+- [ ] `T-137`: Auditar bundle/imports/assets/dependencias y restos Azul/Hearth; retirar solo alias/puentes sin consumidores.
+- [ ] `T-138`: Ejecutar regresiones funcionales y tests de accesibilidad/contratos + suite/lint/typecheck/build sin omisiones.
+- [ ] `T-139`: Registrar evidencia/limitaciones/cierre de `F-10` en feature/memoria; dejar `F-LEGAL` al final sin planificar ni numerar.
+
+### Archivos permitidos/esperados
+
+- Tests nuevos `src/test/redesign/**` y tests existentes afectados solo por regresiones reales.
+- Correcciones limitadas a archivos permitidos por `US-022`…`US-027`, citando criterio QA; no cambios de negocio para “aprovechar”.
+- `docs/features/010-rediseno-ui.md`, `memory.md`, `AGENTS.md` solo precisión por evidencia y `docs/pantatallas/graphite_blue_design_system.md`.
+- **Sin dependencias nuevas, assets estáticos, commits, cambios legales ni publicación.**
 
 ---
 
 ## Cierre y relación con `F-LEGAL`
 
-`F-10` termina después de `US-027`. La última funcionalidad del roadmap continúa siendo **`F-LEGAL — Privacidad, términos, consentimientos y publicación`**. Su antigua reserva `US-022` queda expresamente retirada por `D-057`; recibirá el siguiente número libre cuando se planifique al cierre o cuando el usuario la solicite. No se preguntan ni bloquean textos legales durante este rediseño.
+`F-10` termina después de la aprobación de `US-028`. La última funcionalidad del roadmap continúa siendo **`F-LEGAL — Privacidad, términos, consentimientos y publicación`**. Recibirá el siguiente número libre cuando se planifique al cierre o cuando el usuario la solicite. No se preguntan ni bloquean textos legales durante este rediseño.

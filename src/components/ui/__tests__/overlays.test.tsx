@@ -61,7 +61,10 @@ describe.each([
     expect(panel).toHaveAttribute('aria-modal', 'true');
     expect(panel).toHaveAttribute('aria-labelledby');
     expect(panel).toHaveAttribute('aria-describedby');
-    expect(screen.getByRole('button', { name: closeLabel })).toHaveFocus();
+    const close = screen.getByRole('button', { name: closeLabel });
+    expect(close).toHaveFocus();
+    expect(close.className).toContain('h-11 w-11');
+    expect(close.querySelector('svg.lucide-x')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it(`${name}: contiene el foco al tabular hacia atrás y hacia delante`, () => {

@@ -1,5 +1,6 @@
 'use client';
 
+import { CircleAlert, CircleCheck, Info, X } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import * as motion from 'motion/react-client';
 import {
@@ -36,6 +37,12 @@ interface ToastContextValue {
 
 const ToastContext = createContext<ToastContextValue | null>(null);
 
+const TONE_ICONS: Record<ToastTone, typeof Info> = {
+  info: Info,
+  success: CircleCheck,
+  error: CircleAlert,
+};
+
 export function useToast(): ToastContextValue {
   const context = useContext(ToastContext);
   if (!context) throw new Error('useToast requiere un ToastProvider');
@@ -49,6 +56,8 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: (id: num
     return () => clearTimeout(timer);
   }, [toast.duration, toast.id, onDismiss]);
 
+  const Icon = TONE_ICONS[toast.tone];
+
   return (
     <motion.div
       layout={false}
@@ -59,6 +68,7 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: (id: num
       data-tone={toast.tone}
       className="pointer-events-auto flex min-w-0 items-start gap-gutter-sm rounded-md border border-line bg-surface p-gutter-md text-ink"
     >
+      <Icon size={18} strokeWidth={1.6} className="mt-0.5 shrink-0 text-ink-2" />
       <div className="min-w-0 flex-1">
         <p className="text-body-md text-ink">{toast.title}</p>
         {toast.description ? (
@@ -71,7 +81,7 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: (id: num
         aria-label={`Descartar aviso: ${toast.title}`}
         className="pressable inline-flex h-11 w-11 shrink-0 items-center justify-center rounded border border-line text-ink-2 hover:border-primary hover:text-primary"
       >
-        <span aria-hidden="true">×</span>
+        <X size={18} strokeWidth={1.6} />
       </button>
     </motion.div>
   );

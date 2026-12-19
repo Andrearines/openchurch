@@ -1,9 +1,16 @@
 'use client';
 
+import { CircleAlert, Check, Copy } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from './button';
 
 type CopyState = 'idle' | 'copied' | 'error';
+
+const ICONS: Record<CopyState, typeof Copy> = {
+  idle: Copy,
+  copied: Check,
+  error: CircleAlert,
+};
 
 const LABELS: Record<CopyState, string> = {
   idle: 'Copiar',
@@ -48,6 +55,8 @@ export function CopyButton({ value, className = '' }: CopyButtonProps) {
     }
   }
 
+  const Icon = ICONS[state];
+
   return (
     <Button
       variant="secondary"
@@ -55,6 +64,7 @@ export function CopyButton({ value, className = '' }: CopyButtonProps) {
       data-copy-state={state}
       className={`min-w-0 ${className}`}
     >
+      <Icon size={16} strokeWidth={1.6} />
       <span aria-live="polite" className="min-w-0 truncate">
         {LABELS[state]}
       </span>

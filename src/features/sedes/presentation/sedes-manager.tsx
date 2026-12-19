@@ -1,5 +1,6 @@
 'use client';
 
+import { Church } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -53,9 +54,9 @@ export function SedesManager({
                     ) : (
                       <span
                         aria-hidden="true"
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-primary-soft font-display text-title-md text-primary"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-line bg-primary-soft text-primary"
                       >
-                        {sede.name.trim().charAt(0).toUpperCase() || 'S'}
+                        <Church size={20} strokeWidth={1.6} />
                       </span>
                     )}
                     <div className="min-w-0">

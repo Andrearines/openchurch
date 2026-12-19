@@ -4,7 +4,12 @@ import { getActiveAccounts } from '@/features/donations/application/get-active-a
 import { accountTypeLabel } from '@/features/donations/domain/bank-account';
 import { DonationForm } from '@/features/donations/presentation/donation-form';
 import { getChurchBrand } from '@/features/setup/data/site-read-repository';
-import { getPublicSiteForSede } from '@/features/site/application/get-public-site';
+import {
+  getPublicSiteForSede,
+  getSiteImageGalleries,
+} from '@/features/site/application/get-public-site';
+import { firstSiteImage } from '@/features/site/domain/site-image';
+import { SiteImageFrame } from '@/features/site/presentation/site-image-frame';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
@@ -16,7 +21,11 @@ export default async function WebSedeOfrendarPage({
   params: Promise<{ sede: string }>;
 }) {
   const { sede: slug } = await params;
-  const [site, church] = await Promise.all([getPublicSiteForSede(slug), getChurchBrand()]);
+  const [site, church, galleries] = await Promise.all([
+    getPublicSiteForSede(slug),
+    getChurchBrand(),
+    getSiteImageGalleries(),
+  ]);
   if (!site) notFound();
 
   const accounts = await getActiveAccounts(site.sede.id);
@@ -24,6 +33,11 @@ export default async function WebSedeOfrendarPage({
 
   return (
     <div className="flex flex-col gap-section">
+      <SiteImageFrame
+        image={firstSiteImage(galleries.giving)}
+        label="Imagen de ofrendas"
+        className="aspect-[21/9] w-full"
+      />
       <section className="flex flex-col gap-gutter-sm">
         <Badge tone="secondary" className="w-fit">Ofrendas</Badge>
         <h1 className="font-display text-headline-lg text-ink">

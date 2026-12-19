@@ -11,6 +11,24 @@ describe('navegación a Sedes', () => {
     expect(NAV_ITEMS.find((item) => item.label === 'Sedes')?.href).toBe('/admin/sedes');
   });
 
+  it('cada destino declara un icono Lucide distinto y conserva el orden previo', () => {
+    expect(NAV_ITEMS.map((item) => item.label)).toEqual([
+      'Panel',
+      'Usuarios',
+      'Sedes',
+      'Blog',
+      'Prédicas',
+      'Eventos',
+      'Proyectos',
+      'Cuentas',
+      'Donaciones',
+      'Personalizar',
+    ]);
+    const icons = NAV_ITEMS.map((item) => item.icon);
+    expect(new Set(icons).size).toBe(icons.length);
+    for (const icon of icons) expect(typeof icon).toBe('object');
+  });
+
   it('marca Sedes como activo en la ruta del listado', () => {
     render(createElement(Sidebar, { churchName: 'Iglesia Gracia', logoUrl: null }));
 

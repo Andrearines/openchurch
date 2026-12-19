@@ -4,7 +4,7 @@ vi.mock('@/features/storage/data/rustfs-file-storage-repository', () => ({
   rustfsConfigFromEnv: () => ({}),
   RustfsFileStorageRepository: class {
     async get(key: string) {
-      if (!['logos/a.png', 'posts/a.png', 'sermons/a.mp3', 'events/a.png', 'projects/a.png'].includes(key)) {
+      if (!['logos/a.png', 'posts/a.png', 'sermons/a.mp3', 'events/a.png', 'projects/a.png', 'site/a.png'].includes(key)) {
         throw new Error('Objeto no encontrado');
       }
       return {
@@ -31,6 +31,7 @@ describe('SAFE_KEY de /api/assets', () => {
     ['sermons', 'a.mp3'],
     ['events', 'a.png'],
     ['projects', 'a.png'],
+    ['site', 'a.png'],
   ])('sirve objetos bajo %s/', async (prefix, file) => {
     const response = await GET(
       new Request(`http://localhost/api/assets/${prefix}/${file}`),
@@ -43,6 +44,8 @@ describe('SAFE_KEY de /api/assets', () => {
     ['secret.txt'],
     ['..', 'secret.txt'],
     ['logos', '..', 'secret.txt'],
+    ['site', '..', 'secret.txt'],
+    ['site'],
   ])('rechaza claves no permitidas', async (...key) => {
     const response = await GET(
       new Request('http://localhost/api/assets/secret'),

@@ -1,16 +1,18 @@
 ---
-name: "Azul de Adviento — editorial tipográfico"
-description: "Sistema visual vigente de OpenChurch: azules serenos, tipografía editorial Fraunces + DM Sans, tema claro/oscuro, contenido público tipográfico y movimiento accesible."
-status: "Vigente desde D-052 (2026-12-19)"
+name: "Azul de Adviento — editorial tipográfico (histórico)"
+description: "Dirección visual histórica de OpenChurch, entregada en la primera iteración de US-022 y supersedida por la base Gris oscuro + azul."
+status: "Histórico desde D-059 (2026-12-19); no normativo"
 ---
 
 # Azul de Adviento — editorial tipográfico
 
+> **Documento histórico no normativo.** El usuario rechazó esta base después de la primera entrega de `US-022`. `D-059` supersede `D-052`, y `D-060`/`D-061` superseden `D-055`. La referencia vigente es [`graphite_blue_design_system.md`](./graphite_blue_design_system.md). El resto se conserva únicamente como evidencia de la decisión y entrega anteriores; no debe aplicarse a nuevas pantallas.
+
 ## 1. Propósito y alcance
 
-Sistema visual normativo para **OpenChurch** (`D-004`), aprobado por el usuario dentro del rediseño integral `F-10` (`D-052`). Sustituye a Hearth como regla vigente. `hearth_ekklesia_cms_design_system.md` y los `code.html` históricos se conservan solo como archivo; no deben imponer colores, composición ni componentes sobre este documento.
+Este documento fue el sistema visual normativo para **OpenChurch** (`D-004`) dentro del rediseño integral `F-10` (`D-052`). Sustituyó a Hearth en su momento y quedó histórico al aprobarse la base Gris oscuro + azul (`D-059`).
 
-La dirección busca una interfaz serena, moderna y editorial: la jerarquía nace de la tipografía, el espacio, las hairlines y el contenido real, no de imágenes decorativas, sombras o efectos de cristal.
+La dirección buscaba una interfaz serena, moderna y editorial: la jerarquía nacía de la tipografía, el espacio, las hairlines y el contenido real, no de imágenes decorativas, sombras o efectos de cristal.
 
 ## 2. Principios
 

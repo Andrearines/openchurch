@@ -1,5 +1,6 @@
 export type Theme = 'light' | 'dark';
 
+export const DEFAULT_THEME: Theme = 'dark';
 export const THEME_STORAGE_KEY = 'openchurch-theme';
 export const THEME_CHANGE_EVENT = 'openchurch-theme-change';
 export const THEME_SWITCHING_ATTRIBUTE = 'data-theme-switching';
@@ -17,19 +18,15 @@ export function readStoredTheme(): Theme | null {
   }
 }
 
+export function resolveInitialTheme(): Theme {
+  return readStoredTheme() ?? DEFAULT_THEME;
+}
+
 export function storeTheme(theme: Theme): void {
   try {
     localStorage.setItem(THEME_STORAGE_KEY, theme);
   } catch {
     // Sin almacenamiento local el tema sigue aplicado durante esta sesión.
-  }
-}
-
-export function resolveSystemTheme(): Theme {
-  try {
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  } catch {
-    return 'light';
   }
 }
 

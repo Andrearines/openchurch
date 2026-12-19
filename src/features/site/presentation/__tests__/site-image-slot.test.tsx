@@ -1,0 +1,164 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { SiteImage } from '../../domain/site-image';
+import { SITE_IMAGE_SLOT_CATALOG } from '../../domain/site-image';
+import { SiteImageSlot } from '../site-image-slot';
+
+const actions = vi.hoisted(() => ({
+  uploadSiteImageAction: vi.fn(),
+  updateSiteImageAction: vi.fn(),
+  reorderSiteImagesAction: vi.fn(),
+  deleteSiteImageAction: vi.fn(),
+}));
+
+vi.mock('../../actions/site-image-actions', () => ({
+  INITIAL_SITE_IMAGE_STATE: { error: null, success: null },
+  ...actions,
+}));
+
+const NOW = new Date('2026-12-19T10:00:00.000Z');
+const hero = SITE_IMAGE_SLOT_CATALOG[0];
+
+function image(id: string, position: number, alt: string): SiteImage {
+  return {
+    id,
+    settingsId: 'church-1',
+    slot: 'hero',
+    objectKey: `site/${id}.png`,
+    mime: 'image/png',
+    size: 8,
+    alt,
+    position,
+    createdAt: NOW,
+    updatedAt: NOW,
+  };
+}
+
+function submit(button: HTMLElement) {
+  fireEvent.submit(button.closest('form')!);
+}
+
+describe('SiteImageSlot', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    for (const action of Object.values(actions)) {
+      action.mockResolvedValue({ error: null, success: null });
+    }
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: vi.fn(() => 'blob:vista-previa'),
+    });
+    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() });
+  });
+
+  it('envía un único archivo con su slot y alt y revoca la vista previa anterior', async () => {
+    render(<SiteImageSlot slot={hero} images={[]} />);
+
+    const input = screen.getByLabelText(/Imagen para Inicio/);
+    fireEvent.change(input, {
+      target: { files: [new File([new Uint8Array([1])], 'primera.png', { type: 'image/png' })] },
+    });
+    expect(screen.getByAltText('Vista previa para Inicio')).toHaveAttribute(
+      'src',
+      'blob:vista-previa',
+    );
+    fireEvent.change(input, {
+      target: { files: [new File([new Uint8Array([2])], 'segunda.png', { type: 'image/png' })] },
+    });
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:vista-previa');
+
+    fireEvent.change(screen.getByLabelText('Descripción de la imagen para Inicio'), {
+      target: { value: 'Comunidad reunida' },
+    });
+    submit(screen.getByRole('button', { name: 'Añadir imagen' }));
+    await waitFor(() => expect(actions.uploadSiteImageAction).toHaveBeenCalledTimes(1));
+
+    const formData = actions.uploadSiteImageAction.mock.calls[0][1] as FormData;
+    expect(formData.get('slot')).toBe('hero');
+    expect(formData.get('alt')).toBe('Comunidad reunida');
+    expect(formData.getAll('image')).toHaveLength(1);
+  });
+
+  it('muestra el error junto al control sin anunciar un éxito falso', async () => {
+    actions.uploadSiteImageAction.mockResolvedValue({
+      error: 'La imagen no puede superar 2 MB.',
+      success: null,
+    });
+    render(<SiteImageSlot slot={hero} images={[]} />);
+
+    submit(screen.getByRole('button', { name: 'Añadir imagen' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('2 MB');
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('edita el alt de una imagen concreta', async () => {
+    render(<SiteImageSlot slot={hero} images={[image('img-1', 0, 'Descripción original')]} />);
+
+    fireEvent.change(screen.getByLabelText('Descripción de la imagen 1'), {
+      target: { value: 'Descripción nueva' },
+    });
+    submit(screen.getByRole('button', { name: 'Guardar descripción' }));
+
+    await waitFor(() => expect(actions.updateSiteImageAction).toHaveBeenCalledTimes(1));
+    const formData = actions.updateSiteImageAction.mock.calls[0][1] as FormData;
+    expect(formData.get('imageId')).toBe('img-1');
+    expect(formData.get('alt')).toBe('Descripción nueva');
+  });
+
+  it('reordena con controles de botón nativos y guarda el orden completo del slot', async () => {
+    render(
+      <SiteImageSlot
+        slot={hero}
+        images={[image('a', 0, 'Primera'), image('b', 1, 'Segunda')]}
+      />,
+    );
+
+    const subirPrimera = screen.getByRole('button', { name: 'Subir Primera' });
+    const bajarPrimera = screen.getByRole('button', { name: 'Bajar Primera' });
+    const bajarSegunda = screen.getByRole('button', { name: 'Bajar Segunda' });
+    expect(subirPrimera.tagName).toBe('BUTTON');
+    expect(subirPrimera).toBeDisabled();
+    expect(bajarSegunda).toBeDisabled();
+
+    fireEvent.click(bajarPrimera);
+    submit(screen.getByRole('button', { name: 'Guardar orden' }));
+
+    await waitFor(() => expect(actions.reorderSiteImagesAction).toHaveBeenCalledTimes(1));
+    const formData = actions.reorderSiteImagesAction.mock.calls[0][1] as FormData;
+    expect(formData.get('slot')).toBe('hero');
+    expect(formData.getAll('imageIds')).toEqual(['b', 'a']);
+    expect(screen.getByRole('button', { name: 'Subir Primera' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Bajar Primera' })).toBeDisabled();
+  });
+
+  it('retira solo tras confirmación y permite cancelar', async () => {
+    render(<SiteImageSlot slot={hero} images={[image('img-1', 0, 'Foto a retirar')]} />);
+
+    expect(screen.queryByText('¿Retirar esta imagen?')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Retirar Foto a retirar' }));
+    expect(screen.getByText('¿Retirar esta imagen?')).toBeVisible();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(screen.queryByText('¿Retirar esta imagen?')).toBeNull();
+    expect(actions.deleteSiteImageAction).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Retirar Foto a retirar' }));
+    const confirm = within(screen.getByText('¿Retirar esta imagen?').parentElement!).getByRole(
+      'button',
+      { name: 'Sí, retirar' },
+    );
+    submit(confirm);
+
+    await waitFor(() => expect(actions.deleteSiteImageAction).toHaveBeenCalledTimes(1));
+    const formData = actions.deleteSiteImageAction.mock.calls[0][1] as FormData;
+    expect(formData.get('imageId')).toBe('img-1');
+  });
+
+  it('muestra el estado vacío sin controles de orden', () => {
+    render(<SiteImageSlot slot={hero} images={[]} />);
+
+    expect(screen.getByText(/Todavía no hay imágenes en esta galería/)).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Guardar orden' })).toBeNull();
+  });
+});

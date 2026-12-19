@@ -44,6 +44,7 @@ const boundaries = vi.hoisted(() => {
       findFirst: async (args: { where?: { isSuperadmin?: boolean } }) =>
         usersMatching(args.where)[0] ?? null,
     },
+    siteImage: { findMany: async () => [] },
     $transaction: async (callback: (tx: unknown) => Promise<void>) => callback(transactionClient),
   };
 

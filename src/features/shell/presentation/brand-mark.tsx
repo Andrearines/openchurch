@@ -1,3 +1,4 @@
+import { Church } from 'lucide-react';
 import Image from 'next/image';
 
 interface BrandMarkProps {
@@ -21,10 +22,10 @@ export function BrandMark({ name, logoUrl, size = 32 }: BrandMarkProps) {
       ) : (
         <span
           aria-hidden="true"
-          className="flex shrink-0 items-center justify-center rounded bg-primary text-on-primary font-display"
-          style={{ width: size, height: size, fontSize: size / 2 }}
+          className="flex shrink-0 items-center justify-center rounded border border-line bg-primary-soft text-primary"
+          style={{ width: size, height: size }}
         >
-          {name.trim().charAt(0).toUpperCase() || 'O'}
+          <Church size={Math.round(size * 0.6)} strokeWidth={1.6} />
         </span>
       )}
       <span

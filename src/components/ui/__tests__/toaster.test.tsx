@@ -37,6 +37,8 @@ describe('Toaster', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
 
     expect(screen.getByRole('status')).toHaveTextContent('Guardado');
+    expect(screen.getByRole('status').querySelector('svg.lucide-info')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Descartar aviso: Guardado' }).querySelector('svg.lucide-x')).not.toBeNull();
     expect(screen.getByText('Contenido de la página')).toBeVisible();
   });
 
@@ -49,6 +51,7 @@ describe('Toaster', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Fallar' }));
     expect(screen.getByRole('alert')).toHaveTextContent('No se pudo guardar');
+    expect(screen.getByRole('alert').querySelector('svg.lucide-circle-alert')).not.toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Descartar aviso: No se pudo guardar' }));
 

@@ -1,17 +1,27 @@
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
-import { getPublicSite } from '@/features/site/application/get-public-site';
+import {
+  getPublicSite,
+  getSiteImageGalleries,
+} from '@/features/site/application/get-public-site';
+import { firstSiteImage } from '@/features/site/domain/site-image';
+import { SiteImageFrame } from '@/features/site/presentation/site-image-frame';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 export const dynamic = 'force-dynamic';
 
 export default async function WebOfrendarPage() {
-  const site = await getPublicSite();
+  const [site, galleries] = await Promise.all([getPublicSite(), getSiteImageGalleries()]);
   if (!site) redirect('/setup');
 
   return (
     <div className="flex flex-col gap-section">
+      <SiteImageFrame
+        image={firstSiteImage(galleries.giving)}
+        label="Imagen de ofrendas"
+        className="aspect-[21/9] w-full"
+      />
       <section className="flex flex-col gap-gutter-sm">
         <Badge tone="secondary" className="w-fit">Ofrendas</Badge>
         <h1 className="font-display text-headline-lg text-ink">Ofrendas por sede</h1>

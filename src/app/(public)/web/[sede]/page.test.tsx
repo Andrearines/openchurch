@@ -2,15 +2,21 @@ import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeSite, sedeFixture } from '@/features/site/__tests__/fixtures';
 import type { PublicSedeSite } from '@/features/site/application/get-public-site';
+import {
+  emptySiteImageGalleries,
+  type PublicSiteImage,
+  type SiteImageGalleries,
+} from '@/features/site/domain/site-image';
 
 const state = vi.hoisted(() => ({
   site: null as PublicSedeSite | null,
 }));
 const navigation = vi.hoisted(() => ({ notFound: vi.fn() }));
-const useCase = vi.hoisted(() => ({ getPublicSiteForSede: vi.fn() }));
+const useCase = vi.hoisted(() => ({ getPublicSiteForSede: vi.fn(), getSiteImageGalleries: vi.fn() }));
 
 vi.mock('@/features/site/application/get-public-site', () => ({
   getPublicSiteForSede: useCase.getPublicSiteForSede,
+  getSiteImageGalleries: useCase.getSiteImageGalleries,
 }));
 vi.mock('next/navigation', () => ({ notFound: navigation.notFound }));
 
@@ -26,6 +32,7 @@ describe('WebSedePage', () => {
     const site = makeSite();
     state.site = { sede: site.sedes[0], churchName: site.name, contactEmail: site.contactEmail, phone: site.phone };
     useCase.getPublicSiteForSede.mockImplementation(async () => state.site);
+    useCase.getSiteImageGalleries.mockImplementation(async () => emptySiteImageGalleries());
     navigation.notFound.mockImplementation(() => {
       throw new Error('NOT_FOUND');
     });
@@ -70,6 +77,29 @@ describe('WebSedePage', () => {
     const { container } = render(await WebSedePage(params(sedeFixture.slug)));
 
     expect(container.textContent).not.toMatch(/Capilla Norte|Administradores y roles|Datos de ejemplo/);
+  });
+
+  it('usa la galería global compartida, sin imágenes por sede', async () => {
+    const image: PublicSiteImage = {
+      id: 'sermon-1',
+      slot: 'sermons',
+      objectKey: 'site/sermon.png',
+      mime: 'image/png',
+      alt: 'Prédica destacada global',
+      position: 0,
+      url: '/api/assets/site/sermon.png',
+    };
+    const galleries: SiteImageGalleries = { ...emptySiteImageGalleries(), sermons: [image] };
+    useCase.getSiteImageGalleries.mockImplementation(async () => galleries);
+
+    render(await WebSedePage(params(sedeFixture.slug)));
+
+    expect(useCase.getSiteImageGalleries).toHaveBeenCalledTimes(1);
+    expect(screen.getByAltText('Prédica destacada global')).toHaveAttribute(
+      'src',
+      '/api/assets/site/sermon.png',
+    );
+    expect(useCase.getPublicSiteForSede).toHaveBeenCalledWith(sedeFixture.slug);
   });
 
   it('llama a notFound() para un slug inexistente', async () => {

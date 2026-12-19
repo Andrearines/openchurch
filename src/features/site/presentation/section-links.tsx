@@ -1,23 +1,52 @@
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { SectionHeader } from '@/components/ui/section-header';
+import {
+  firstSiteImage,
+  type SiteImageGalleries,
+  type SiteImageSlot,
+} from '../domain/site-image';
+import { SiteImageFrame } from './site-image-frame';
 import Link from 'next/link';
 
 const SECTIONS = [
-  { title: 'Prédicas', description: 'Los mensajes en audio se publicarán aquí.' },
-  { title: 'Blog', description: 'Artículos y reflexiones de la comunidad.' },
-  { title: 'Eventos', description: 'Los próximos encuentros aparecerán en este espacio.' },
-  { title: 'Proyectos', description: 'Las iniciativas y su avance se compartirán aquí.' },
-] as const;
+  {
+    title: 'Prédicas',
+    slot: 'sermons',
+    description: 'Los mensajes en audio se publicarán aquí.',
+  },
+  {
+    title: 'Blog',
+    slot: 'blog',
+    description: 'Artículos y reflexiones de la comunidad.',
+  },
+  {
+    title: 'Eventos',
+    slot: 'events',
+    description: 'Los próximos encuentros aparecerán en este espacio.',
+  },
+  {
+    title: 'Proyectos',
+    slot: 'projects',
+    description: 'Las iniciativas y su avance se compartirán aquí.',
+  },
+] as const satisfies ReadonlyArray<{ title: string; slot: SiteImageSlot; description: string }>;
 
 interface SectionLinksProps {
   blogHref?: string;
   sermonHref?: string;
   eventHref?: string;
   projectHref?: string;
+  galleries?: SiteImageGalleries;
 }
 
-export function SectionLinks({ blogHref, sermonHref, eventHref, projectHref }: SectionLinksProps) {
+export function SectionLinks({
+  blogHref,
+  sermonHref,
+  eventHref,
+  projectHref,
+  galleries,
+}: SectionLinksProps) {
   return (
     <section className="flex flex-col gap-gutter-md">
       <SectionHeader
@@ -27,27 +56,28 @@ export function SectionLinks({ blogHref, sermonHref, eventHref, projectHref }: S
       <div className="grid gap-gutter-md md:grid-cols-2">
         {SECTIONS.map((section) => {
           const href =
-            section.title === 'Blog'
+            section.slot === 'blog'
               ? blogHref
-              : section.title === 'Prédicas'
+              : section.slot === 'sermons'
                 ? sermonHref
-                : section.title === 'Eventos'
+                : section.slot === 'events'
                   ? eventHref
-                  : section.title === 'Proyectos'
-                    ? projectHref
-                    : undefined;
+                  : projectHref;
           const badge =
-            section.title === 'Blog'
+            section.slot === 'blog'
               ? 'Ver artículos'
-              : section.title === 'Prédicas'
+              : section.slot === 'sermons'
                 ? 'Escuchar'
-                : section.title === 'Eventos'
+                : section.slot === 'events'
                   ? 'Ver agenda'
-                  : section.title === 'Proyectos'
-                    ? 'Ver proyectos'
-                    : 'Próximamente';
+                  : 'Ver proyectos';
           const content = (
             <>
+              <SiteImageFrame
+                image={firstSiteImage(galleries?.[section.slot])}
+                label={`Imagen de ${section.title}`}
+                className="aspect-[16/9] w-full"
+              />
               <div className="flex min-w-0 flex-wrap items-center justify-between gap-gutter-sm">
                 <h3 className="font-display text-headline-md text-ink">{section.title}</h3>
                 <Badge tone="secondary" className="shrink-0">

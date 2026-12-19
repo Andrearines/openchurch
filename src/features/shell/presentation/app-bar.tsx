@@ -1,4 +1,5 @@
 import { ThemeToggle } from '@/components/ui/theme-toggle';
+import { UserAvatar } from '@/components/ui/user-avatar';
 import { LogoutButton } from '@/features/auth/presentation/logout-button';
 import { scopeLabel, type ActiveScope } from '../domain/active-scope';
 import { BrandMark } from './brand-mark';
@@ -32,12 +33,7 @@ export function AppBar({ churchName, logoUrl, userName, scope, allowedScopes }: 
         >
           {userName}
         </span>
-        <span
-          aria-hidden="true"
-          className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-tertiary text-on-tertiary font-label text-label-md sm:flex"
-        >
-          {userName.trim().charAt(0).toUpperCase() || 'A'}
-        </span>
+        <UserAvatar size={36} className="hidden sm:inline-flex" />
         <ThemeToggle />
         <LogoutButton />
       </div>

@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/db/prisma-client';
+import { toPublicSiteImage, type PublicSiteImage } from '../domain/site-image';
 import type { PublicSede, PublicSite } from '../domain/public-site';
 
 type PublicChurch = Omit<PublicSite, 'sedes'>;
@@ -7,6 +8,10 @@ export interface PublicSiteRepository {
   findChurch(): Promise<PublicChurch | null>;
   findBySlug(slug: string): Promise<PublicSede | null>;
   listSedes(): Promise<PublicSede[]>;
+}
+
+export interface PublicSiteImageRepository {
+  list(): Promise<PublicSiteImage[]>;
 }
 
 const churchSelect = {
@@ -44,5 +49,25 @@ export class PrismaPublicSiteRepository implements PublicSiteRepository {
 
   async listSedes(): Promise<PublicSede[]> {
     return prisma.sede.findMany({ orderBy: { createdAt: 'asc' }, select: sedeSelect });
+  }
+}
+
+export class PrismaPublicSiteImageRepository implements PublicSiteImageRepository {
+  async list(): Promise<PublicSiteImage[]> {
+    const rows = await prisma.siteImage.findMany({
+      select: {
+        id: true,
+        slot: true,
+        objectKey: true,
+        mime: true,
+        alt: true,
+        position: true,
+      },
+      orderBy: [{ position: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
+    });
+
+    return rows
+      .map(toPublicSiteImage)
+      .filter((image): image is PublicSiteImage => image !== null);
   }
 }

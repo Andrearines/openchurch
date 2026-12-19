@@ -1,7 +1,11 @@
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
-import { getPublicSiteForSede } from '@/features/site/application/get-public-site';
+import {
+  getPublicSiteForSede,
+  getSiteImageGalleries,
+} from '@/features/site/application/get-public-site';
 import { publicLogoUrl, publicSedeLocation } from '@/features/site/domain/public-site';
+import { firstSiteImage } from '@/features/site/domain/site-image';
 import { Hero } from '@/features/site/presentation/hero';
 import { SectionLinks } from '@/features/site/presentation/section-links';
 import Link from 'next/link';
@@ -15,7 +19,10 @@ export default async function WebSedePage({
   params: Promise<{ sede: string }>;
 }) {
   const { sede: slug } = await params;
-  const site = await getPublicSiteForSede(slug);
+  const [site, galleries] = await Promise.all([
+    getPublicSiteForSede(slug),
+    getSiteImageGalleries(),
+  ]);
   if (!site) notFound();
 
   const { sede } = site;
@@ -23,7 +30,7 @@ export default async function WebSedePage({
 
   return (
     <div className="flex flex-col gap-section">
-      <Hero name={sede.name} sedeCount={0} />
+      <Hero name={sede.name} sedeCount={0} image={firstSiteImage(galleries.hero)} />
 
       <section aria-label="Información de la sede" className="grid gap-gutter-md md:grid-cols-2">
         <Card className="flex min-w-0 flex-col gap-gutter-sm p-gutter-lg">
@@ -52,6 +59,7 @@ export default async function WebSedePage({
         sermonHref={`/web/${sede.slug}/predicas`}
         eventHref={`/web/${sede.slug}/eventos`}
         projectHref={`/web/${sede.slug}/proyectos`}
+        galleries={galleries}
       />
 
       <div className="flex min-w-0 flex-wrap items-center gap-gutter-md">

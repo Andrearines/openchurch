@@ -49,6 +49,7 @@ vi.mock('@/lib/db/prisma-client', () => ({
       }),
     },
     sede: db.sede,
+    siteImage: { findMany: async () => [] },
     $transaction: async (callback: (tx: unknown) => Promise<unknown>) =>
       callback({ sede: db.sede }),
   },

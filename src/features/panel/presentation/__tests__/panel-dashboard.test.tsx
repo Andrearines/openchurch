@@ -26,7 +26,7 @@ describe('PanelDashboard', () => {
     expect(screen.getByRole('img', { name: /gráfico mensual de ejemplo/i })).toBeVisible();
   });
 
-  it('dibuja el gráfico mensual solo con clases de color Hearth', () => {
+  it('dibuja el gráfico mensual solo con clases de color de los tokens', () => {
     render(<PanelDashboard summary={makeSummary()} />);
 
     const chart = screen.getByRole('img');
@@ -43,6 +43,17 @@ describe('PanelDashboard', () => {
     expect(screen.getAllByText('Superadministrador').length).toBeGreaterThan(0);
     expect(screen.queryByText(/último acceso/i)).toBeNull();
     expect(screen.queryByText(/2fa/i)).toBeNull();
+  });
+
+  it('el listado de administradores usa UserAvatar sin iniciales ni perder nombre, correo o rol', () => {
+    const { container } = render(<PanelDashboard summary={makeSummary()} />);
+
+    expect(container.querySelector('svg.lucide-user-round')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('heading', { name: 'Administradores y roles' })).toBeVisible();
+    expect(screen.getByText('Luis Gómez')).toBeVisible();
+    expect(screen.getByText('admin@gracia.org')).toBeVisible();
+    expect(screen.getAllByText('Superadministrador').length).toBeGreaterThan(0);
+    expect(container.querySelector('svg.lucide-user-round')?.parentElement?.textContent).toBe('');
   });
 
   it('habla de cuentas bancarias por sede y nunca de pasarelas', () => {

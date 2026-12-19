@@ -3,13 +3,19 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeAccount } from '@/features/donations/__tests__/fixtures';
 import { makeSite, sedeFixture } from '@/features/site/__tests__/fixtures';
 import type { PublicSedeSite } from '@/features/site/application/get-public-site';
+import { emptySiteImageGalleries } from '@/features/site/domain/site-image';
 
 const state = vi.hoisted(() => ({ site: null as PublicSedeSite | null, accounts: [] as ReturnType<typeof makeAccount>[] }));
 const navigation = vi.hoisted(() => ({ notFound: vi.fn() }));
-const useCase = vi.hoisted(() => ({ getPublicSiteForSede: vi.fn(), getActiveAccounts: vi.fn() }));
+const useCase = vi.hoisted(() => ({
+  getPublicSiteForSede: vi.fn(),
+  getSiteImageGalleries: vi.fn(),
+  getActiveAccounts: vi.fn(),
+}));
 
 vi.mock('@/features/site/application/get-public-site', () => ({
   getPublicSiteForSede: useCase.getPublicSiteForSede,
+  getSiteImageGalleries: useCase.getSiteImageGalleries,
 }));
 vi.mock('@/features/donations/application/get-active-accounts', () => ({
   getActiveAccounts: useCase.getActiveAccounts,
@@ -49,6 +55,7 @@ describe('WebSedeOfrendarPage', () => {
     state.site = { sede: site.sedes[0], churchName: site.name, contactEmail: site.contactEmail, phone: site.phone };
     state.accounts = [];
     useCase.getPublicSiteForSede.mockImplementation(async () => state.site);
+    useCase.getSiteImageGalleries.mockImplementation(async () => emptySiteImageGalleries());
     useCase.getActiveAccounts.mockImplementation(async () => state.accounts);
     navigation.notFound.mockImplementation(() => {
       throw new Error('NOT_FOUND');
@@ -75,6 +82,16 @@ describe('WebSedeOfrendarPage', () => {
     expect(screen.getByText(`Formulario ${sedeFixture.slug} · 2 · COP`)).toBeVisible();
     expect(screen.getByText(/sin cobro con tarjeta ni pasarelas/)).toBeVisible();
     expect(screen.queryByText(/será confirmada por un administrador de la sede/)).toBeNull();
+  });
+
+  it('muestra el marco global de ofrendas junto al formulario de la sede', async () => {
+    state.accounts = [makeAccount({ id: 'a1', accountNumber: '1234' })];
+
+    render(await WebSedeOfrendarPage(params(sedeFixture.slug)));
+
+    expect(useCase.getSiteImageGalleries).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Sin imagen todavía')).toBeVisible();
+    expect(screen.getByRole('form', { name: 'Ya aporté' })).toBeVisible();
   });
 
   it('estado vacío cuando la sede no tiene cuentas', async () => {

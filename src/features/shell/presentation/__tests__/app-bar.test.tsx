@@ -51,6 +51,21 @@ describe('AppBar con ThemeToggle', () => {
     expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeVisible();
   });
 
+  it('usa UserAvatar y el icono de salida sin ocultar nombre, ámbito ni marca', () => {
+    const { container } = renderAppBar();
+
+    expect(screen.getByText('Iglesia Gracia')).toBeVisible();
+    expect(screen.getByText('Luis Gómez')).toBeVisible();
+    expect(screen.getByLabelText('Ámbito activo')).toBeVisible();
+    expect(container.querySelector('svg.lucide-church')).not.toBeNull();
+    expect(container.querySelector('svg.lucide-user-round')).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('svg.lucide-moon')).not.toBeNull();
+    const logout = screen.getByRole('button', { name: 'Cerrar sesión' });
+    expect(logout.querySelector('svg.lucide-log-out')).toHaveAttribute('aria-hidden', 'true');
+    expect(logout).toHaveTextContent('Cerrar sesión');
+    expect(container.querySelector('svg.lucide-user-round')?.parentElement?.textContent).toBe('');
+  });
+
   it('ofrece un toggle accesible de 44 px que cambia y persiste el tema', async () => {
     document.documentElement.setAttribute('data-theme', 'light');
     renderAppBar();

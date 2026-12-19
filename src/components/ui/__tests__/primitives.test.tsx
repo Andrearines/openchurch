@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { X } from 'lucide-react';
 import { describe, expect, it } from 'vitest';
 import { Badge } from '../badge';
 import { Button } from '../button';
@@ -40,12 +41,13 @@ describe('primitivos accesibles', () => {
   it('IconButton exige nombre accesible y mide 44 px', () => {
     render(
       <IconButton label="Cerrar menú">
-        <span aria-hidden="true">×</span>
+        <X size={20} strokeWidth={1.6} />
       </IconButton>,
     );
     const button = screen.getByRole('button', { name: 'Cerrar menú' });
     expect(button.className).toContain('h-11 w-11');
     expect(button).toHaveAttribute('title', 'Cerrar menú');
+    expect(button.querySelector('svg.lucide-x')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('InputField asocia label, hint y error por aria-describedby', () => {

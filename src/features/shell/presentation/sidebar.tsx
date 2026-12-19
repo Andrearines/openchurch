@@ -22,6 +22,7 @@ export function Sidebar({ churchName, logoUrl }: SidebarProps) {
         {NAV_ITEMS.map((item) => {
           const active =
             pathname === item.href || (item.href === '/admin/panel' && pathname === '/admin');
+          const Icon = item.icon;
           return (
             <Link
               key={item.href}
@@ -33,19 +34,7 @@ export function Sidebar({ churchName, logoUrl }: SidebarProps) {
                   : 'text-ink-2 hover:bg-surface-2 hover:text-ink'
               }`}
             >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                width="18"
-                height="18"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d={item.iconPath} />
-              </svg>
+              <Icon size={18} strokeWidth={1.6} />
               <span className="min-w-0 truncate">{item.label}</span>
             </Link>
           );

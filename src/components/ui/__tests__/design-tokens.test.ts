@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 const root = process.cwd();
 const css = readFileSync(join(root, 'src/app/globals.css'), 'utf8');
 const designSystem = readFileSync(
-  join(root, 'docs/pantatallas/advent_blue_editorial_design_system.md'),
+  join(root, 'docs/pantatallas/graphite_blue_design_system.md'),
   'utf8',
 );
 
@@ -38,43 +38,72 @@ function contrast(foreground: string, background: string): number {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
-const light = variables(block('@theme {'));
-const dark = variables(block(":root[data-theme='dark'] {"));
+function blend(foreground: string, background: string, alpha: number): string {
+  const channels = [1, 3, 5].map((index) =>
+    Math.round(
+      alpha * parseInt(foreground.slice(index, index + 2), 16) +
+        (1 - alpha) * parseInt(background.slice(index, index + 2), 16),
+    ),
+  );
+  return `#${channels.map((value) => value.toString(16).padStart(2, '0')).join('')}`;
+}
+
+// @theme declara la base oscura inicial; la variante clara la sobrescribe por atributo.
+const dark = variables(block('@theme {'));
+const light = variables(block(":root[data-theme='light'] {"));
 
 const LIGHT_PAIRS: readonly [string, string][] = [
   ['ink', 'background'],
   ['ink', 'surface'],
+  ['ink', 'surface-2'],
   ['ink-2', 'background'],
   ['ink-2', 'surface'],
+  ['ink-2', 'surface-2'],
+  ['primary', 'background'],
   ['primary', 'surface'],
+  ['primary', 'surface-2'],
   ['on-primary', 'primary'],
+  ['on-primary', 'primary-hover'],
   ['primary', 'primary-soft'],
-  ['ink', 'accent'],
+  ['ink-2', 'primary-soft'],
+  ['success', 'surface'],
+  ['warning', 'surface'],
   ['danger', 'surface'],
-  ['on-danger', 'danger'],
   ['success-ink', 'surface'],
-  ['success-ink', 'surface-2'],
   ['warning-ink', 'surface'],
   ['danger-ink', 'background'],
+  ['on-danger', 'danger'],
   ['on-success-ink', 'success-solid'],
+  ['on-inverse', 'inverse'],
+  ['on-secondary', 'secondary'],
+  ['on-tertiary', 'tertiary'],
 ];
 
 const DARK_PAIRS: readonly [string, string][] = [
   ['ink', 'background'],
   ['ink', 'surface'],
+  ['ink', 'surface-2'],
   ['ink-2', 'background'],
   ['ink-2', 'surface'],
+  ['ink-2', 'surface-2'],
+  ['primary', 'background'],
   ['primary', 'surface'],
+  ['primary', 'surface-2'],
   ['on-primary', 'primary'],
+  ['on-primary', 'primary-hover'],
   ['primary', 'primary-soft'],
-  ['accent', 'surface'],
+  ['ink-2', 'primary-soft'],
   ['success', 'surface'],
+  ['warning', 'surface'],
   ['danger', 'surface'],
   ['success-ink', 'surface'],
   ['on-success-ink', 'success-solid'],
+  ['on-primary', 'inverse'],
+  ['on-secondary', 'secondary'],
+  ['on-tertiary', 'tertiary'],
 ];
 
-describe('tokens Azul de Adviento', () => {
+describe('tokens Gris oscuro + azul', () => {
   it('declara la variante dark por atributo y la escala fluida', () => {
     expect(css).toContain(
       '@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *))',
@@ -85,17 +114,52 @@ describe('tokens Azul de Adviento', () => {
     expect(css).toContain('clamp(1.5rem, 2vw, 2rem)');
   });
 
-  it('fija la paleta clara y oscura aprobada', () => {
-    expect(light.background).toBe('#F3F6FA');
-    expect(light.surface).toBe('#FFFFFF');
-    expect(light.ink).toBe('#101C2C');
-    expect(light.primary).toBe('#244C8C');
-    expect(light.accent).toBe('#C08A3E');
-    expect(dark.background).toBe('#0C1622');
-    expect(dark.surface).toBe('#14202F');
-    expect(dark.ink).toBe('#E6EDF5');
+  it('fija la paleta oscura inicial y la clara de papel frío', () => {
+    expect(dark.background).toBe('#1F2429');
+    expect(dark.surface).toBe('#2A3037');
+    expect(dark['surface-2']).toBe('#343B43');
+    expect(dark.line).toBe('#3A424B');
+    expect(dark.ink).toBe('#F2F5F8');
+    expect(dark['ink-2']).toBe('#AAB4BF');
+    expect(dark.accent).toBe('#3D7BE0');
     expect(dark.primary).toBe('#77A9E8');
-    expect(dark.accent).toBe('#E2B45E');
+    expect(dark['primary-soft']).toBe('#243B52');
+
+    expect(light.background).toBe('#EEF2F6');
+    expect(light.surface).toBe('#F8FAFC');
+    expect(light['surface-2']).toBe('#E3E9F0');
+    expect(light.line).toBe('#C5D0DC');
+    expect(light.ink).toBe('#17202A');
+    expect(light['ink-2']).toBe('#4B5968');
+    expect(light.accent).toBe('#3D7BE0');
+    expect(light.primary).toBe('#245FA8');
+    expect(light['primary-soft']).toBe('#D8E6F6');
+  });
+
+  it('no deja valores activos de Azul de Adviento ni Hearth', () => {
+    for (const old of [
+      '#F3F6FA',
+      '#EDF2F8',
+      '#101C2C',
+      '#5B6775',
+      '#244C8C',
+      '#DCE8F6',
+      '#C08A3E',
+      '#D3DDE9',
+      '#0C1622',
+      '#14202F',
+      '#1B2B3D',
+      '#2A3A4D',
+      '#E6EDF5',
+      '#A9B8C9',
+      '#1E3A5C',
+      '#1A3A6B',
+      '#A8C9F0',
+    ]) {
+      expect(css, `valor histórico ${old}`).not.toContain(old);
+    }
+    expect(css).not.toContain('Azul de Adviento');
+    expect(css).not.toContain('Hearth');
   });
 
   it('conserva los alias que aún consumen las pantallas sin migrar', () => {
@@ -108,7 +172,6 @@ describe('tokens Azul de Adviento', () => {
       'on-tertiary',
       'on-background',
       'on-surface',
-      'surface-2',
       'on-surface-2',
       'inverse',
       'on-inverse',
@@ -119,6 +182,8 @@ describe('tokens Azul de Adviento', () => {
       expect(light[alias], `alias claro ${alias}`).toMatch(/^#[0-9A-F]{6}$/);
       expect(dark[alias], `alias oscuro ${alias}`).toMatch(/^#[0-9A-F]{6}$/);
     }
+    expect(light.inverse).toBe(light['primary-hover']);
+    expect(dark.inverse).toBe(dark['primary-hover']);
   });
 
   it('cada par de texto documentado alcanza 4.5:1 en claro', () => {
@@ -143,18 +208,37 @@ describe('tokens Azul de Adviento', () => {
     }
   });
 
-  it('los indicadores claros no se usan como texto pequeño sobre blanco', () => {
-    expect(contrast(light.success, light.surface)).toBeLessThan(4.5);
-    expect(contrast(light.warning, light.surface)).toBeLessThan(4.5);
-    expect(contrast(light.accent, light.surface)).toBeLessThan(4.5);
-    expect(css).toContain('.text-success { color: var(--color-success-ink); }');
-    expect(css).toContain('.text-warning { color: var(--color-warning-ink); }');
-    expect(css).toContain('.bg-success { background-color: var(--color-success-solid); }');
-    expect(css).toContain('.text-on-success { color: var(--color-on-success-ink); }');
-    expect(designSystem).toContain('no como texto pequeño sobre blanco');
+  it('restringe #3D7BE0 a acentos gráficos y usa variantes accesibles para interacción', () => {
+    expect(contrast('#FFFFFF', dark.accent)).toBeLessThan(4.5);
+    expect(contrast(dark.accent, dark.background)).toBeLessThan(4.5);
+    expect(contrast(dark.accent, dark.surface)).toBeLessThan(4.5);
+    expect(contrast(dark.accent, dark['surface-2'])).toBeLessThan(3);
+    expect(contrast(dark.accent, dark.surface)).toBeGreaterThanOrEqual(3);
+    expect(contrast(dark.primary, dark.surface)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(light.primary, light.surface)).toBeGreaterThanOrEqual(4.5);
+    expect(css).toContain(":where([data-theme='dark']) .dark\\:text-accent { color: var(--color-primary); }");
+    expect(css).toContain('outline: 2px solid var(--color-primary)');
+    expect(designSystem).toContain('#3D7BE0');
+    expect(designSystem).toContain('4.11:1');
   });
 
-  it('aplica color-scheme, guardia de switching, foco y press accesible', () => {
+  it('el texto del badge con tinte de acento queda legible gracias al puente', () => {
+    const tint = blend(dark.accent, dark.surface, 0.15);
+    expect(contrast(dark.accent, tint)).toBeLessThan(4.5);
+    expect(contrast(dark.primary, tint)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('el puente de contraste mantiene legibles los indicadores claros', () => {
+    expect(css).toContain('.text-success { color: var(--color-success-ink); }');
+    expect(css).toContain('.text-warning { color: var(--color-warning-ink); }');
+    expect(css).toContain('.text-danger { color: var(--color-danger-ink); }');
+    expect(css).toContain('.bg-success { background-color: var(--color-success-solid); }');
+    expect(css).toContain('.text-on-success { color: var(--color-on-success-ink); }');
+    expect(designSystem).toContain('no se usa para texto normal');
+  });
+
+  it('aplica color-scheme oscuro por defecto, guardia de switching, foco y press accesible', () => {
+    expect(css).toContain(':root {\n  color-scheme: dark;\n}');
     expect(css).toContain('color-scheme: light');
     expect(css).toContain('color-scheme: dark');
     expect(css).toContain('[data-theme-switching] *');

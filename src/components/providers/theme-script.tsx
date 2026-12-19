@@ -1,14 +1,9 @@
-import {
-  THEME_CHANGE_EVENT,
-  THEME_STORAGE_KEY,
-  THEME_SWITCHING_ATTRIBUTE,
-} from '@/components/ui/theme';
+import { DEFAULT_THEME, THEME_STORAGE_KEY } from '@/components/ui/theme';
 
 export const THEME_SCRIPT = `(function(){
   var root = document.documentElement;
   var key = '${THEME_STORAGE_KEY}';
-  var switching = '${THEME_SWITCHING_ATTRIBUTE}';
-  var changeEvent = '${THEME_CHANGE_EVENT}';
+  var initial = '${DEFAULT_THEME}';
   function preference() {
     try {
       var value = localStorage.getItem(key);
@@ -17,26 +12,11 @@ export const THEME_SCRIPT = `(function(){
       return null;
     }
   }
-  function setTheme(theme, withGuard) {
-    if (withGuard) root.setAttribute(switching, '');
+  function setTheme(theme) {
     root.setAttribute('data-theme', theme);
     root.style.colorScheme = theme;
-    if (withGuard) {
-      setTimeout(function () { root.removeAttribute(switching); }, 0);
-    }
   }
-  try {
-    var media = window.matchMedia('(prefers-color-scheme: dark)');
-    setTheme(preference() || (media.matches ? 'dark' : 'light'), false);
-    media.addEventListener('change', function (event) {
-      if (preference()) return;
-      var theme = event.matches ? 'dark' : 'light';
-      setTheme(theme, true);
-      window.dispatchEvent(new CustomEvent(changeEvent, { detail: theme }));
-    });
-  } catch (error) {
-    setTheme('light', false);
-  }
+  setTheme(preference() || initial);
 })();`;
 
 export function ThemeScript() {

@@ -35,6 +35,7 @@ describe('PublicHeader con tema', () => {
 
     const toggle = screen.getByRole('button', { name: 'Tema claro activo. Cambiar a tema oscuro' });
     expect(toggle.className).toContain('h-11 w-11');
+    expect(toggle.querySelector('svg.lucide-moon')).toHaveAttribute('aria-hidden', 'true');
     fireEvent.click(toggle);
 
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
@@ -54,5 +55,6 @@ describe('PublicHeader con tema', () => {
     expect(header?.className).toContain('bg-surface');
     expect(header?.className).not.toContain('backdrop-blur');
     expect(header?.className).not.toContain('overflow-hidden');
+    expect(container.querySelector('svg.lucide-church')).not.toBeNull();
   });
 });

@@ -1,6 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { SectionHeader } from '@/components/ui/section-header';
+import { UserAvatar } from '@/components/ui/user-avatar';
 import type { PanelAdmin, PanelRole } from '../domain/panel-summary';
 
 const ROLE_LABELS: Record<PanelRole, string> = {
@@ -9,15 +10,6 @@ const ROLE_LABELS: Record<PanelRole, string> = {
   PASTOR: 'Pastor',
   VIEWER: 'Observador',
 };
-
-function initials(name: string): string {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
-    .join('');
-}
 
 export function AdminList({ admins }: { admins: readonly PanelAdmin[] }) {
   return (
@@ -35,12 +27,7 @@ export function AdminList({ admins }: { admins: readonly PanelAdmin[] }) {
               className="flex min-w-0 w-full flex-wrap items-center justify-between gap-gutter-md overflow-hidden p-gutter-md"
             >
               <div className="flex min-w-0 flex-1 items-center gap-gutter-md">
-                <span
-                  aria-hidden="true"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface-2 font-label text-label-md text-primary"
-                >
-                  {initials(admin.name)}
-                </span>
+                <UserAvatar size={40} />
                 <div className="min-w-0">
                   <p className="min-w-0 truncate text-title-md text-ink" title={admin.name}>
                     {admin.name}

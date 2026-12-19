@@ -29,6 +29,18 @@ describe('SedesManager', () => {
     expect(screen.queryByRole('button', { name: 'Editar' })).toBeNull();
   });
 
+  it('la sede sin logo usa un icono Lucide en lugar de la letra S', () => {
+    const { container } = render(
+      <SedesManager sedes={[makeSede({ id: 'sede-2', slug: 'otra', name: 'Otra Sede' })]} canManage={false} />,
+    );
+
+    const placeholder = container.querySelector('span[aria-hidden="true"]');
+    expect(placeholder?.textContent).toBe('');
+    expect(container.querySelector('svg.lucide-church')).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('img')).toBeNull();
+    expect(screen.getByText(/web\/otra/)).toBeVisible();
+  });
+
   it('el superadmin abre el formulario de alta y de edición', () => {
     render(<SedesManager sedes={[makeSede()]} canManage />);
 

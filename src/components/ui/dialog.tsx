@@ -1,5 +1,6 @@
 'use client';
 
+import { X } from 'lucide-react';
 import { useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { IconButton } from './icon-button';
@@ -49,7 +50,7 @@ export function Dialog({ open, onClose, title, description, children, footer }: 
             ) : null}
           </div>
           <IconButton label="Cerrar diálogo" onClick={onClose}>
-            <span aria-hidden="true">×</span>
+            <X size={20} strokeWidth={1.6} />
           </IconButton>
         </div>
         {children ? <div className="min-w-0 text-body-md text-ink">{children}</div> : null}
