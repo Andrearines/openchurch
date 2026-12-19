@@ -1,0 +1,301 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proyectos — Iglesia Ekklesia</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2E4A70',
+        'on-primary': '#FFFCF6',
+        'primary-soft': '#DFEBFB',
+        'on-primary-soft': '#1D242E',
+        'secondary': '#DEAD55',
+        'on-secondary': '#1D242E',
+        'tertiary': '#A46D53',
+        'on-tertiary': '#0B0E12',
+        'background': '#FAF4EB',
+        'on-background': '#1D242E',
+        'surface': '#FFFDF9',
+        'on-surface': '#1D242E',
+        'surface-2': '#F2ECE1',
+        'on-surface-2': '#1D242E',
+        'ink': '#1D242E',
+        'ink-2': '#67635C',
+        'line': '#DFD9D0',
+        'inverse': '#203A5D',
+        'on-inverse': '#FFFCF6',
+        'success': '#217B44',
+        'on-success': '#FFFCF6',
+        'warning': '#AB6C00',
+        'on-warning': '#0E0D0D',
+        'danger': '#BE423F',
+        'on-danger': '#FFFCF6',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-ink font-body">
+  <div class="min-h-[1024px] flex flex-col bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Site Navbar -->
+    <header class="bg-surface border-b border-line sticky top-0 z-20">
+      <div class="max-w-[1140px] mx-auto px-gutter-xl py-4 flex items-center justify-between gap-gutter-lg">
+        <a href="../sitio-publico/SitioPublico.html" class="flex items-center gap-gutter-sm shrink-0">
+          <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">church</span>
+          </div>
+          <span class="font-headline text-title-lg text-ink" data-design-text-token="title-lg">Iglesia Ekklesia</span>
+        </a>
+
+        <nav aria-label="Navegación pública" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="../sitio-publico/SitioPublico.html" class="font-label text-label-lg text-ink-2 hover:text-ink transition-colors duration-state-change" data-design-text-token="label-lg">Inicio</a>
+          <a href="../predicas-publico/PredicasPublico.html" class="font-label text-label-lg text-ink-2 hover:text-ink transition-colors duration-state-change" data-design-text-token="label-lg">Prédicas</a>
+          <a href="../eventos-publico/EventosPublico.html" class="font-label text-label-lg text-ink-2 hover:text-ink transition-colors duration-state-change" data-design-text-token="label-lg">Eventos</a>
+          <a href="#" aria-current="page" class="font-label text-label-lg text-primary" data-design-text-token="label-lg">Proyectos</a>
+          <a href="../blog-publico/BlogPublico.html" class="font-label text-label-lg text-ink-2 hover:text-ink transition-colors duration-state-change" data-design-text-token="label-lg">Blog</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <a href="../acceso-pastoral/AccesoPastoral.html" class="px-3.5 py-2 rounded bg-surface text-ink border border-line font-label text-label-md hover:bg-surface-2 transition-colors duration-state-change" data-design-text-token="label-md">
+            Acceso Pastoral
+          </a>
+          <a href="../ofrendas-publico/OfrendarPublico.html" class="inline-flex items-center gap-1.5 px-gutter-md py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-inverse transition-colors duration-state-change" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">volunteer_activism</span>
+            <span>Ofrendar</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-[1140px] w-full mx-auto px-gutter-xl py-section flex flex-col gap-gutter-xl">
+      <!-- Page Header -->
+      <section class="flex flex-col gap-2 max-w-2xl">
+        <span class="font-label text-label-md text-primary" data-design-text-token="label-md">Transparencia y Misión · 3 campañas activas</span>
+        <h1 class="font-display text-display-lg text-ink text-balance" data-design-text-token="display-lg">Campañas y Proyectos de Construcción</h1>
+        <p class="font-body text-body-lg text-ink-2 text-pretty" data-design-text-token="body-lg">
+          Conoce el avance de cada obra, las metas de financiamiento y cómo puedes sembrar en el crecimiento de nuestra comunidad.
+        </p>
+      </section>
+
+      <!-- Summary Metrics -->
+      <section aria-label="Resumen de campañas" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+        <article class="bg-surface border border-line rounded-md p-gutter-lg flex flex-col gap-1">
+          <span class="font-label text-label-md text-ink-2">Meta Total Combinada</span>
+          <span class="font-display text-headline-lg text-ink tabular-nums">$140,000 USD</span>
+          <span class="font-body text-body-sm text-ink-2">Presupuesto anual de infraestructura</span>
+        </article>
+        <article class="bg-surface border border-line rounded-md p-gutter-lg flex flex-col gap-1">
+          <span class="font-label text-label-md text-ink-2">Total Recaudado</span>
+          <span class="font-display text-headline-lg text-primary tabular-nums">$92,550 USD</span>
+          <span class="font-body text-body-sm text-success tabular-nums">66% de la meta global alcanzada</span>
+        </article>
+        <article class="bg-surface border border-line rounded-md p-gutter-lg flex flex-col gap-1">
+          <span class="font-label text-label-md text-ink-2">Campañas Activas</span>
+          <span class="font-display text-headline-lg text-ink tabular-nums">3 proyectos</span>
+          <span class="font-body text-body-sm text-ink-2">Responsable: Pastor Carlos Méndez</span>
+        </article>
+      </section>
+
+      <!-- Detailed Project Cards -->
+      <section aria-label="Listado de proyectos" class="flex flex-col gap-gutter-lg">
+        <!-- Project 1 -->
+        <article class="bg-surface border border-line rounded-md overflow-hidden grid grid-cols-1 md:grid-cols-12">
+          <div class="md:col-span-5 h-60 md:h-auto">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCc9Ji6riXgpw4iqF_7LIA9dHb8N8WrnOe6LtNBstJPETiY_ZMEBsdDK5eNga0vF2w2gkkHvJiI7cbUfgre9mnFBA0oOumjt3qCd4oy2oPbB940JzEF9ZLPAQPL0jmV6AvQxoGYVAbwiXnVPO0VofvtBbYLRIsiwY9_S_bkokQvhuAYD5E9Lw6-UDVxIIrTi7aVYzumhg29uwn5ZNoEyBgsDBViw1Dk25kzdJVH77eMiOegPvJcEMC9RwDXtg" alt="Ampliación del Ala Norte y Salones Infantiles" class="w-full h-full object-cover">
+          </div>
+          <div class="md:col-span-7 p-gutter-xl flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-label text-label-md text-primary">Proyecto Educativo y Comunitario</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md tabular-nums">69% completado</span>
+              </div>
+              <h2 class="font-headline text-headline-md text-ink">Ampliación del Ala Norte y Salones Infantiles</h2>
+              <p class="font-body text-body-md text-ink-2 text-pretty">
+                Construcción de 6 nuevos salones equipados para la Escuela Dominical Infantil y espacios de consolidación para familias.
+              </p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <span class="px-2.5 py-1 rounded bg-surface-2 border border-line font-label text-label-sm text-ink">Cimentación completada</span>
+                <span class="px-2.5 py-1 rounded bg-surface-2 border border-line font-label text-label-sm text-ink">Estructura 80%</span>
+                <span class="px-2.5 py-1 rounded bg-surface-2 border border-line font-label text-label-sm text-ink">Entrega Feb 2027</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-3 pt-gutter-sm border-t border-line">
+              <div class="flex flex-col gap-1.5">
+                <div class="w-full h-2 bg-surface-2 rounded-full overflow-hidden"><div class="h-full bg-primary rounded-full" style="width: 69%;"></div></div>
+                <div class="flex justify-between font-label text-label-md tabular-nums">
+                  <span class="text-ink">$31,200 recaudado</span>
+                  <span class="text-ink-2">Meta: $45,000 USD</span>
+                </div>
+              </div>
+              <div>
+                <a href="../ofrendas-publico/OfrendarPublico.html" class="inline-flex items-center gap-2 px-gutter-md py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-inverse transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">volunteer_activism</span>
+                  <span>Aportar a este proyecto</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 2 -->
+        <article class="bg-surface border border-line rounded-md overflow-hidden grid grid-cols-1 md:grid-cols-12">
+          <div class="md:col-span-5 h-60 md:h-auto">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBwa1sf8y1_dLKZMAdsex3KwGH14IwYAR6BvSy0QsJnO9IcJ0ZXuaGNFY9-dfPI-gIYwGxAruMKVJg1nCogosZfqY4TA92AXaRQeyxxubFrQp2_MjU29M3RbPSqalBqkHPOICyLeTEgaxRwsy42h-h_DSMU8J1paSqtjVbKPZe4BOzdjC-Iuo8804SOexpQLjefNdeDOaTnFKk5rrntTX4djPl863GzpGZO1NmSN7GmqOcbfIFCPghfmJtHafc" alt="Renovación del Sistema de Audio y Transmisión" class="w-full h-full object-cover">
+          </div>
+          <div class="md:col-span-7 p-gutter-xl flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-label text-label-md text-primary">Tecnología y Medios</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-success text-on-success font-label text-label-md tabular-nums">83% completado</span>
+              </div>
+              <h2 class="font-headline text-headline-md text-ink">Renovación del Sistema de Audio y Transmisión</h2>
+              <p class="font-body text-body-md text-ink-2 text-pretty">
+                Actualización de consola digital, micrófonos inalámbricos y cámaras 4K para transmisiones en vivo desde el Templo Principal.
+              </p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <span class="px-2.5 py-1 rounded bg-surface-2 border border-line font-label text-label-sm text-ink">Consola adquirida</span>
+                <span class="px-2.5 py-1 rounded bg-surface-2 border border-line font-label text-label-sm text-ink">Cableado instalado</span>
+                <span class="px-2.5 py-1 rounded bg-surface-2 border border-line font-label text-label-sm text-ink tabular-nums">Faltan $2,550 USD</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-3 pt-gutter-sm border-t border-line">
+              <div class="flex flex-col gap-1.5">
+                <div class="w-full h-2 bg-surface-2 rounded-full overflow-hidden"><div class="h-full bg-primary rounded-full" style="width: 83%;"></div></div>
+                <div class="flex justify-between font-label text-label-md tabular-nums">
+                  <span class="text-ink">$12,450 recaudado</span>
+                  <span class="text-ink-2">Meta: $15,000 USD</span>
+                </div>
+              </div>
+              <div>
+                <a href="../ofrendas-publico/OfrendarPublico.html" class="inline-flex items-center gap-2 px-gutter-md py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-inverse transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">volunteer_activism</span>
+                  <span>Aportar a este proyecto</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 3 -->
+        <article class="bg-surface border border-line rounded-md overflow-hidden grid grid-cols-1 md:grid-cols-12">
+          <div class="md:col-span-5 h-60 md:h-auto">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrACgMQYho9r9Jkp195ySUZLscc8t8SsPl2WJqgOdcl0-GFxy9FhRtUYBxweg1xTDPQttZhEIlkQHYszO1eIFSwZU8hDf_7TN4vHG7NBLCfTP2GRFniacS1uL8Umo51KvQM1jYCKKVqxLAmpK2p8Xj9m5D2dGsK72UYhXF2Q5EULD9I6Vj1kJLcpUzQc367cx8_FufmiFEhfBLdHjIC2kP6b2TCqFjikD7MXQo7NbXlAhsYJxfjZd82lrw" alt="Construcción de Albergue para Familias" class="w-full h-full object-cover">
+          </div>
+          <div class="md:col-span-7 p-gutter-xl flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-label text-label-md text-primary">Acción Social y Misiones</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md tabular-nums">61% completado</span>
+              </div>
+              <h2 class="font-headline text-headline-md text-ink">Construcción de Albergue para Familias</h2>
+              <p class="font-body text-body-md text-ink-2 text-pretty">
+                Refugio temporal con comedor comunitario y atención integral para familias en situación de vulnerabilidad.
+              </p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <span class="px-2.5 py-1 rounded bg-surface-2 border border-line font-label text-label-sm text-ink">Terreno asegurado</span>
+                <span class="px-2.5 py-1 rounded bg-surface-2 border border-line font-label text-label-sm text-ink">Planos aprobados</span>
+                <span class="px-2.5 py-1 rounded bg-surface-2 border border-line font-label text-label-sm text-ink">Obra gris en curso</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-3 pt-gutter-sm border-t border-line">
+              <div class="flex flex-col gap-1.5">
+                <div class="w-full h-2 bg-surface-2 rounded-full overflow-hidden"><div class="h-full bg-primary rounded-full" style="width: 61%;"></div></div>
+                <div class="flex justify-between font-label text-label-md tabular-nums">
+                  <span class="text-ink">$48,900 recaudado</span>
+                  <span class="text-ink-2">Meta: $80,000 USD</span>
+                </div>
+              </div>
+              <div>
+                <a href="../ofrendas-publico/OfrendarPublico.html" class="inline-flex items-center gap-2 px-gutter-md py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-inverse transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">volunteer_activism</span>
+                  <span>Aportar a este proyecto</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-surface border-t border-line py-gutter-xl">
+      <div class="max-w-[1140px] mx-auto px-gutter-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-1">
+          <span class="font-headline text-title-lg text-ink">Iglesia Ekklesia</span>
+          <p class="font-body text-body-sm text-ink-2">Templo Principal · Domingos 09:00 y 11:00 AM · Miércoles 7:00 PM · ekklesia.org</p>
+        </div>
+        <div class="flex items-center gap-gutter-md font-label text-label-md text-ink-2">
+          <a href="../predicas-publico/PredicasPublico.html" class="hover:text-ink">Prédicas</a>
+          <a href="../eventos-publico/EventosPublico.html" class="hover:text-ink">Eventos</a>
+          <a href="../ofrendas-publico/OfrendarPublico.html" class="hover:text-ink">Ofrendas</a>
+          <a href="../acceso-pastoral/AccesoPastoral.html" class="text-primary hover:underline">Acceso Pastoral</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>

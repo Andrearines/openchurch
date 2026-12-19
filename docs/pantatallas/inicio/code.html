@@ -1,0 +1,501 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inicio — Ekklesia CMS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2E4A70',
+        'on-primary': '#FFFCF6',
+        'primary-soft': '#DFEBFB',
+        'on-primary-soft': '#1D242E',
+        'secondary': '#DEAD55',
+        'on-secondary': '#1D242E',
+        'tertiary': '#A46D53',
+        'on-tertiary': '#0B0E12',
+        'background': '#FAF4EB',
+        'on-background': '#1D242E',
+        'surface': '#FFFDF9',
+        'on-surface': '#1D242E',
+        'surface-2': '#F2ECE1',
+        'on-surface-2': '#1D242E',
+        'ink': '#1D242E',
+        'ink-2': '#67635C',
+        'line': '#DFD9D0',
+        'inverse': '#203A5D',
+        'on-inverse': '#FFFCF6',
+        'success': '#217B44',
+        'on-success': '#FFFCF6',
+        'warning': '#AB6C00',
+        'on-warning': '#0E0D0D',
+        'danger': '#BE423F',
+        'on-danger': '#FFFCF6',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-ink font-body">
+  <div class="min-h-[1024px] flex bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Sidebar Nav -->
+    <aside class="w-60 shrink-0 bg-surface border-r border-line min-h-[1024px] flex flex-col justify-between p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm px-2">
+          <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">church</span>
+          </div>
+          <span class="font-headline text-title-md text-ink truncate" data-design-text-token="title-md">Ekklesia CMS</span>
+        </div>
+
+        <nav aria-label="Navegación principal" class="flex flex-col gap-1">
+          <span class="px-3 pb-1 font-label text-label-sm text-ink-2 uppercase tracking-wider" data-design-text-token="label-sm">Navigate</span>
+          <a href="../inicio/Inicio.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+            <span data-design-text-token="label-lg">Inicio</span>
+          </a>
+          <a href="../panel/Panel.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-ink-2 hover:bg-surface-2 hover:text-ink font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Panel</span>
+          </a>
+          <a href="../calendario/Calendario.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-ink-2 hover:bg-surface-2 hover:text-ink font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
+            <span data-design-text-token="label-lg">Calendario</span>
+          </a>
+          <a href="../predicas/Predicas.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-ink-2 hover:bg-surface-2 hover:text-ink font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">mic</span>
+            <span data-design-text-token="label-lg">Prédicas</span>
+          </a>
+          <a href="../ofrendas/Ofrendas.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-ink-2 hover:bg-surface-2 hover:text-ink font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">volunteer_activism</span>
+            <span data-design-text-token="label-lg">Ofrendas</span>
+          </a>
+          <a href="../blog/Blog.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-ink-2 hover:bg-surface-2 hover:text-ink font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">article</span>
+            <span data-design-text-token="label-lg">Blog</span>
+          </a>
+          <a href="../personalizar-sitio/PersonalizarSitio.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-ink-2 hover:bg-surface-2 hover:text-ink font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">public</span>
+            <span data-design-text-token="label-lg">Sitio Público</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-md border-t border-line flex items-center gap-3">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBlIHu3kXCHE22xMoaH0l8mAMNa0nN63TkaON_3C6ufmramkLu12XGsIIpZXh7w817RsPDjqPHzX2ERGMwofDVPScBhdhvs-cjsguOCyyUDgewZgES1Zb0UMf0NnivDl4lrkW45bkXEdSkPp56tZWP9j4FYGvQJM-fqBNbNyf91hf72nVkjIBxeDfko9J6S2am5GkYxS9b_w8qxy9obTDsCpAhd9AO9cn1BFHG_ZHXHr7qNe_6ASKlHjLE9EORM" alt="Pastor Carlos Méndez" class="w-9 h-9 rounded-full object-cover border border-line shrink-0">
+        <div class="min-w-0">
+          <p class="font-label text-label-md text-ink truncate" data-design-text-token="label-md">Pastor Carlos Méndez</p>
+          <p class="font-body text-body-sm text-ink-2 truncate" data-design-text-token="body-sm">Ekklesia CMS</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- App Bar -->
+      <header class="bg-surface border-b border-line px-gutter-xl py-5 flex items-center justify-between">
+        <h1 class="font-display text-display-lg text-ink" data-design-text-token="display-lg">Inicio</h1>
+        <div class="flex items-center gap-gutter-sm">
+          <!-- COMPONENT: button-icon -->
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notificaciones" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface text-ink border border-line transition-colors duration-state-change hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+          </button>
+          <!-- COMPONENT: button-icon -->
+          <a href="../crear-publicacion/CrearPublicacion.html" data-component-id="button-icon-new" data-component-type="button" data-component-variant="icon" aria-label="Nuevo" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface-2 text-ink border border-line transition-colors duration-state-change hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-xl max-w-[1040px] w-full mx-auto flex flex-col gap-gutter-xl">
+        <!-- 1. Status Card -->
+        <section aria-label="Próximo Evento Destacado" class="bg-surface border border-line rounded-md p-gutter-lg flex flex-col md:flex-row items-center justify-between gap-gutter-lg">
+          <div class="flex items-center gap-gutter-lg min-w-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBkc22MTVqPGhDEtAE-cxAFRO6rBt1Oszl7AQUeIQYgOEZoyZxIkUxWTJJKfTwg3pnO9m3PDgyJ_kv9NbhZFm1-967uWyG__swlKAQWOYhDs-Q8NtgKxfb1lTMLQ3S7hQsGvMpjyzBvWvfcaHi63ls8SnoHt309y-ZE5NgbaC5eVM0EHHKD01xB6SLXSfQoo61FfVfg7s-FE0qB8VepZsmJb6CclxRHjHsWoLjqBK9xD0FXBXyfdw" alt="Gran Vigilia de Poder y Cosecha Espiritual" class="w-40 h-28 rounded object-cover shrink-0 border border-line">
+            <div class="flex flex-col gap-1.5 min-w-0">
+              <span class="font-label text-label-md text-primary" data-design-text-token="label-md">Próximo Evento Destacado</span>
+              <h2 class="font-headline text-headline-md text-ink text-balance" data-design-text-token="headline-md">Gran Vigilia de Poder y Cosecha Espiritual</h2>
+              <p class="font-body text-body-md text-ink-2" data-design-text-token="body-md">Templo Principal · Capacidad: 500 personas</p>
+              <span class="font-label text-label-md text-primary" data-design-text-token="label-md">Inicia hoy a las 21:00 hrs</span>
+            </div>
+          </div>
+          <!-- COMPONENT: button-primary -->
+          <a href="../calendario/Calendario.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="shrink-0 inline-flex items-center justify-center px-gutter-md py-2.5 rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-inverse">
+            <span data-design-text-token="label-lg">Ver Detalles</span>
+          </a>
+        </section>
+
+        <!-- 2. Stat Tiles (4 tiles) -->
+        <section aria-label="Métricas principales" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+          <article class="bg-surface border border-line rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-ink-2" data-design-text-token="label-md">Donaciones del Mes</span>
+              <span class="font-label text-label-md text-success tabular-nums" data-design-text-token="label-md">+8.4%</span>
+            </div>
+            <div class="flex items-end justify-between gap-2">
+              <span class="font-display text-headline-lg text-ink tabular-nums" data-design-text-token="headline-lg">$12,450</span>
+              <svg class="w-16 h-6 text-primary shrink-0" viewBox="0 0 64 24" fill="none" aria-hidden="true">
+                <path d="M2 20 L16 15 L30 17 L46 9 L62 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <div class="w-full h-1.5 bg-surface-2 rounded-full overflow-hidden">
+                <div class="h-full bg-primary rounded-full" style="width: 83%;"></div>
+              </div>
+              <span class="font-body text-body-sm text-ink-2 tabular-nums" data-design-text-token="body-sm">vs mes anterior · Meta $15,000 (83%)</span>
+            </div>
+          </article>
+
+          <article class="bg-surface border border-line rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-ink-2" data-design-text-token="label-md">Asistentes Activos</span>
+              <span class="font-label text-label-md text-success tabular-nums" data-design-text-token="label-md">+15</span>
+            </div>
+            <div class="flex items-end justify-between gap-2">
+              <span class="font-display text-headline-lg text-ink tabular-nums" data-design-text-token="headline-lg">340</span>
+              <svg class="w-16 h-6 text-primary shrink-0" viewBox="0 0 64 24" fill="none" aria-hidden="true">
+                <path d="M2 18 L18 16 L32 12 L48 13 L62 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <div class="w-full h-1.5 bg-surface-2 rounded-full overflow-hidden">
+                <div class="h-full bg-primary rounded-full" style="width: 68%;"></div>
+              </div>
+              <span class="font-body text-body-sm text-ink-2 tabular-nums" data-design-text-token="body-sm">culto domingo pasado · 500 (68%)</span>
+            </div>
+          </article>
+
+          <article class="bg-surface border border-line rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-ink-2" data-design-text-token="label-md">Miembros Registrados</span>
+              <span class="font-label text-label-md text-success tabular-nums" data-design-text-token="label-md">+22</span>
+            </div>
+            <div class="flex items-end justify-between gap-2">
+              <span class="font-display text-headline-lg text-ink tabular-nums" data-design-text-token="headline-lg">1,250</span>
+              <svg class="w-16 h-6 text-primary shrink-0" viewBox="0 0 64 24" fill="none" aria-hidden="true">
+                <path d="M2 20 L20 17 L36 14 L50 9 L62 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <div class="w-full h-1.5 bg-surface-2 rounded-full overflow-hidden">
+                <div class="h-full bg-primary rounded-full" style="width: 83%;"></div>
+              </div>
+              <span class="font-body text-body-sm text-ink-2 tabular-nums" data-design-text-token="body-sm">este trimestre · Meta 1,500 (83%)</span>
+            </div>
+          </article>
+
+          <article class="bg-surface border border-line rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-ink-2" data-design-text-token="label-md">Prédicas del Año</span>
+              <span class="font-label text-label-md text-success tabular-nums" data-design-text-token="label-md">+4</span>
+            </div>
+            <div class="flex items-end justify-between gap-2">
+              <span class="font-display text-headline-lg text-ink tabular-nums" data-design-text-token="headline-lg">48</span>
+              <svg class="w-16 h-6 text-primary shrink-0" viewBox="0 0 64 24" fill="none" aria-hidden="true">
+                <path d="M2 19 L16 14 L32 11 L48 7 L62 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <div class="w-full h-1.5 bg-surface-2 rounded-full overflow-hidden">
+                <div class="h-full bg-primary rounded-full" style="width: 92%;"></div>
+              </div>
+              <span class="font-body text-body-sm text-ink-2 tabular-nums" data-design-text-token="body-sm">meta anual · 52 prédicas (92%)</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- 3. Card Grid (3 across, 6 cards) -->
+        <section aria-label="Actividades y ministerios" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-line rounded-md overflow-hidden flex flex-col justify-between h-full">
+            <div>
+              <div class="relative h-40">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrA9CYNvvHGcQ9O03lkJRH71FXZgq3qSVlTvdSK_BGNEi5UjSt2RQeix-8umhQwwu1AxI9EAfC5ZaNs6NOQJdJ4-3nYbq1CzfHLQwBqSvBGuj_7Crrw0DrqHKiQ1El_RnJdHTgBh2AYuxa6Zj_fhUlRpdLqVIvzQ1PAo0ptHWsUCVDe23Wt94lUfIRyDigyRPbLA0Lr02Dlzi-Xps4tMY-0iHY_UgD_Bb2K5l78QHgpQoopcB2-gz-9TUOHTSKwFIQ" alt="Escuela Dominical Infantil" class="w-full h-full object-cover">
+                <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-success text-on-success font-label text-label-md" data-design-text-token="label-md">Activo</span>
+              </div>
+              <div class="p-gutter-md flex flex-col gap-1.5">
+                <h3 class="font-headline text-title-lg text-ink" data-design-text-token="title-lg">Escuela Dominical Infantil</h3>
+                <p class="font-body text-body-md text-ink-2" data-design-text-token="body-md">Clases por edades de 3 a 12 años</p>
+                <div class="flex items-center justify-between pt-1 font-body text-body-sm text-ink-2 tabular-nums">
+                  <span data-design-text-token="body-sm">Domingos 10:00 AM</span>
+                  <span data-design-text-token="body-sm">Gratis · ★ 4.9</span>
+                </div>
+              </div>
+            </div>
+            <footer class="p-gutter-md pt-0">
+              <button type="button" class="w-full py-2 px-gutter-md rounded bg-primary-soft text-on-primary-soft font-label text-label-lg hover:bg-primary hover:text-on-primary transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Gestionar</span>
+              </button>
+            </footer>
+          </article>
+
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-line rounded-md overflow-hidden flex flex-col justify-between h-full">
+            <div>
+              <div class="relative h-40">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCuwho-tncv18je7SkqG8KPyv9PqN2jNTfwqrT--BzSO1GTasXuQGNEMYnSm-cplqnMnPu6cRN-7crLaqU1nsbGrktej0SZENK7_nR_dy-3Tu1oVb5Y5pVf9qHmv12_-WWkU2uG4rlvB2nBlu7RH46GMe0mPQOwu1zIMhvJxGrnNd4ioHIM1U3YXcWURhbvOgpGXMaeMBzgEEg012zziN3hlbGZWJeho-glUHFNxPOmMxigrnT5Zk83ozPQKWyWJzz8" alt="Ayuno Congregacional" class="w-full h-full object-cover">
+                <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md" data-design-text-token="label-md">Próximo</span>
+              </div>
+              <div class="p-gutter-md flex flex-col gap-1.5">
+                <h3 class="font-headline text-title-lg text-ink" data-design-text-token="title-lg">Ayuno Congregacional</h3>
+                <p class="font-body text-body-md text-ink-2" data-design-text-token="body-md">Ayuno y oración por la ciudad</p>
+                <div class="flex items-center justify-between pt-1 font-body text-body-sm text-ink-2 tabular-nums">
+                  <span data-design-text-token="body-sm">Viernes 18 Dic</span>
+                  <span data-design-text-token="body-sm">Libre · ★ 4.8</span>
+                </div>
+              </div>
+            </div>
+            <footer class="p-gutter-md pt-0">
+              <button type="button" class="w-full py-2 px-gutter-md rounded bg-primary-soft text-on-primary-soft font-label text-label-lg hover:bg-primary hover:text-on-primary transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Ver más</span>
+              </button>
+            </footer>
+          </article>
+
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-line rounded-md overflow-hidden flex flex-col justify-between h-full">
+            <div>
+              <div class="relative h-40">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAeVRQysq_jF5U7ZiQn3cPU-hczeokSV4Dgo-5U1cVrd6hT4X3QlRLT5ksbUe_Lmi44W9AfEuFku4m55pjVyXUstwpugLof2P75TFiWuQ3VG85s1AzVrzgS6sdbGfsunJFvf3de3TzHVHocmlEzyo4mOR7gKchgQvA9h7t8PC_pjSrO_4jJgeNAR7kPTWsYsCqOaPUNUhaz27Zp-qXohMZ1sPqPPZC31yKyqnUp93_AR3ND8HOjuNfiHp-grqOjB6S_" alt="Cena de Matrimonios" class="w-full h-full object-cover">
+                <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-warning text-on-warning font-label text-label-md" data-design-text-token="label-md">Cupos limitados</span>
+              </div>
+              <div class="p-gutter-md flex flex-col gap-1.5">
+                <h3 class="font-headline text-title-lg text-ink" data-design-text-token="title-lg">Cena de Matrimonios</h3>
+                <p class="font-body text-body-md text-ink-2" data-design-text-token="body-md">Noche especial de renovación</p>
+                <div class="flex items-center justify-between pt-1 font-body text-body-sm text-ink-2 tabular-nums">
+                  <span data-design-text-token="body-sm">Sábado 19 Dic</span>
+                  <span data-design-text-token="body-sm">$25 USD · ★ 5.0</span>
+                </div>
+              </div>
+            </div>
+            <footer class="p-gutter-md pt-0">
+              <button type="button" class="w-full py-2 px-gutter-md rounded bg-primary-soft text-on-primary-soft font-label text-label-lg hover:bg-primary hover:text-on-primary transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Inscribir</span>
+              </button>
+            </footer>
+          </article>
+
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-line rounded-md overflow-hidden flex flex-col justify-between h-full">
+            <div>
+              <div class="relative h-40">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrA6hIxe46_cmlFV_jN-1eoKx1I39uk0N0XupRF9QW0faNKKsn7S8N4vfxPxdaKRjmB8vvsKSyL9IjWG3spmKzsQUDhr-YDY5tHbU1LONqh4Ib7CMRC-ZqULjgi7zQLl39wdY1zRS36tmp9x9qc087p5ou-4L2JOCrKJjstcN0Qx2XNenodCjmZygnMQKxDHrKwYeciYPrPvGa20wgXIdg2y_b0WnljbplRMHQ0-HklajcGTk-fqja9AFPjT" alt="Bautismos en el Templo" class="w-full h-full object-cover">
+                <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-success text-on-success font-label text-label-md" data-design-text-token="label-md">Inscripción abierta</span>
+              </div>
+              <div class="p-gutter-md flex flex-col gap-1.5">
+                <h3 class="font-headline text-title-lg text-ink" data-design-text-token="title-lg">Bautismos en el Templo</h3>
+                <p class="font-body text-body-md text-ink-2" data-design-text-token="body-md">Ceremonia solemne de fe</p>
+                <div class="flex items-center justify-between pt-1 font-body text-body-sm text-ink-2 tabular-nums">
+                  <span data-design-text-token="body-sm">Domingo 20 Dic</span>
+                  <span data-design-text-token="body-sm">Gratis · ★ 5.0</span>
+                </div>
+              </div>
+            </div>
+            <footer class="p-gutter-md pt-0">
+              <button type="button" class="w-full py-2 px-gutter-md rounded bg-primary-soft text-on-primary-soft font-label text-label-lg hover:bg-primary hover:text-on-primary transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Registrar</span>
+              </button>
+            </footer>
+          </article>
+
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-line rounded-md overflow-hidden flex flex-col justify-between h-full">
+            <div>
+              <div class="relative h-40">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBViZTx2whj3eaF0IPhC0PI_M-8uJAcYUWrtFBnznKh8u_nQv6nlkqzkixqR5xa7x8gRDshH7Xw42Cgf3MtBFu-ZFLy4I5RRssgMdExYsdbhfWVEiOfXsMSxHhMtAeynN_KzoU6zawYujJ9n_juLbThZvXze7ERRGdbr7__gQxcE7vu4edqkIsEoNpQpFnYSGyC8Y7Yd7J_Dtvooa9TzxpQx91vJuas9LFcZqIvMn21naCEGlgRZooMeezyaw" alt="Boletín Semanal Ekklesia" class="w-full h-full object-cover">
+                <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-secondary text-on-secondary font-label text-label-md" data-design-text-token="label-md">Nuevo</span>
+              </div>
+              <div class="p-gutter-md flex flex-col gap-1.5">
+                <h3 class="font-headline text-title-lg text-ink" data-design-text-token="title-lg">Boletín Semanal Ekklesia</h3>
+                <p class="font-body text-body-md text-ink-2" data-design-text-token="body-md">Lecturas y reflexiones del Pastor Carlos Méndez</p>
+                <div class="flex items-center justify-between pt-1 font-body text-body-sm text-ink-2 tabular-nums">
+                  <span data-design-text-token="body-sm">Edición #142</span>
+                  <span data-design-text-token="body-sm">Digital · ★ 4.9</span>
+                </div>
+              </div>
+            </div>
+            <footer class="p-gutter-md pt-0">
+              <button type="button" class="w-full py-2 px-gutter-md rounded bg-primary-soft text-on-primary-soft font-label text-label-lg hover:bg-primary hover:text-on-primary transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Leer</span>
+              </button>
+            </footer>
+          </article>
+
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-line rounded-md overflow-hidden flex flex-col justify-between h-full">
+            <div>
+              <div class="relative h-40">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCcz6jF_AqG0IgBrS8TVKyFCQhYKcrgHCfeTZUVKuUl2o7-PRjqUw2CGMIwwLBiciLBY5tqShCk_1IctjzAaOEFrTa2EC3g8ni5YI3x0ZERYDHMvOG5jhkrAu6gFbgxk7KLYrp2wzDlwJyawYhrhuVA1RsQeLQxh4wAkAa8ALNEcHWq67fJpJ5MnpOb4wr6tlzsNLOMhvZsSi_GMw1tx50TUdPu82iaLOlcGWqS_JD_HJRACw8hre9an4JYfZekq6g" alt="Módulo de Consolidación" class="w-full h-full object-cover">
+                <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-surface text-ink border border-line font-label text-label-md" data-design-text-token="label-md">Permanente</span>
+              </div>
+              <div class="p-gutter-md flex flex-col gap-1.5">
+                <h3 class="font-headline text-title-lg text-ink" data-design-text-token="title-lg">Módulo de Consolidación</h3>
+                <p class="font-body text-body-md text-ink-2" data-design-text-token="body-md">Clases para nuevos convertidos</p>
+                <div class="flex items-center justify-between pt-1 font-body text-body-sm text-ink-2 tabular-nums">
+                  <span data-design-text-token="body-sm">Martes 7:00 PM</span>
+                  <span data-design-text-token="body-sm">Gratis · ★ 4.7</span>
+                </div>
+              </div>
+            </div>
+            <footer class="p-gutter-md pt-0">
+              <button type="button" class="w-full py-2 px-gutter-md rounded bg-primary-soft text-on-primary-soft font-label text-label-lg hover:bg-primary hover:text-on-primary transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Ver curso</span>
+              </button>
+            </footer>
+          </article>
+        </section>
+
+        <!-- 4. List: Últimas Prédicas Publicadas -->
+        <section aria-label="Últimas Prédicas Publicadas" class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-gutter-sm">
+              <h2 class="font-headline text-headline-md text-ink" data-design-text-token="headline-md">Últimas Prédicas Publicadas</h2>
+              <span class="px-2.5 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md tabular-nums" data-design-text-token="label-md">48</span>
+            </div>
+            <a href="#" class="inline-flex items-center gap-1 font-label text-label-lg text-primary hover:underline">
+              <span data-design-text-token="label-lg">Ver todas</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <article class="bg-surface border border-line rounded-md p-gutter-md flex items-center gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAHb2LN2K-cK04uqjdcfn8t06eRjye_JvUBwCQEln7fYhwFfGn6SaeqyWX0907skxHWlI0hvZRGkB0dBxWMu8CMLq5f1fYPSPkrYnPXgTdHybI011zw4RSBSrfVnSw7j_1EbaIOOrtQYV9zmjS1_6U5HF9nDrutxLkz42F2eQnE8RPKgcGypmdTnppC7NEpWxnGgImiuFq58Mofx8XLdbJTZya6iP1coF-XYaVGIbXDwWrJpgDJE6ifNgQ8cQ" alt="El Poder de la Fe en los Tiempos Difíciles" class="w-24 h-16 rounded object-cover shrink-0 border border-line">
+              <div class="min-w-0 flex-1">
+                <h3 class="font-title text-title-md text-ink" data-design-text-token="title-md">El Poder de la Fe en los Tiempos Difíciles</h3>
+                <p class="font-body text-body-sm text-ink-2 tabular-nums" data-design-text-token="body-sm">Serie: Caminando en Victoria · Templo Principal · 10 Dic 2026 · 45 min · 320 reproducciones</p>
+              </div>
+            </article>
+
+            <article class="bg-surface border border-line rounded-md p-gutter-md flex items-center gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAeVRQysq_jF5U7ZiQn3cPU-hczeokSV4Dgo-5U1cVrd6hT4X3QlRLT5ksbUe_Lmi44W9AfEuFku4m55pjVyXUstwpugLof2P75TFiWuQ3VG85s1AzVrzgS6sdbGfsunJFvf3de3TzHVHocmlEzyo4mOR7gKchgQvA9h7t8PC_pjSrO_4jJgeNAR7kPTWsYsCqOaPUNUhaz27Zp-qXohMZ1sPqPPZC31yKyqnUp93_AR3ND8HOjuNfiHp-grqOjB6S_" alt="Sanidad y Restauración Familiar" class="w-24 h-16 rounded object-cover shrink-0 border border-line">
+              <div class="min-w-0 flex-1">
+                <h3 class="font-title text-title-md text-ink" data-design-text-token="title-md">Sanidad y Restauración Familiar</h3>
+                <p class="font-body text-body-sm text-ink-2 tabular-nums" data-design-text-token="body-sm">Culto de Avivamiento · Auditorio Norte · 03 Dic 2026 · 50 min · 410 reproducciones</p>
+              </div>
+            </article>
+
+            <article class="bg-surface border border-line rounded-md p-gutter-md flex items-center gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBViZTx2whj3eaF0IPhC0PI_M-8uJAcYUWrtFBnznKh8u_nQv6nlkqzkixqR5xa7x8gRDshH7Xw42Cgf3MtBFu-ZFLy4I5RRssgMdExYsdbhfWVEiOfXsMSxHhMtAeynN_KzoU6zawYujJ9n_juLbThZvXze7ERRGdbr7__gQxcE7vu4edqkIsEoNpQpFnYSGyC8Y7Yd7J_Dtvooa9TzxpQx91vJuas9LFcZqIvMn21naCEGlgRZooMeezyaw" alt="La Mayordomía Financiera según el Reino" class="w-24 h-16 rounded object-cover shrink-0 border border-line">
+              <div class="min-w-0 flex-1">
+                <h3 class="font-title text-title-md text-ink" data-design-text-token="title-md">La Mayordomía Financiera según el Reino</h3>
+                <p class="font-body text-body-sm text-ink-2 tabular-nums" data-design-text-token="body-sm">Serie: Finanzas con Propósito · Templo Principal · 26 Nov 2026 · 42 min · 285 reproducciones</p>
+              </div>
+            </article>
+
+            <article class="bg-surface border border-line rounded-md p-gutter-md flex items-center gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBkc22MTVqPGhDEtAE-cxAFRO6rBt1Oszl7AQUeIQYgOEZoyZxIkUxWTJJKfTwg3pnO9m3PDgyJ_kv9NbhZFm1-967uWyG__swlKAQWOYhDs-Q8NtgKxfb1lTMLQ3S7hQsGvMpjyzBvWvfcaHi63ls8SnoHt309y-ZE5NgbaC5eVM0EHHKD01xB6SLXSfQoo61FfVfg7s-FE0qB8VepZsmJb6CclxRHjHsWoLjqBK9xD0FXBXyfdw" alt="Construyendo Legados de Esperanza" class="w-24 h-16 rounded object-cover shrink-0 border border-line">
+              <div class="min-w-0 flex-1">
+                <h3 class="font-title text-title-md text-ink" data-design-text-token="title-md">Construyendo Legados de Esperanza</h3>
+                <p class="font-body text-body-sm text-ink-2 tabular-nums" data-design-text-token="body-sm">Campaña Especial · Auditorio Norte · 19 Nov 2026 · 55 min · 512 reproducciones</p>
+              </div>
+            </article>
+
+            <article class="bg-surface border border-line rounded-md p-gutter-md flex items-center gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCuwho-tncv18je7SkqG8KPyv9PqN2jNTfwqrT--BzSO1GTasXuQGNEMYnSm-cplqnMnPu6cRN-7crLaqU1nsbGrktej0SZENK7_nR_dy-3Tu1oVb5Y5pVf9qHmv12_-WWkU2uG4rlvB2nBlu7RH46GMe0mPQOwu1zIMhvJxGrnNd4ioHIM1U3YXcWURhbvOgpGXMaeMBzgEEg012zziN3hlbGZWJeho-glUHFNxPOmMxigrnT5Zk83ozPQKWyWJzz8" alt="El Propósito del Propiciatorio" class="w-24 h-16 rounded object-cover shrink-0 border border-line">
+              <div class="min-w-0 flex-1">
+                <h3 class="font-title text-title-md text-ink" data-design-text-token="title-md">El Propósito del Propiciatorio</h3>
+                <p class="font-body text-body-sm text-ink-2 tabular-nums" data-design-text-token="body-sm">Estudio Bíblico Miércoles · Capilla Central · 12 Nov 2026 · 60 min · 190 reproducciones</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- 5. List: Campañas de Construcción Activas -->
+        <section aria-label="Campañas de Construcción Activas" class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-gutter-sm">
+              <h2 class="font-headline text-headline-md text-ink" data-design-text-token="headline-md">Campañas de Construcción Activas</h2>
+              <span class="px-2.5 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md tabular-nums" data-design-text-token="label-md">3</span>
+            </div>
+            <a href="#" class="inline-flex items-center gap-1 font-label text-label-lg text-primary hover:underline">
+              <span data-design-text-token="label-lg">Ver proyectos</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_outward</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <article class="bg-surface border border-line rounded-md p-gutter-md flex items-center gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCc9Ji6riXgpw4iqF_7LIA9dHb8N8WrnOe6LtNBstJPETiY_ZMEBsdDK5eNga0vF2w2gkkHvJiI7cbUfgre9mnFBA0oOumjt3qCd4oy2oPbB940JzEF9ZLPAQPL0jmV6AvQxoGYVAbwiXnVPO0VofvtBbYLRIsiwY9_S_bkokQvhuAYD5E9Lw6-UDVxIIrTi7aVYzumhg29uwn5ZNoEyBgsDBViw1Dk25kzdJVH77eMiOegPvJcEMC9RwDXtg" alt="Ampliación del Ala Norte y Salones Infantiles" class="w-24 h-16 rounded object-cover shrink-0 border border-line">
+              <div class="min-w-0 flex-1">
+                <h3 class="font-title text-title-md text-ink" data-design-text-token="title-md">Ampliación del Ala Norte y Salones Infantiles</h3>
+                <p class="font-body text-body-sm text-ink-2 tabular-nums" data-design-text-token="body-sm">Proyecto Educativo y Comunitario · Meta: $45,000 · Recaudado: $31,200</p>
+              </div>
+            </article>
+
+            <article class="bg-surface border border-line rounded-md p-gutter-md flex items-center gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBwa1sf8y1_dLKZMAdsex3KwGH14IwYAR6BvSy0QsJnO9IcJ0ZXuaGNFY9-dfPI-gIYwGxAruMKVJg1nCogosZfqY4TA92AXaRQeyxxubFrQp2_MjU29M3RbPSqalBqkHPOICyLeTEgaxRwsy42h-h_DSMU8J1paSqtjVbKPZe4BOzdjC-Iuo8804SOexpQLjefNdeDOaTnFKk5rrntTX4djPl863GzpGZO1NmSN7GmqOcbfIFCPghfmJtHafc" alt="Renovación del Sistema de Audio y Transmisión" class="w-24 h-16 rounded object-cover shrink-0 border border-line">
+              <div class="min-w-0 flex-1">
+                <h3 class="font-title text-title-md text-ink" data-design-text-token="title-md">Renovación del Sistema de Audio y Transmisión</h3>
+                <p class="font-body text-body-sm text-ink-2 tabular-nums" data-design-text-token="body-sm">Tecnología y Medios · Meta: $15,000 · Recaudado: $12,450</p>
+              </div>
+            </article>
+
+            <article class="bg-surface border border-line rounded-md p-gutter-md flex items-center gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrACgMQYho9r9Jkp195ySUZLscc8t8SsPl2WJqgOdcl0-GFxy9FhRtUYBxweg1xTDPQttZhEIlkQHYszO1eIFSwZU8hDf_7TN4vHG7NBLCfTP2GRFniacS1uL8Umo51KvQM1jYCKKVqxLAmpK2p8Xj9m5D2dGsK72UYhXF2Q5EULD9I6Vj1kJLcpUzQc367cx8_FufmiFEhfBLdHjIC2kP6b2TCqFjikD7MXQo7NbXlAhsYJxfjZd82lrw" alt="Construcción de Albergue para Familias" class="w-24 h-16 rounded object-cover shrink-0 border border-line">
+              <div class="min-w-0 flex-1">
+                <h3 class="font-title text-title-md text-ink" data-design-text-token="title-md">Construcción de Albergue para Familias</h3>
+                <p class="font-body text-body-sm text-ink-2 tabular-nums" data-design-text-token="body-sm">Acción Social y Misiones · Meta: $80,000 · Recaudado: $48,900</p>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

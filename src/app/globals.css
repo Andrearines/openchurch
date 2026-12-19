@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #2E4A70;
+  --color-on-primary: #FFFCF6;
+  --color-primary-soft: #DFEBFB;
+  --color-on-primary-soft: #1D242E;
+  --color-secondary: #DEAD55;
+  --color-on-secondary: #1D242E;
+  --color-tertiary: #A46D53;
+  --color-on-tertiary: #0B0E12;
+  --color-background: #FAF4EB;
+  --color-on-background: #1D242E;
+  --color-surface: #FFFDF9;
+  --color-on-surface: #1D242E;
+  --color-surface-2: #F2ECE1;
+  --color-on-surface-2: #1D242E;
+  --color-ink: #1D242E;
+  --color-ink-2: #67635C;
+  --color-line: #DFD9D0;
+  --color-inverse: #203A5D;
+  --color-on-inverse: #FFFCF6;
+  --color-success: #217B44;
+  --color-on-success: #FFFCF6;
+  --color-warning: #AB6C00;
+  --color-on-warning: #0E0D0D;
+  --color-danger: #BE423F;
+  --color-on-danger: #FFFCF6;
+
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-headline: var(--font-fraunces), Georgia, serif;
+  --font-body: var(--font-dm-sans), Arial, sans-serif;
+  --font-label: var(--font-dm-sans), Arial, sans-serif;
+
+  --text-display-lg: 36px;
+  --text-display-lg--line-height: 44px;
+  --text-display-lg--letter-spacing: -0.5px;
+  --text-display-lg--font-weight: 600;
+  --text-headline-lg: 28px;
+  --text-headline-lg--line-height: 34px;
+  --text-headline-lg--letter-spacing: -0.25px;
+  --text-headline-lg--font-weight: 600;
+  --text-headline-md: 22px;
+  --text-headline-md--line-height: 28px;
+  --text-headline-md--letter-spacing: -0.15px;
+  --text-headline-md--font-weight: 600;
+  --text-title-lg: 18px;
+  --text-title-lg--line-height: 24px;
+  --text-title-lg--font-weight: 600;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 22px;
+  --text-title-md--font-weight: 600;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 18px;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--font-weight: 500;
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--letter-spacing: 0.25px;
+  --text-label-md--font-weight: 500;
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 14px;
+  --text-label-sm--letter-spacing: 0.4px;
+  --text-label-sm--font-weight: 500;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 40px;
+  --spacing-page-margin: 32px;
+
+  --radius-sm: 6px;
+  --radius-DEFAULT: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  --duration-state-change: 150ms;
+  --duration-surface-enter: 220ms;
+  --ease-state-change: ease-out;
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

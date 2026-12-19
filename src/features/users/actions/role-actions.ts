@@ -1,0 +1,45 @@
+'use server';
+
+import { AuthorizationService } from '@/features/auth/application/authorization-service';
+import { getCurrentUser } from '@/features/auth/application/get-current-user';
+import { SESSION_COOKIE_NAME } from '@/features/auth/domain/session';
+import { revalidatePath } from 'next/cache';
+import { cookies } from 'next/headers';
+import { updateUserRole } from '../application/update-user-role';
+import { PrismaUserManagementRepository } from '../data/user-management-repository';
+
+export interface RoleActionState {
+  error: string | null;
+  success: string | null;
+}
+
+export const INITIAL_ROLE_STATE: RoleActionState = { error: null, success: null };
+
+function text(formData: FormData, name: string): string {
+  const value = formData.get(name);
+  return typeof value === 'string' ? value : '';
+}
+
+export async function updateUserRoleAction(
+  _previous: RoleActionState,
+  formData: FormData,
+): Promise<RoleActionState> {
+  const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
+  const user = await getCurrentUser(token);
+
+  if (!AuthorizationService.can(user, 'manageUsers', user?.sedeId ?? null)) {
+    return { error: 'No tienes permiso para gestionar usuarios.', success: null };
+  }
+
+  const result = await updateUserRole(
+    user,
+    text(formData, 'userId'),
+    text(formData, 'role'),
+    { users: new PrismaUserManagementRepository() },
+  );
+
+  if (result.status !== 'ok') return { error: result.error, success: null };
+
+  revalidatePath('/admin/usuarios');
+  return { error: null, success: 'Rol actualizado.' };
+}

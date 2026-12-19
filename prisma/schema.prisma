@@ -1,0 +1,291 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPERADMIN
+  ADMIN
+  PASTOR
+  VIEWER
+}
+
+enum InvitationStatus {
+  pending
+  accepted
+  revoked
+}
+
+enum PostStatus {
+  draft
+  published
+}
+
+enum SermonStatus {
+  draft
+  published
+}
+
+enum EventStatus {
+  scheduled
+  cancelled
+}
+
+enum AccountType {
+  ahorros
+  corriente
+}
+
+<<<<<<< HEAD
+=======
+enum DonationStatus {
+  pending
+  confirmed
+}
+
+>>>>>>> 66e381d (T 19)
+model AppSettings {
+  id        Int      @id @default(1)
+  installed Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+}
+
+model ChurchSettings {
+  id           String   @id @default(cuid())
+  name         String
+  contactEmail String
+  phone        String?
+  currency     String   @default("USD")
+  timezone     String
+  logoKey      String?
+  logoMime     String?
+  logoSize     Int?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Sede {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  location    String?
+  city        String?
+  address     String?
+  pastorName  String
+  pastorEmail String
+  logoKey     String?
+  logoMime    String?
+  logoSize    Int?
+  isMain      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  users       User[]
+  invitations Invitation[]
+  posts       Post[]
+  sermons     Sermon[]
+  events      Event[]
+  projects    Project[]
+  accounts    BankAccount[]
+<<<<<<< HEAD
+=======
+  donations   Donation[]
+>>>>>>> 66e381d (T 19)
+}
+
+model Invitation {
+  id         String           @id @default(cuid())
+  tokenHash  String           @unique
+  email      String
+  name       String
+  sedeId     String
+  role       Role             @default(ADMIN)
+  status     InvitationStatus @default(pending)
+  expiresAt  DateTime
+  createdAt  DateTime         @default(now())
+  acceptedAt DateTime?
+  sede       Sede             @relation(fields: [sedeId], references: [id])
+
+  @@index([email])
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role     @default(ADMIN)
+  isSuperadmin Boolean  @default(false)
+  sedeId       String?
+  sede         Sede?    @relation(fields: [sedeId], references: [id])
+  sessions     Session[]
+  posts        Post[]
+  sermons      Sermon[]
+  events       Event[]
+  projects     Project[]
+  completedChecklistItems ProjectChecklistItem[]
+  confirmedDonations Donation[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model BankAccount {
+  id            String      @id @default(cuid())
+  bankName      String
+  accountType   AccountType
+  accountNumber String
+  holder        String
+  isPrimary     Boolean     @default(false)
+  active        Boolean     @default(true)
+  sedeId        String
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  sede          Sede        @relation(fields: [sedeId], references: [id])
+<<<<<<< HEAD
+=======
+  donations     Donation[]
+>>>>>>> 66e381d (T 19)
+
+  @@index([sedeId])
+}
+
+<<<<<<< HEAD
+=======
+model Donation {
+  id            String          @id @default(cuid())
+  sedeId        String
+  donorName     String
+  amount        Float
+  currency      String
+  note          String?
+  bankAccountId String?
+  status        DonationStatus  @default(pending)
+  declaredAt    DateTime        @default(now())
+  confirmedById String?
+  confirmedAt   DateTime?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  sede          Sede            @relation(fields: [sedeId], references: [id])
+  bankAccount   BankAccount?    @relation(fields: [bankAccountId], references: [id])
+  confirmedBy   User?           @relation(fields: [confirmedById], references: [id])
+
+  @@index([sedeId, status])
+}
+
+>>>>>>> 66e381d (T 19)
+model Project {
+  id          String   @id @default(cuid())
+  slug        String
+  title       String
+  description String
+  goalAmount  Float
+  targetDate  DateTime?
+  coverKey    String?
+  coverMime   String?
+  coverSize   Int?
+  sedeId      String?
+  authorId    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  sede        Sede?    @relation(fields: [sedeId], references: [id])
+  author      User     @relation(fields: [authorId], references: [id])
+  checklistItems ProjectChecklistItem[]
+
+  @@unique([sedeId, slug])
+  @@index([sedeId])
+}
+
+model ProjectChecklistItem {
+  id        String    @id @default(cuid())
+  label     String
+  done      Boolean   @default(false)
+  doneById  String?
+  doneAt    DateTime?
+  order     Int       @default(0)
+  projectId String
+  project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  doneBy    User?     @relation(fields: [doneById], references: [id])
+
+  @@index([projectId, order])
+}
+
+model Post {
+  id          String      @id @default(cuid())
+  slug        String
+  title       String
+  excerpt     String
+  body        String
+  coverKey    String?
+  coverMime   String?
+  coverSize   Int?
+  sedeId      String?
+  authorId    String
+  status      PostStatus  @default(draft)
+  publishedAt DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  sede        Sede?       @relation(fields: [sedeId], references: [id])
+  author      User        @relation(fields: [authorId], references: [id])
+
+  @@unique([sedeId, slug])
+  @@index([sedeId, status])
+}
+
+model Event {
+  id        String      @id @default(cuid())
+  slug      String      @unique
+  title     String
+  description String
+  location  String?
+  startsAt  DateTime
+  endsAt    DateTime
+  coverKey  String?
+  coverMime String?
+  coverSize Int?
+  authorId  String
+  status    EventStatus @default(scheduled)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  sedes     Sede[]
+  author    User        @relation(fields: [authorId], references: [id])
+}
+
+model Sermon {
+  id            String        @id @default(cuid())
+  slug          String
+  title         String
+  summary       String
+  body          String
+  audioKey      String
+  audioMime     String
+  audioSizeBytes Int
+  coverKey      String?
+  coverMime     String?
+  coverSize     Int?
+  sedeId        String?
+  authorId      String
+  preachedAt    DateTime
+  passage       String
+  speaker       String
+  status        SermonStatus  @default(draft)
+  publishedAt   DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  sede          Sede?         @relation(fields: [sedeId], references: [id])
+  author        User          @relation(fields: [authorId], references: [id])
+
+  @@unique([sedeId, slug])
+  @@index([sedeId, status])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}

@@ -1,0 +1,434 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personalizar Sitio Público — Ekklesia CMS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2E4A70',
+        'on-primary': '#FFFCF6',
+        'primary-soft': '#DFEBFB',
+        'on-primary-soft': '#1D242E',
+        'secondary': '#DEAD55',
+        'on-secondary': '#1D242E',
+        'tertiary': '#A46D53',
+        'on-tertiary': '#0B0E12',
+        'background': '#FAF4EB',
+        'on-background': '#1D242E',
+        'surface': '#FFFDF9',
+        'on-surface': '#1D242E',
+        'surface-2': '#F2ECE1',
+        'on-surface-2': '#1D242E',
+        'ink': '#1D242E',
+        'ink-2': '#67635C',
+        'line': '#DFD9D0',
+        'inverse': '#203A5D',
+        'on-inverse': '#FFFCF6',
+        'success': '#217B44',
+        'on-success': '#FFFCF6',
+        'warning': '#AB6C00',
+        'on-warning': '#0E0D0D',
+        'danger': '#BE423F',
+        'on-danger': '#FFFCF6',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-ink font-body">
+  <div class="min-h-[1024px] flex bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Sidebar Nav -->
+    <aside class="w-60 shrink-0 bg-surface border-r border-line min-h-[1024px] flex flex-col justify-between p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm px-2">
+          <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">church</span>
+          </div>
+          <span class="font-headline text-title-md text-ink truncate" data-design-text-token="title-md">Ekklesia CMS</span>
+        </div>
+
+        <nav aria-label="Navegación principal" class="flex flex-col gap-1">
+          <span class="px-3 pb-1 font-label text-label-sm text-ink-2 uppercase tracking-wider" data-design-text-token="label-sm">Navigate</span>
+          <a href="../inicio/Inicio.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-ink-2 hover:bg-surface-2 hover:text-ink font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+            <span data-design-text-token="label-lg">Inicio</span>
+          </a>
+          <a href="../panel/Panel.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-ink-2 hover:bg-surface-2 hover:text-ink font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Panel</span>
+          </a>
+          <a href="../calendario/Calendario.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-ink-2 hover:bg-surface-2 hover:text-ink font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
+            <span data-design-text-token="label-lg">Calendario</span>
+          </a>
+          <a href="../predicas/Predicas.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-ink-2 hover:bg-surface-2 hover:text-ink font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">mic</span>
+            <span data-design-text-token="label-lg">Prédicas</span>
+          </a>
+          <a href="../ofrendas/Ofrendas.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-ink-2 hover:bg-surface-2 hover:text-ink font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">volunteer_activism</span>
+            <span data-design-text-token="label-lg">Ofrendas</span>
+          </a>
+          <a href="../blog/Blog.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-ink-2 hover:bg-surface-2 hover:text-ink font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">article</span>
+            <span data-design-text-token="label-lg">Blog</span>
+          </a>
+          <a href="../personalizar-sitio/PersonalizarSitio.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">public</span>
+            <span data-design-text-token="label-lg">Sitio Público</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-md border-t border-line flex items-center gap-3">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBlIHu3kXCHE22xMoaH0l8mAMNa0nN63TkaON_3C6ufmramkLu12XGsIIpZXh7w817RsPDjqPHzX2ERGMwofDVPScBhdhvs-cjsguOCyyUDgewZgES1Zb0UMf0NnivDl4lrkW45bkXEdSkPp56tZWP9j4FYGvQJM-fqBNbNyf91hf72nVkjIBxeDfko9J6S2am5GkYxS9b_w8qxy9obTDsCpAhd9AO9cn1BFHG_ZHXHr7qNe_6ASKlHjLE9EORM" alt="Pastor Carlos Méndez" class="w-9 h-9 rounded-full object-cover border border-line shrink-0">
+        <div class="min-w-0">
+          <p class="font-label text-label-md text-ink truncate" data-design-text-token="label-md">Pastor Carlos Méndez</p>
+          <p class="font-body text-body-sm text-ink-2 truncate" data-design-text-token="body-sm">Ekklesia CMS</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- App Bar -->
+      <header class="bg-surface border-b border-line px-gutter-xl py-5 flex items-center justify-between">
+        <h1 class="font-display text-display-lg text-ink" data-design-text-token="display-lg">Personalizar Sitio Público</h1>
+        <div class="flex items-center gap-gutter-sm">
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notificaciones" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface text-ink border border-line transition-colors duration-state-change hover:bg-surface-2">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+          </button>
+          <a href="../crear-publicacion/CrearPublicacion.html" data-component-id="button-icon-new" data-component-type="button" data-component-variant="icon" aria-label="Nuevo" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface-2 text-ink border border-line transition-colors duration-state-change hover:bg-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-xl max-w-[1100px] w-full mx-auto flex flex-col gap-gutter-xl">
+        <!-- Page Header + Actions -->
+        <section class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <span class="font-label text-label-md text-primary" data-design-text-token="label-md">Editor de Portada · ekklesia.org</span>
+            <p class="font-body text-body-md text-ink-2" data-design-text-token="body-md">
+              Configura el fondo, los textos principales y qué secciones se muestran en la página pública de la iglesia.
+            </p>
+          </div>
+          <div class="flex items-center gap-gutter-sm shrink-0">
+            <a href="../sitio-publico/SitioPublico.html" class="inline-flex items-center gap-2 px-gutter-md py-2.5 rounded bg-surface text-ink border border-line font-label text-label-lg hover:bg-surface-2 transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+              <span>Ver Sitio Público</span>
+            </a>
+            <button type="button" onclick="saveCustomization()" class="inline-flex items-center gap-2 px-gutter-md py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-inverse transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">publish</span>
+              <span>Guardar y Publicar</span>
+            </button>
+          </div>
+        </section>
+        <div id="save-toast" hidden class="bg-success text-on-success rounded-md px-gutter-lg py-3 flex items-center justify-between">
+          <span class="font-label text-label-lg">Cambios guardados y publicados en el Sitio Público.</span>
+          <a href="../sitio-publico/SitioPublico.html" class="font-label text-label-md underline">Abrir Sitio Público</a>
+        </div>
+
+        <!-- Two-Column Editor & Live Preview -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+          <!-- Left Column: Controls -->
+          <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+            <!-- 1. Fondo y Apariencia -->
+            <section aria-label="Fondo y Apariencia" class="bg-surface border border-line rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between border-b border-line pb-gutter-sm">
+                <h2 class="font-headline text-headline-md text-ink">1. Fondo y Apariencia de Portada</h2>
+                <span class="px-2.5 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md">Activo</span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-gutter-sm">
+                <button type="button" onclick="setBgType(&#39;imagen&#39;)" class="py-2 px-3 rounded bg-primary-soft text-on-primary-soft border border-primary font-label text-label-md text-center">Imagen de portada</button>
+                <button type="button" onclick="setBgType(&#39;solido&#39;)" class="py-2 px-3 rounded bg-surface-2 text-ink border border-line font-label text-label-md text-center hover:bg-surface">Color sólido</button>
+                <button type="button" onclick="setBgType(&#39;degradado&#39;)" class="py-2 px-3 rounded bg-surface-2 text-ink border border-line font-label text-label-md text-center hover:bg-surface">Tono cálido</button>
+              </div>
+
+              <div class="flex flex-col gap-2">
+                <span class="font-label text-label-md text-ink">Seleccionar imagen de fondo</span>
+                <div class="grid grid-cols-3 gap-gutter-sm">
+                  <button type="button" onclick="selectHeroBg(&#39;../../images/event_vigilia.jpg&#39;, this)" class="group relative rounded overflow-hidden border-2 border-primary focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrBkc22MTVqPGhDEtAE-cxAFRO6rBt1Oszl7AQUeIQYgOEZoyZxIkUxWTJJKfTwg3pnO9m3PDgyJ_kv9NbhZFm1-967uWyG__swlKAQWOYhDs-Q8NtgKxfb1lTMLQ3S7hQsGvMpjyzBvWvfcaHi63ls8SnoHt309y-ZE5NgbaC5eVM0EHHKD01xB6SLXSfQoo61FfVfg7s-FE0qB8VepZsmJb6CclxRHjHsWoLjqBK9xD0FXBXyfdw" alt="Vigilia Nocturna" class="w-full h-20 object-cover">
+                    <span class="block py-1 px-2 bg-surface text-ink font-label text-label-sm truncate">Templo Vigilia</span>
+                  </button>
+                  <button type="button" onclick="selectHeroBg(&#39;../../images/sermon_cover_faith.jpg&#39;, this)" class="group relative rounded overflow-hidden border border-line hover:border-primary focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrAHb2LN2K-cK04uqjdcfn8t06eRjye_JvUBwCQEln7fYhwFfGn6SaeqyWX0907skxHWlI0hvZRGkB0dBxWMu8CMLq5f1fYPSPkrYnPXgTdHybI011zw4RSBSrfVnSw7j_1EbaIOOrtQYV9zmjS1_6U5HF9nDrutxLkz42F2eQnE8RPKgcGypmdTnppC7NEpWxnGgImiuFq58Mofx8XLdbJTZya6iP1coF-XYaVGIbXDwWrJpgDJE6ifNgQ8cQ" alt="Púlpito Iluminado" class="w-full h-20 object-cover">
+                    <span class="block py-1 px-2 bg-surface text-ink font-label text-label-sm truncate">Púlpito de Día</span>
+                  </button>
+                  <button type="button" onclick="selectHeroBg(&#39;../../images/ministry_fasting_prayer.jpg&#39;, this)" class="group relative rounded overflow-hidden border border-line hover:border-primary focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrCuwho-tncv18je7SkqG8KPyv9PqN2jNTfwqrT--BzSO1GTasXuQGNEMYnSm-cplqnMnPu6cRN-7crLaqU1nsbGrktej0SZENK7_nR_dy-3Tu1oVb5Y5pVf9qHmv12_-WWkU2uG4rlvB2nBlu7RH46GMe0mPQOwu1zIMhvJxGrnNd4ioHIM1U3YXcWURhbvOgpGXMaeMBzgEEg012zziN3hlbGZWJeho-glUHFNxPOmMxigrnT5Zk83ozPQKWyWJzz8" alt="Biblia y Oración" class="w-full h-20 object-cover">
+                    <span class="block py-1 px-2 bg-surface text-ink font-label text-label-sm truncate">Estudio Bíblico</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 gap-gutter-md pt-2">
+                <label class="flex flex-col gap-1.5">
+                  <span class="font-label text-label-md text-ink">Título Principal de Portada</span>
+                  <input id="input-hero-title" type="text" value="Bienvenidos a Casa · Una comunidad de fe, esperanza y servicio" oninput="syncPreview()" class="rounded bg-surface-2 border border-line px-3.5 py-2 text-body-md text-ink focus:bg-surface focus:border-primary focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+                </label>
+
+                <label class="flex flex-col gap-1.5">
+                  <span class="font-label text-label-md text-ink">Subtítulo y Horarios</span>
+                  <input id="input-hero-badge" type="text" value="Templo Principal · Domingos 09:00 y 11:00 AM" oninput="syncPreview()" class="rounded bg-surface-2 border border-line px-3.5 py-2 text-body-md text-ink focus:bg-surface focus:border-primary focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+                </label>
+              </div>
+            </section>
+
+            <!-- 2. Qué se muestra en la Página Principal -->
+            <section aria-label="Secciones visibles en la página principal" class="bg-surface border border-line rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between border-b border-line pb-gutter-sm">
+                <h2 class="font-headline text-headline-md text-ink">2. Qué se muestra en la Página Principal</h2>
+                <span class="font-label text-label-md text-ink-2 tabular-nums">6 secciones</span>
+              </div>
+
+              <div class="divide-y divide-line">
+                <label class="py-3 flex items-center justify-between gap-4 cursor-pointer">
+                  <div>
+                    <p class="font-label text-label-lg text-ink">Banner de Próximo Evento Destacado</p>
+                    <p class="font-body text-body-sm text-ink-2">Gran Vigilia de Poder y Cosecha Espiritual · Hoy 21:00 hrs</p>
+                  </div>
+                  <input type="checkbox" checked onchange="toggleSection(&#39;prev-evento&#39;, this.checked)" class="w-5 h-5 rounded border-line text-primary focus:ring-primary">
+                </label>
+
+                <label class="py-3 flex items-center justify-between gap-4 cursor-pointer">
+                  <div>
+                    <p class="font-label text-label-lg text-ink">Últimas Prédicas Publicadas</p>
+                    <p class="font-body text-body-sm text-ink-2">Mostrar los 3 mensajes más recientes con reproductor</p>
+                  </div>
+                  <input type="checkbox" checked onchange="toggleSection(&#39;prev-predicas&#39;, this.checked)" class="w-5 h-5 rounded border-line text-primary focus:ring-primary">
+                </label>
+
+                <label class="py-3 flex items-center justify-between gap-4 cursor-pointer">
+                  <div>
+                    <p class="font-label text-label-lg text-ink">Próximos Eventos y Ministerios</p>
+                    <p class="font-body text-body-sm text-ink-2">Escuela Dominical, Ayuno, Cena de Matrimonios y Bautismos</p>
+                  </div>
+                  <input type="checkbox" checked onchange="toggleSection(&#39;prev-eventos&#39;, this.checked)" class="w-5 h-5 rounded border-line text-primary focus:ring-primary">
+                </label>
+
+                <label class="py-3 flex items-center justify-between gap-4 cursor-pointer">
+                  <div>
+                    <p class="font-label text-label-lg text-ink">Campañas de Construcción y Ofrendas</p>
+                    <p class="font-body text-body-sm text-ink-2">Mostrar metas de recaudación y botón de Ofrendas USD</p>
+                  </div>
+                  <input type="checkbox" checked onchange="toggleSection(&#39;prev-proyectos&#39;, this.checked)" class="w-5 h-5 rounded border-line text-primary focus:ring-primary">
+                </label>
+
+                <label class="py-3 flex items-center justify-between gap-4 cursor-pointer">
+                  <div>
+                    <p class="font-label text-label-lg text-ink">Blog Oficial y Boletín Semanal</p>
+                    <p class="font-body text-body-sm text-ink-2">Devocionales y comunicados oficiales de la comunidad</p>
+                  </div>
+                  <input type="checkbox" checked onchange="toggleSection(&#39;prev-blog&#39;, this.checked)" class="w-5 h-5 rounded border-line text-primary focus:ring-primary">
+                </label>
+
+                <label class="py-3 flex items-center justify-between gap-4 cursor-pointer">
+                  <div>
+                    <p class="font-label text-label-lg text-ink">Enlace de Acceso Pastoral en Barra Superior</p>
+                    <p class="font-body text-body-sm text-ink-2">Permite a líderes ingresar al CMS desde la portada</p>
+                  </div>
+                  <input type="checkbox" checked onchange="toggleSection(&#39;prev-acceso&#39;, this.checked)" class="w-5 h-5 rounded border-line text-primary focus:ring-primary">
+                </label>
+              </div>
+            </section>
+
+            <!-- 3. Contenido Destacado -->
+            <section aria-label="Contenido Destacado" class="bg-surface border border-line rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+              <h2 class="font-headline text-headline-md text-ink border-b border-line pb-gutter-sm">3. Contenido Destacado en Portada</h2>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+                <label class="flex flex-col gap-1.5">
+                  <span class="font-label text-label-md text-ink">Prédica Principal</span>
+                  <select class="rounded bg-surface-2 border border-line px-3.5 py-2.5 text-body-md text-ink focus:bg-surface focus:border-primary focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+                    <option selected>El Poder de la Fe en los Tiempos de Prueba</option>
+                    <option>Sanidad y Restauración Familiar</option>
+                    <option>La Mayordomía Financiera según el Reino</option>
+                  </select>
+                </label>
+                <label class="flex flex-col gap-1.5">
+                  <span class="font-label text-label-md text-ink">Evento Fijado</span>
+                  <select class="rounded bg-surface-2 border border-line px-3.5 py-2.5 text-body-md text-ink focus:bg-surface focus:border-primary focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+                    <option selected>Gran Vigilia de Poder y Cosecha Espiritual</option>
+                    <option>Culto Especial de Navidad (24 Dic)</option>
+                    <option>Bautismos en el Templo</option>
+                  </select>
+                </label>
+              </div>
+            </section>
+          </div>
+
+          <!-- Right Column: Live Preview -->
+          <aside aria-label="Vista previa en vivo" class="lg:col-span-5 bg-surface border border-line rounded-md overflow-hidden sticky top-6">
+            <div class="bg-surface-2 border-b border-line px-gutter-md py-3 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">visibility</span>
+                <span class="font-label text-label-md text-ink">Vista Previa en Vivo</span>
+              </div>
+              <span class="font-body text-body-sm text-ink-2">ekklesia.org</span>
+            </div>
+
+            <div class="p-gutter-md bg-background flex flex-col gap-3">
+              <!-- Mini Navbar -->
+              <div class="bg-surface border border-line rounded px-3 py-2 flex items-center justify-between">
+                <span class="font-headline text-label-lg text-ink">Iglesia Ekklesia</span>
+                <div class="flex items-center gap-1.5">
+                  <span id="prev-acceso" class="px-2 py-0.5 rounded bg-surface-2 text-ink font-label text-label-sm">Acceso</span>
+                  <span class="px-2 py-0.5 rounded bg-primary-soft text-on-primary-soft font-label text-label-sm">Ofrendar</span>
+                </div>
+              </div>
+
+              <!-- Mini Hero -->
+              <div class="relative rounded overflow-hidden bg-inverse text-on-inverse p-4 min-h-[150px] flex flex-col justify-end gap-1.5">
+                <img id="prev-hero-img" src="https://lh3.googleusercontent.com/aida/ALJJyrBkc22MTVqPGhDEtAE-cxAFRO6rBt1Oszl7AQUeIQYgOEZoyZxIkUxWTJJKfTwg3pnO9m3PDgyJ_kv9NbhZFm1-967uWyG__swlKAQWOYhDs-Q8NtgKxfb1lTMLQ3S7hQsGvMpjyzBvWvfcaHi63ls8SnoHt309y-ZE5NgbaC5eVM0EHHKD01xB6SLXSfQoo61FfVfg7s-FE0qB8VepZsmJb6CclxRHjHsWoLjqBK9xD0FXBXyfdw" alt="Vista previa de fondo" class="absolute inset-0 w-full h-full object-cover">
+                <div class="absolute inset-0 bg-inverse/70"></div>
+                <span id="prev-hero-badge" class="relative z-10 self-start px-2 py-0.5 rounded-full bg-secondary text-on-secondary font-label text-label-sm">Templo Principal · Domingos 09:00 y 11:00 AM</span>
+                <h3 id="prev-hero-title" class="relative z-10 font-headline text-title-md text-on-inverse leading-snug">Bienvenidos a Casa · Una comunidad de fe, esperanza y servicio</h3>
+              </div>
+
+              <!-- Mini Visible Sections Stack -->
+              <div id="prev-evento" class="bg-surface border border-line rounded p-2.5 flex items-center justify-between">
+                <span class="font-label text-label-sm text-ink">Próximo Evento: Gran Vigilia</span>
+                <span class="px-2 py-0.5 rounded-full bg-success text-on-success font-label text-label-sm">Visible</span>
+              </div>
+
+              <div id="prev-predicas" class="bg-surface border border-line rounded p-2.5 flex items-center justify-between">
+                <span class="font-label text-label-sm text-ink">Últimas Prédicas (3 tarjetas)</span>
+                <span class="px-2 py-0.5 rounded-full bg-success text-on-success font-label text-label-sm">Visible</span>
+              </div>
+
+              <div id="prev-eventos" class="bg-surface border border-line rounded p-2.5 flex items-center justify-between">
+                <span class="font-label text-label-sm text-ink">Eventos y Ministerios (4 tarjetas)</span>
+                <span class="px-2 py-0.5 rounded-full bg-success text-on-success font-label text-label-sm">Visible</span>
+              </div>
+
+              <div id="prev-proyectos" class="bg-surface border border-line rounded p-2.5 flex items-center justify-between">
+                <span class="font-label text-label-sm text-ink">Campañas y Ofrendas</span>
+                <span class="px-2 py-0.5 rounded-full bg-success text-on-success font-label text-label-sm">Visible</span>
+              </div>
+
+              <div id="prev-blog" class="bg-surface border border-line rounded p-2.5 flex items-center justify-between">
+                <span class="font-label text-label-sm text-ink">Blog Oficial y Boletín</span>
+                <span class="px-2 py-0.5 rounded-full bg-success text-on-success font-label text-label-sm">Visible</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script data-stitch-original-script="bf9bf299ab489d43===../../images/event_vigilia.jpg">
+    function selectHeroBg(src, btn) {
+      document.getElementById('prev-hero-img').src = src;
+      btn.parentElement.querySelectorAll('button').forEach(b => {
+        b.classList.remove('border-2', 'border-primary');
+        b.classList.add('border', 'border-line');
+      });
+      btn.classList.remove('border', 'border-line');
+      btn.classList.add('border-2', 'border-primary');
+    }
+    function setBgType(type) {
+      const img = document.getElementById('prev-hero-img');
+      if (type === 'solido') {
+        img.classList.add('hidden');
+      } else {
+        img.classList.remove('hidden');
+      }
+    }
+    function syncPreview() {
+      document.getElementById('prev-hero-title').textContent = document.getElementById('input-hero-title').value;
+      document.getElementById('prev-hero-badge').textContent = document.getElementById('input-hero-badge').value;
+    }
+    function toggleSection(id, visible) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden', !visible);
+    }
+    function saveCustomization() {
+      const img = document.getElementById('prev-hero-img');
+      const config = {
+        heroImg: img ? img.getAttribute('src') : 'https://lh3.googleusercontent.com/aida/ALJJyrBkc22MTVqPGhDEtAE-cxAFRO6rBt1Oszl7AQUeIQYgOEZoyZxIkUxWTJJKfTwg3pnO9m3PDgyJ_kv9NbhZFm1-967uWyG__swlKAQWOYhDs-Q8NtgKxfb1lTMLQ3S7hQsGvMpjyzBvWvfcaHi63ls8SnoHt309y-ZE5NgbaC5eVM0EHHKD01xB6SLXSfQoo61FfVfg7s-FE0qB8VepZsmJb6CclxRHjHsWoLjqBK9xD0FXBXyfdw',
+        heroSolid: img ? img.classList.contains('hidden') : false,
+        heroTitle: document.getElementById('input-hero-title').value,
+        heroBadge: document.getElementById('input-hero-badge').value,
+        showEvento: !document.getElementById('prev-evento').classList.contains('hidden'),
+        showPredicas: !document.getElementById('prev-predicas').classList.contains('hidden'),
+        showEventos: !document.getElementById('prev-eventos').classList.contains('hidden'),
+        showProyectos: !document.getElementById('prev-proyectos').classList.contains('hidden'),
+        showBlog: !document.getElementById('prev-blog').classList.contains('hidden'),
+        showAcceso: !document.getElementById('prev-acceso').classList.contains('hidden')
+      };
+      try {
+        localStorage.setItem('ekklesia_site_config', JSON.stringify(config));
+      } catch (e) {}
+      const toast = document.getElementById('save-toast');
+      if (toast) {
+        toast.hidden = false;
+        setTimeout(() => { toast.hidden = true; }, 5000);
+      }
+    }
+  </script>
+
+
+</body></html>

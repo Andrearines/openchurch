@@ -1,0 +1,81 @@
+import { render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { makeSite, sedeFixture } from '@/features/site/__tests__/fixtures';
+import type { PublicSedeSite } from '@/features/site/application/get-public-site';
+
+const state = vi.hoisted(() => ({
+  site: null as PublicSedeSite | null,
+}));
+const navigation = vi.hoisted(() => ({ notFound: vi.fn() }));
+const useCase = vi.hoisted(() => ({ getPublicSiteForSede: vi.fn() }));
+
+vi.mock('@/features/site/application/get-public-site', () => ({
+  getPublicSiteForSede: useCase.getPublicSiteForSede,
+}));
+vi.mock('next/navigation', () => ({ notFound: navigation.notFound }));
+
+import WebSedePage from './page';
+
+function params(slug: string): { params: Promise<{ sede: string }> } {
+  return { params: Promise.resolve({ sede: slug }) };
+}
+
+describe('WebSedePage', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    const site = makeSite();
+    state.site = { sede: site.sedes[0], churchName: site.name, contactEmail: site.contactEmail, phone: site.phone };
+    useCase.getPublicSiteForSede.mockImplementation(async () => state.site);
+    navigation.notFound.mockImplementation(() => {
+      throw new Error('NOT_FOUND');
+    });
+  });
+
+  it('muestra solo la sede pedida con pastor, ubicación y enlace a ofrendar', async () => {
+    const { container } = render(await WebSedePage(params(sedeFixture.slug)));
+
+    expect(useCase.getPublicSiteForSede).toHaveBeenCalledWith(sedeFixture.slug);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Templo Principal');
+    expect(screen.getByText('Ana Pérez')).toBeVisible();
+    expect(screen.getByText(/Bogotá/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Ofrendar a esta sede' })).toHaveAttribute(
+      'href',
+      '/web/templo-principal/ofrendar',
+    );
+    expect(screen.getByRole('link', { name: 'Volver al sitio global' })).toHaveAttribute(
+      'href',
+      '/web',
+    );
+    expect(container.textContent).not.toMatch(/stripe|paypal/i);
+    expect(screen.queryByText('Próximamente')).toBeNull();
+    expect(screen.getByRole('link', { name: /Blog/ })).toHaveAttribute(
+      'href',
+      '/web/templo-principal/blog',
+    );
+    expect(screen.getByRole('link', { name: /Prédicas/ })).toHaveAttribute(
+      'href',
+      '/web/templo-principal/predicas',
+    );
+    expect(screen.getByRole('link', { name: /Eventos/ })).toHaveAttribute(
+      'href',
+      '/web/templo-principal/eventos',
+    );
+    expect(screen.getByRole('link', { name: /Proyectos/ })).toHaveAttribute(
+      'href',
+      '/web/templo-principal/proyectos',
+    );
+  });
+
+  it('no mezcla datos de otra sede ni del panel', async () => {
+    const { container } = render(await WebSedePage(params(sedeFixture.slug)));
+
+    expect(container.textContent).not.toMatch(/Capilla Norte|Administradores y roles|Datos de ejemplo/);
+  });
+
+  it('llama a notFound() para un slug inexistente', async () => {
+    state.site = null;
+
+    await expect(WebSedePage(params('no-existe'))).rejects.toThrow('NOT_FOUND');
+    expect(navigation.notFound).toHaveBeenCalledTimes(1);
+  });
+});

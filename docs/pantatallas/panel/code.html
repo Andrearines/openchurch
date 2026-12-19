@@ -1,0 +1,427 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel — Ekklesia CMS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2E4A70',
+        'on-primary': '#FFFCF6',
+        'primary-soft': '#DFEBFB',
+        'on-primary-soft': '#1D242E',
+        'secondary': '#DEAD55',
+        'on-secondary': '#1D242E',
+        'tertiary': '#A46D53',
+        'on-tertiary': '#0B0E12',
+        'background': '#FAF4EB',
+        'on-background': '#1D242E',
+        'surface': '#FFFDF9',
+        'on-surface': '#1D242E',
+        'surface-2': '#F2ECE1',
+        'on-surface-2': '#1D242E',
+        'ink': '#1D242E',
+        'ink-2': '#67635C',
+        'line': '#DFD9D0',
+        'inverse': '#203A5D',
+        'on-inverse': '#FFFCF6',
+        'success': '#217B44',
+        'on-success': '#FFFCF6',
+        'warning': '#AB6C00',
+        'on-warning': '#0E0D0D',
+        'danger': '#BE423F',
+        'on-danger': '#FFFCF6',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-ink font-body">
+  <div class="min-h-[1024px] flex bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Sidebar Nav -->
+    <aside class="w-60 shrink-0 bg-surface border-r border-line min-h-[1024px] flex flex-col justify-between p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm px-2">
+          <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">church</span>
+          </div>
+          <span class="font-headline text-title-md text-ink truncate" data-design-text-token="title-md">Ekklesia CMS</span>
+        </div>
+
+        <nav aria-label="Navegación principal" class="flex flex-col gap-1">
+          <span class="px-3 pb-1 font-label text-label-sm text-ink-2 uppercase tracking-wider" data-design-text-token="label-sm">Navigate</span>
+          <a href="../inicio/Inicio.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-ink-2 hover:bg-surface-2 hover:text-ink font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+            <span data-design-text-token="label-lg">Inicio</span>
+          </a>
+          <a href="../panel/Panel.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Panel</span>
+          </a>
+          <a href="../calendario/Calendario.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-ink-2 hover:bg-surface-2 hover:text-ink font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
+            <span data-design-text-token="label-lg">Calendario</span>
+          </a>
+          <a href="../predicas/Predicas.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-ink-2 hover:bg-surface-2 hover:text-ink font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">mic</span>
+            <span data-design-text-token="label-lg">Prédicas</span>
+          </a>
+          <a href="../ofrendas/Ofrendas.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-ink-2 hover:bg-surface-2 hover:text-ink font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">volunteer_activism</span>
+            <span data-design-text-token="label-lg">Ofrendas</span>
+          </a>
+          <a href="../blog/Blog.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-ink-2 hover:bg-surface-2 hover:text-ink font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">article</span>
+            <span data-design-text-token="label-lg">Blog</span>
+          </a>
+          <a href="../personalizar-sitio/PersonalizarSitio.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-ink-2 hover:bg-surface-2 hover:text-ink font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">public</span>
+            <span data-design-text-token="label-lg">Sitio Público</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-md border-t border-line flex items-center gap-3">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBlIHu3kXCHE22xMoaH0l8mAMNa0nN63TkaON_3C6ufmramkLu12XGsIIpZXh7w817RsPDjqPHzX2ERGMwofDVPScBhdhvs-cjsguOCyyUDgewZgES1Zb0UMf0NnivDl4lrkW45bkXEdSkPp56tZWP9j4FYGvQJM-fqBNbNyf91hf72nVkjIBxeDfko9J6S2am5GkYxS9b_w8qxy9obTDsCpAhd9AO9cn1BFHG_ZHXHr7qNe_6ASKlHjLE9EORM" alt="Pastor Carlos Méndez" class="w-9 h-9 rounded-full object-cover border border-line shrink-0">
+        <div class="min-w-0">
+          <p class="font-label text-label-md text-ink truncate" data-design-text-token="label-md">Pastor Carlos Méndez</p>
+          <p class="font-body text-body-sm text-ink-2 truncate" data-design-text-token="body-sm">Ekklesia CMS</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- App Bar -->
+      <header class="bg-surface border-b border-line px-gutter-xl py-5 flex items-center justify-between">
+        <h1 class="font-display text-display-lg text-ink" data-design-text-token="display-lg">Panel</h1>
+        <div class="flex items-center gap-gutter-sm">
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notificaciones" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface text-ink border border-line transition-colors duration-state-change hover:bg-surface-2">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+          </button>
+          <a href="../crear-publicacion/CrearPublicacion.html" data-component-id="button-icon-new" data-component-type="button" data-component-variant="icon" aria-label="Nuevo" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface-2 text-ink border border-line transition-colors duration-state-change hover:bg-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-xl max-w-[1040px] w-full mx-auto flex flex-col gap-gutter-xl">
+        <!-- 1. Status Card -->
+        <section aria-label="Resumen del panel" class="bg-surface border border-line rounded-md p-gutter-lg flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-primary" data-design-text-token="label-md">Ekklesia CMS · Panel Activo</span>
+            <h2 class="font-headline text-headline-md text-ink" data-design-text-token="headline-md">Campaña de Construcción Fase II</h2>
+            <p class="font-body text-body-md text-ink-2" data-design-text-token="body-md">Responsable: Pastor Carlos Méndez · 3 campañas activas en progreso</p>
+            <a href="../proyectos-publico/ProyectosPublico.html" class="font-label text-label-lg text-primary hover:underline pt-1" data-design-text-token="label-lg">Ver Proyectos</a>
+          </div>
+          <div class="grid grid-cols-3 gap-gutter-sm shrink-0">
+            <div class="bg-surface-2 border border-line rounded p-3 flex flex-col gap-0.5">
+              <span class="font-label text-label-sm text-ink-2" data-design-text-token="label-sm">Moneda Oficial</span>
+              <span class="font-title text-title-md text-ink" data-design-text-token="title-md">USD</span>
+            </div>
+            <div class="bg-surface-2 border border-line rounded p-3 flex flex-col gap-0.5">
+              <span class="font-label text-label-sm text-ink-2" data-design-text-token="label-sm">Capacidad</span>
+              <span class="font-title text-title-md text-ink tabular-nums" data-design-text-token="title-md">500 cap.</span>
+            </div>
+            <div class="bg-surface-2 border border-line rounded p-3 flex flex-col gap-0.5">
+              <span class="font-label text-label-sm text-ink-2" data-design-text-token="label-sm">Miembros</span>
+              <span class="font-title text-title-md text-ink tabular-nums" data-design-text-token="title-md">1,250</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Stat Tiles (4 tiles) -->
+        <section aria-label="Indicadores generales" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+          <article class="bg-surface border border-line rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-ink-2" data-design-text-token="label-md">Miembros Registrados</span>
+              <span class="font-label text-label-md text-success tabular-nums" data-design-text-token="label-md">+5%</span>
+            </div>
+            <div class="flex items-end justify-between gap-2">
+              <span class="font-display text-headline-lg text-ink tabular-nums" data-design-text-token="headline-lg">1,250</span>
+              <svg class="w-16 h-6 text-primary shrink-0" viewBox="0 0 64 24" fill="none" aria-hidden="true">
+                <path d="M2 20 L18 16 L34 15 L50 9 L62 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+            <span class="font-body text-body-sm text-ink-2 tabular-nums" data-design-text-token="body-sm">vs mes anterior · meta de 1,500</span>
+          </article>
+
+          <article class="bg-surface border border-line rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-ink-2" data-design-text-token="label-md">Donaciones Mensuales</span>
+              <span class="font-label text-label-md text-success tabular-nums" data-design-text-token="label-md">+12%</span>
+            </div>
+            <div class="flex items-end justify-between gap-2">
+              <span class="font-display text-headline-lg text-ink tabular-nums" data-design-text-token="headline-lg">$12,450</span>
+              <svg class="w-16 h-6 text-primary shrink-0" viewBox="0 0 64 24" fill="none" aria-hidden="true">
+                <path d="M2 19 L16 15 L32 14 L48 8 L62 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+            <span class="font-body text-body-sm text-ink-2 tabular-nums" data-design-text-token="body-sm">vs mes anterior · meta de $15,000</span>
+          </article>
+
+          <article class="bg-surface border border-line rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-ink-2" data-design-text-token="label-md">Prédicas del Año</span>
+              <span class="font-label text-label-md text-success tabular-nums" data-design-text-token="label-md">+8%</span>
+            </div>
+            <div class="flex items-end justify-between gap-2">
+              <span class="font-display text-headline-lg text-ink tabular-nums" data-design-text-token="headline-lg">48</span>
+              <svg class="w-16 h-6 text-primary shrink-0" viewBox="0 0 64 24" fill="none" aria-hidden="true">
+                <path d="M2 18 L20 14 L36 10 L50 7 L62 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+            <span class="font-body text-body-sm text-ink-2 tabular-nums" data-design-text-token="body-sm">vs año pasado · meta de 52</span>
+          </article>
+
+          <article class="bg-surface border border-line rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-ink-2" data-design-text-token="label-md">Capacidad del Templo</span>
+              <span class="font-label text-label-md text-primary tabular-nums" data-design-text-token="label-md">85%</span>
+            </div>
+            <div class="flex items-end justify-between gap-2">
+              <span class="font-display text-headline-lg text-ink tabular-nums" data-design-text-token="headline-lg">500</span>
+              <svg class="w-16 h-6 text-tertiary shrink-0" viewBox="0 0 64 24" fill="none" aria-hidden="true">
+                <path d="M2 15 L18 12 L34 11 L48 9 L62 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+            <span class="font-body text-body-sm text-ink-2 tabular-nums" data-design-text-token="body-sm">ocupación promedio · límite 500</span>
+          </article>
+        </section>
+
+        <!-- 3. Chart: Donaciones y Ofrendas por Mes -->
+        <section aria-label="Donaciones y Ofrendas por Mes" class="bg-surface border border-line rounded-md p-gutter-lg flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div>
+              <h2 class="font-headline text-headline-md text-ink" data-design-text-token="headline-md">Donaciones y Ofrendas por Mes</h2>
+              <p class="font-body text-body-sm text-ink-2" data-design-text-token="body-sm">Año Fiscal 2026</p>
+            </div>
+            <div class="flex items-center gap-gutter-md">
+              <span class="inline-flex items-center gap-1.5 font-label text-label-md text-ink" data-design-text-token="label-md">
+                <span class="w-2.5 h-2.5 rounded-sm bg-primary"></span>Diezmos
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-label text-label-md text-ink" data-design-text-token="label-md">
+                <span class="w-2.5 h-2.5 rounded-sm bg-secondary"></span>Ofrendas Libres
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-label text-label-md text-ink" data-design-text-token="label-md">
+                <span class="w-2.5 h-2.5 rounded-sm bg-tertiary"></span>Campañas
+              </span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-12 gap-2 items-end h-48 pt-4 border-b border-line pb-2">
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full flex gap-0.5 items-end h-36"><div class="flex-1 bg-primary rounded-t-sm" style="height: 55%"></div><div class="flex-1 bg-secondary rounded-t-sm" style="height: 30%"></div><div class="flex-1 bg-tertiary rounded-t-sm" style="height: 20%"></div></div><span class="font-label text-label-sm text-ink-2">Ene</span></div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full flex gap-0.5 items-end h-36"><div class="flex-1 bg-primary rounded-t-sm" style="height: 60%"></div><div class="flex-1 bg-secondary rounded-t-sm" style="height: 35%"></div><div class="flex-1 bg-tertiary rounded-t-sm" style="height: 25%"></div></div><span class="font-label text-label-sm text-ink-2">Feb</span></div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full flex gap-0.5 items-end h-36"><div class="flex-1 bg-primary rounded-t-sm" style="height: 65%"></div><div class="flex-1 bg-secondary rounded-t-sm" style="height: 32%"></div><div class="flex-1 bg-tertiary rounded-t-sm" style="height: 30%"></div></div><span class="font-label text-label-sm text-ink-2">Mar</span></div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full flex gap-0.5 items-end h-36"><div class="flex-1 bg-primary rounded-t-sm" style="height: 58%"></div><div class="flex-1 bg-secondary rounded-t-sm" style="height: 40%"></div><div class="flex-1 bg-tertiary rounded-t-sm" style="height: 28%"></div></div><span class="font-label text-label-sm text-ink-2">Abr</span></div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full flex gap-0.5 items-end h-36"><div class="flex-1 bg-primary rounded-t-sm" style="height: 70%"></div><div class="flex-1 bg-secondary rounded-t-sm" style="height: 38%"></div><div class="flex-1 bg-tertiary rounded-t-sm" style="height: 34%"></div></div><span class="font-label text-label-sm text-ink-2">May</span></div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full flex gap-0.5 items-end h-36"><div class="flex-1 bg-primary rounded-t-sm" style="height: 74%"></div><div class="flex-1 bg-secondary rounded-t-sm" style="height: 42%"></div><div class="flex-1 bg-tertiary rounded-t-sm" style="height: 36%"></div></div><span class="font-label text-label-sm text-ink-2">Jun</span></div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full flex gap-0.5 items-end h-36"><div class="flex-1 bg-primary rounded-t-sm" style="height: 68%"></div><div class="flex-1 bg-secondary rounded-t-sm" style="height: 36%"></div><div class="flex-1 bg-tertiary rounded-t-sm" style="height: 32%"></div></div><span class="font-label text-label-sm text-ink-2">Jul</span></div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full flex gap-0.5 items-end h-36"><div class="flex-1 bg-primary rounded-t-sm" style="height: 78%"></div><div class="flex-1 bg-secondary rounded-t-sm" style="height: 45%"></div><div class="flex-1 bg-tertiary rounded-t-sm" style="height: 40%"></div></div><span class="font-label text-label-sm text-ink-2">Ago</span></div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full flex gap-0.5 items-end h-36"><div class="flex-1 bg-primary rounded-t-sm" style="height: 82%"></div><div class="flex-1 bg-secondary rounded-t-sm" style="height: 48%"></div><div class="flex-1 bg-tertiary rounded-t-sm" style="height: 42%"></div></div><span class="font-label text-label-sm text-ink-2">Sep</span></div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full flex gap-0.5 items-end h-36"><div class="flex-1 bg-primary rounded-t-sm" style="height: 85%"></div><div class="flex-1 bg-secondary rounded-t-sm" style="height: 50%"></div><div class="flex-1 bg-tertiary rounded-t-sm" style="height: 45%"></div></div><span class="font-label text-label-sm text-ink-2">Oct</span></div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full flex gap-0.5 items-end h-36"><div class="flex-1 bg-primary rounded-t-sm" style="height: 88%"></div><div class="flex-1 bg-secondary rounded-t-sm" style="height: 54%"></div><div class="flex-1 bg-tertiary rounded-t-sm" style="height: 52%"></div></div><span class="font-label text-label-sm text-ink-2">Nov</span></div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full flex gap-0.5 items-end h-36"><div class="flex-1 bg-primary rounded-t-sm" style="height: 96%"></div><div class="flex-1 bg-secondary rounded-t-sm" style="height: 60%"></div><div class="flex-1 bg-tertiary rounded-t-sm" style="height: 58%"></div></div><span class="font-label text-label-sm text-ink-2">Dic</span></div>
+          </div>
+        </section>
+
+        <!-- 4. List: Administradores y Roles -->
+        <section aria-label="Administradores y Roles" class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-gutter-sm">
+              <h2 class="font-headline text-headline-md text-ink" data-design-text-token="headline-md">Administradores y Roles</h2>
+              <span class="px-2.5 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md tabular-nums" data-design-text-token="label-md">4</span>
+            </div>
+            <a href="#" class="inline-flex items-center gap-1.5 font-label text-label-lg text-primary hover:underline">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+              <span data-design-text-token="label-lg">Gestionar</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <article class="bg-surface border border-line rounded-md p-gutter-md flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="w-10 h-10 rounded-full bg-surface-2 border border-line flex items-center justify-center shrink-0 text-primary">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">admin_panel_settings</span>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="font-title text-title-md text-ink" data-design-text-token="title-md">Pastor Carlos Méndez</h3>
+                  <p class="font-body text-body-sm text-ink-2" data-design-text-token="body-sm">Pastor Principal / Administrador Global · Último acceso hoy · 2FA activo</p>
+                </div>
+              </div>
+              <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-success text-on-success font-label text-label-md" data-design-text-token="label-md">Activo</span>
+            </article>
+
+            <article class="bg-surface border border-line rounded-md p-gutter-md flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="w-10 h-10 rounded-full bg-surface-2 border border-line flex items-center justify-center shrink-0 text-primary">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">edit_note</span>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="font-title text-title-md text-ink" data-design-text-token="title-md">Hno. David Salgado</h3>
+                  <p class="font-body text-body-sm text-ink-2" data-design-text-token="body-sm">Editor de Contenido y Blog · Último acceso ayer · 2FA activo</p>
+                </div>
+              </div>
+              <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-success text-on-success font-label text-label-md" data-design-text-token="label-md">Activo</span>
+            </article>
+
+            <article class="bg-surface border border-line rounded-md p-gutter-md flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="w-10 h-10 rounded-full bg-surface-2 border border-line flex items-center justify-center shrink-0 text-primary">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance_wallet</span>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="font-title text-title-md text-ink" data-design-text-token="title-md">Hna. Sofía Benítez</h3>
+                  <p class="font-body text-body-sm text-ink-2" data-design-text-token="body-sm">Coordinadora de Tesorería y Donaciones · Último acceso hace 3 días · 2FA pendiente</p>
+                </div>
+              </div>
+              <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-warning text-on-warning font-label text-label-md" data-design-text-token="label-md">Pendiente</span>
+            </article>
+
+            <article class="bg-surface border border-line rounded-md p-gutter-md flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="w-10 h-10 rounded-full bg-surface-2 border border-line flex items-center justify-center shrink-0 text-primary">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">podcasts</span>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="font-title text-title-md text-ink" data-design-text-token="title-md">Hno. Marcos Rivas</h3>
+                  <p class="font-body text-body-sm text-ink-2" data-design-text-token="body-sm">Gestor de Eventos y Transmisiones · Último acceso hace 5 días · 2FA activo</p>
+                </div>
+              </div>
+              <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-success text-on-success font-label text-label-md" data-design-text-token="label-md">Activo</span>
+            </article>
+          </div>
+        </section>
+
+        <!-- 5. List: Configuración del Sitio -->
+        <section aria-label="Configuración del Sitio" class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-gutter-sm">
+              <h2 class="font-headline text-headline-md text-ink" data-design-text-token="headline-md">Configuración del Sitio</h2>
+              <span class="px-2.5 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md tabular-nums" data-design-text-token="label-md">4</span>
+            </div>
+            <a href="#" class="inline-flex items-center gap-1.5 font-label text-label-lg text-primary hover:underline">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+              <span data-design-text-token="label-lg">Ver Todo</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <article class="bg-surface border border-line rounded-md p-gutter-md flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="w-10 h-10 rounded-full bg-surface-2 border border-line flex items-center justify-center shrink-0 text-primary">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">travel_explore</span>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="font-title text-title-md text-ink" data-design-text-token="title-md">SEO y Metadatos de la Iglesia</h3>
+                  <p class="font-body text-body-sm text-ink-2" data-design-text-token="body-sm">Optimización para motores de búsqueda y redes · Actualizado el 10 Dic · v2.4</p>
+                </div>
+              </div>
+              <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-success text-on-success font-label text-label-md" data-design-text-token="label-md">Publicado</span>
+            </article>
+
+            <article class="bg-surface border border-line rounded-md p-gutter-md flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="w-10 h-10 rounded-full bg-surface-2 border border-line flex items-center justify-center shrink-0 text-primary">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">payments</span>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="font-title text-title-md text-ink" data-design-text-token="title-md">Pasarela de Donaciones USD</h3>
+                  <p class="font-body text-body-sm text-ink-2" data-design-text-token="body-sm">Configuración de Stripe y PayPal · Actualizado el 05 Dic · Seguro</p>
+                </div>
+              </div>
+              <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-success text-on-success font-label text-label-md" data-design-text-token="label-md">Conectado</span>
+            </article>
+
+            <article class="bg-surface border border-line rounded-md p-gutter-md flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="w-10 h-10 rounded-full bg-surface-2 border border-line flex items-center justify-center shrink-0 text-primary">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">schedule</span>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="font-title text-title-md text-ink" data-design-text-token="title-md">Horarios de Cultos y Reuniones</h3>
+                  <p class="font-body text-body-sm text-ink-2" data-design-text-token="body-sm">Domingos 10:00 AM y Miércoles 7:00 PM · Actualizado el 01 Dic · Templo Principal</p>
+                </div>
+              </div>
+              <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md" data-design-text-token="label-md">Vigente</span>
+            </article>
+
+            <article class="bg-surface border border-line rounded-md p-gutter-md flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="w-10 h-10 rounded-full bg-surface-2 border border-line flex items-center justify-center shrink-0 text-primary">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified_user</span>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="font-title text-title-md text-ink" data-design-text-token="title-md">Certificado SSL y Seguridad</h3>
+                  <p class="font-body text-body-sm text-ink-2" data-design-text-token="body-sm">Renovación automática de dominio ekklesia.org · Expira en 240 días · Let&#39;s Encrypt</p>
+                </div>
+              </div>
+              <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-success text-on-success font-label text-label-md" data-design-text-token="label-md">Seguro</span>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

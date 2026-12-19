@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "Sede" ADD COLUMN "logoKey" TEXT;
+ALTER TABLE "Sede" ADD COLUMN "logoMime" TEXT;
+ALTER TABLE "Sede" ADD COLUMN "logoSize" INTEGER;

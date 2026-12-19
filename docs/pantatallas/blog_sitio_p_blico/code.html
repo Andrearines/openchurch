@@ -1,0 +1,230 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog — Iglesia Ekklesia</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2E4A70',
+        'on-primary': '#FFFCF6',
+        'primary-soft': '#DFEBFB',
+        'on-primary-soft': '#1D242E',
+        'secondary': '#DEAD55',
+        'on-secondary': '#1D242E',
+        'tertiary': '#A46D53',
+        'on-tertiary': '#0B0E12',
+        'background': '#FAF4EB',
+        'on-background': '#1D242E',
+        'surface': '#FFFDF9',
+        'on-surface': '#1D242E',
+        'surface-2': '#F2ECE1',
+        'on-surface-2': '#1D242E',
+        'ink': '#1D242E',
+        'ink-2': '#67635C',
+        'line': '#DFD9D0',
+        'inverse': '#203A5D',
+        'on-inverse': '#FFFCF6',
+        'success': '#217B44',
+        'on-success': '#FFFCF6',
+        'warning': '#AB6C00',
+        'on-warning': '#0E0D0D',
+        'danger': '#BE423F',
+        'on-danger': '#FFFCF6',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-ink font-body">
+  <div class="min-h-[1024px] flex flex-col bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Site Navbar -->
+    <header class="bg-surface border-b border-line sticky top-0 z-20">
+      <div class="max-w-[1140px] mx-auto px-gutter-xl py-4 flex items-center justify-between gap-gutter-lg">
+        <a href="../sitio-publico/SitioPublico.html" class="flex items-center gap-gutter-sm shrink-0">
+          <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">church</span>
+          </div>
+          <span class="font-headline text-title-lg text-ink" data-design-text-token="title-lg">Iglesia Ekklesia</span>
+        </a>
+
+        <nav aria-label="Navegación pública" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="../sitio-publico/SitioPublico.html" class="font-label text-label-lg text-ink-2 hover:text-ink transition-colors duration-state-change" data-design-text-token="label-lg">Inicio</a>
+          <a href="../predicas-publico/PredicasPublico.html" class="font-label text-label-lg text-ink-2 hover:text-ink transition-colors duration-state-change" data-design-text-token="label-lg">Prédicas</a>
+          <a href="../eventos-publico/EventosPublico.html" class="font-label text-label-lg text-ink-2 hover:text-ink transition-colors duration-state-change" data-design-text-token="label-lg">Eventos</a>
+          <a href="../proyectos-publico/ProyectosPublico.html" class="font-label text-label-lg text-ink-2 hover:text-ink transition-colors duration-state-change" data-design-text-token="label-lg">Proyectos</a>
+          <a href="#" aria-current="page" class="font-label text-label-lg text-primary" data-design-text-token="label-lg">Blog</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <a href="../acceso-pastoral/AccesoPastoral.html" class="px-3.5 py-2 rounded bg-surface text-ink border border-line font-label text-label-md hover:bg-surface-2 transition-colors duration-state-change" data-design-text-token="label-md">
+            Acceso Pastoral
+          </a>
+          <a href="../ofrendas-publico/OfrendarPublico.html" class="inline-flex items-center gap-1.5 px-gutter-md py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-inverse transition-colors duration-state-change" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">volunteer_activism</span>
+            <span>Ofrendar</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-[1140px] w-full mx-auto px-gutter-xl py-section flex flex-col gap-gutter-xl">
+      <!-- Page Header -->
+      <section class="flex flex-col gap-2 max-w-2xl">
+        <span class="font-label text-label-md text-primary" data-design-text-token="label-md">Blog Oficial y Devocionales</span>
+        <h1 class="font-display text-display-lg text-ink" data-design-text-token="display-lg">Lecturas y Comunicados</h1>
+        <p class="font-body text-body-lg text-ink-2" data-design-text-token="body-lg">
+          Reflexiones pastorales, guías de oración diaria y reportes transparentes de nuestra comunidad.
+        </p>
+      </section>
+
+      <!-- Featured Article -->
+      <article class="bg-surface border border-line rounded-md overflow-hidden grid grid-cols-1 md:grid-cols-12">
+        <div class="md:col-span-5 h-64 md:h-auto">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCuwho-tncv18je7SkqG8KPyv9PqN2jNTfwqrT--BzSO1GTasXuQGNEMYnSm-cplqnMnPu6cRN-7crLaqU1nsbGrktej0SZENK7_nR_dy-3Tu1oVb5Y5pVf9qHmv12_-WWkU2uG4rlvB2nBlu7RH46GMe0mPQOwu1zIMhvJxGrnNd4ioHIM1U3YXcWURhbvOgpGXMaeMBzgEEg012zziN3hlbGZWJeho-glUHFNxPOmMxigrnT5Zk83ozPQKWyWJzz8" alt="Preparación Espiritual para Navidad" class="w-full h-full object-cover">
+        </div>
+        <div class="md:col-span-7 p-gutter-xl flex flex-col justify-between gap-gutter-md">
+          <div class="flex flex-col gap-2">
+            <span class="self-start px-2.5 py-0.5 rounded-full bg-secondary text-on-secondary font-label text-label-md">Comunicado Diciembre</span>
+            <h2 class="font-headline text-headline-lg text-ink">Preparación Espiritual para Navidad</h2>
+            <p class="font-body text-body-md text-ink-2 text-pretty">
+              Durante este mes de diciembre, nuestra congregación de 1,250 miembros se prepara para celebrar la llegada de nuestro Salvador. Invitamos a todas las familias a participar en los devocionales diarios.
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-gutter-sm border-t border-line">
+            <span class="font-body text-body-sm text-ink-2">Pastor Carlos Méndez · 10 Dic 2026</span>
+            <button type="button" class="px-gutter-md py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-inverse transition-colors duration-state-change">Leer comunicado</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Articles Grid -->
+      <section aria-label="Artículos publicados" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+        <article class="bg-surface border border-line rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <div class="flex items-start gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCc9Ji6riXgpw4iqF_7LIA9dHb8N8WrnOe6LtNBstJPETiY_ZMEBsdDK5eNga0vF2w2gkkHvJiI7cbUfgre9mnFBA0oOumjt3qCd4oy2oPbB940JzEF9ZLPAQPL0jmV6AvQxoGYVAbwiXnVPO0VofvtBbYLRIsiwY9_S_bkokQvhuAYD5E9Lw6-UDVxIIrTi7aVYzumhg29uwn5ZNoEyBgsDBViw1Dk25kzdJVH77eMiOegPvJcEMC9RwDXtg" alt="Avance de Obras Diciembre" class="w-28 h-24 rounded object-cover border border-line shrink-0">
+            <div class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-primary">8 Dic 2026 · Proyecto</span>
+              <h3 class="font-headline text-title-lg text-ink">Avance de Obras Diciembre</h3>
+              <p class="font-body text-body-sm text-ink-2">Reporte de los 3 proyectos activos de construcción y metas alcanzadas.</p>
+            </div>
+          </div>
+          <button type="button" class="self-start px-gutter-md py-2 rounded bg-primary-soft text-on-primary-soft font-label text-label-md hover:bg-primary hover:text-on-primary transition-colors duration-state-change">Ver reporte</button>
+        </article>
+
+        <article class="bg-surface border border-line rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <div class="flex items-start gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBViZTx2whj3eaF0IPhC0PI_M-8uJAcYUWrtFBnznKh8u_nQv6nlkqzkixqR5xa7x8gRDshH7Xw42Cgf3MtBFu-ZFLy4I5RRssgMdExYsdbhfWVEiOfXsMSxHhMtAeynN_KzoU6zawYujJ9n_juLbThZvXze7ERRGdbr7__gQxcE7vu4edqkIsEoNpQpFnYSGyC8Y7Yd7J_Dtvooa9TzxpQx91vJuas9LFcZqIvMn21naCEGlgRZooMeezyaw" alt="Informe Financiero Noviembre" class="w-28 h-24 rounded object-cover border border-line shrink-0">
+            <div class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-primary">1 Dic 2026 · Finanzas</span>
+              <h3 class="font-headline text-title-lg text-ink">Informe Financiero Noviembre</h3>
+              <p class="font-body text-body-sm text-ink-2">Transparencia en el uso de diezmos, ofrendas y misiones sociales.</p>
+            </div>
+          </div>
+          <button type="button" class="self-start px-gutter-md py-2 rounded bg-primary-soft text-on-primary-soft font-label text-label-md hover:bg-primary hover:text-on-primary transition-colors duration-state-change">Descargar PDF</button>
+        </article>
+
+        <article class="bg-surface border border-line rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <div class="flex items-start gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrA9CYNvvHGcQ9O03lkJRH71FXZgq3qSVlTvdSK_BGNEi5UjSt2RQeix-8umhQwwu1AxI9EAfC5ZaNs6NOQJdJ4-3nYbq1CzfHLQwBqSvBGuj_7Crrw0DrqHKiQ1El_RnJdHTgBh2AYuxa6Zj_fhUlRpdLqVIvzQ1PAo0ptHWsUCVDe23Wt94lUfIRyDigyRPbLA0Lr02Dlzi-Xps4tMY-0iHY_UgD_Bb2K5l78QHgpQoopcB2-gz-9TUOHTSKwFIQ" alt="Escuela Dominical Infantil" class="w-28 h-24 rounded object-cover border border-line shrink-0">
+            <div class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-primary">28 Nov 2026 · Educación</span>
+              <h3 class="font-headline text-title-lg text-ink">Material de Escuela Dominical</h3>
+              <p class="font-body text-body-sm text-ink-2">Guías didácticas digitales para maestros y padres de familia.</p>
+            </div>
+          </div>
+          <button type="button" class="self-start px-gutter-md py-2 rounded bg-primary-soft text-on-primary-soft font-label text-label-md hover:bg-primary hover:text-on-primary transition-colors duration-state-change">Acceder</button>
+        </article>
+
+        <article class="bg-surface border border-line rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <div class="flex items-start gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCcz6jF_AqG0IgBrS8TVKyFCQhYKcrgHCfeTZUVKuUl2o7-PRjqUw2CGMIwwLBiciLBY5tqShCk_1IctjzAaOEFrTa2EC3g8ni5YI3x0ZERYDHMvOG5jhkrAu6gFbgxk7KLYrp2wzDlwJyawYhrhuVA1RsQeLQxh4wAkAa8ALNEcHWq67fJpJ5MnpOb4wr6tlzsNLOMhvZsSi_GMw1tx50TUdPu82iaLOlcGWqS_JD_HJRACw8hre9an4JYfZekq6g" alt="Módulo de Consolidación" class="w-28 h-24 rounded object-cover border border-line shrink-0">
+            <div class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-primary">22 Nov 2026 · Comunidad</span>
+              <h3 class="font-headline text-title-lg text-ink">Guía para Nuevos Creyentes</h3>
+              <p class="font-body text-body-sm text-ink-2">Primeros pasos en la fe, lectura bíblica y grupos en casa.</p>
+            </div>
+          </div>
+          <button type="button" class="self-start px-gutter-md py-2 rounded bg-primary-soft text-on-primary-soft font-label text-label-md hover:bg-primary hover:text-on-primary transition-colors duration-state-change">Leer guía</button>
+        </article>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-surface border-t border-line py-gutter-xl">
+      <div class="max-w-[1140px] mx-auto px-gutter-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-1">
+          <span class="font-headline text-title-lg text-ink">Iglesia Ekklesia</span>
+          <p class="font-body text-body-sm text-ink-2">Templo Principal · Domingos 09:00 y 11:00 AM · Miércoles 7:00 PM · ekklesia.org</p>
+        </div>
+        <div class="flex items-center gap-gutter-md font-label text-label-md text-ink-2">
+          <a href="../predicas-publico/PredicasPublico.html" class="hover:text-ink">Prédicas</a>
+          <a href="../eventos-publico/EventosPublico.html" class="hover:text-ink">Eventos</a>
+          <a href="../ofrendas-publico/OfrendarPublico.html" class="hover:text-ink">Ofrendas</a>
+          <a href="../acceso-pastoral/AccesoPastoral.html" class="text-primary hover:underline">Acceso Pastoral</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,293 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ofrendar — Iglesia Ekklesia</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2E4A70',
+        'on-primary': '#FFFCF6',
+        'primary-soft': '#DFEBFB',
+        'on-primary-soft': '#1D242E',
+        'secondary': '#DEAD55',
+        'on-secondary': '#1D242E',
+        'tertiary': '#A46D53',
+        'on-tertiary': '#0B0E12',
+        'background': '#FAF4EB',
+        'on-background': '#1D242E',
+        'surface': '#FFFDF9',
+        'on-surface': '#1D242E',
+        'surface-2': '#F2ECE1',
+        'on-surface-2': '#1D242E',
+        'ink': '#1D242E',
+        'ink-2': '#67635C',
+        'line': '#DFD9D0',
+        'inverse': '#203A5D',
+        'on-inverse': '#FFFCF6',
+        'success': '#217B44',
+        'on-success': '#FFFCF6',
+        'warning': '#AB6C00',
+        'on-warning': '#0E0D0D',
+        'danger': '#BE423F',
+        'on-danger': '#FFFCF6',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-ink font-body">
+  <div class="min-h-[1024px] flex flex-col bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Site Navbar -->
+    <header class="bg-surface border-b border-line sticky top-0 z-20">
+      <div class="max-w-[1140px] mx-auto px-gutter-xl py-4 flex items-center justify-between gap-gutter-lg">
+        <a href="../sitio-publico/SitioPublico.html" class="flex items-center gap-gutter-sm shrink-0">
+          <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">church</span>
+          </div>
+          <span class="font-headline text-title-lg text-ink" data-design-text-token="title-lg">Iglesia Ekklesia</span>
+        </a>
+
+        <nav aria-label="Navegación pública" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="../sitio-publico/SitioPublico.html" class="font-label text-label-lg text-ink-2 hover:text-ink transition-colors duration-state-change" data-design-text-token="label-lg">Inicio</a>
+          <a href="../predicas-publico/PredicasPublico.html" class="font-label text-label-lg text-ink-2 hover:text-ink transition-colors duration-state-change" data-design-text-token="label-lg">Prédicas</a>
+          <a href="../eventos-publico/EventosPublico.html" class="font-label text-label-lg text-ink-2 hover:text-ink transition-colors duration-state-change" data-design-text-token="label-lg">Eventos</a>
+          <a href="../proyectos-publico/ProyectosPublico.html" class="font-label text-label-lg text-ink-2 hover:text-ink transition-colors duration-state-change" data-design-text-token="label-lg">Proyectos</a>
+          <a href="../blog-publico/BlogPublico.html" class="font-label text-label-lg text-ink-2 hover:text-ink transition-colors duration-state-change" data-design-text-token="label-lg">Blog</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <a href="../acceso-pastoral/AccesoPastoral.html" class="px-3.5 py-2 rounded bg-surface text-ink border border-line font-label text-label-md hover:bg-surface-2 transition-colors duration-state-change" data-design-text-token="label-md">
+            Acceso Pastoral
+          </a>
+          <a href="#" aria-current="page" class="inline-flex items-center gap-1.5 px-gutter-md py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-inverse transition-colors duration-state-change" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">volunteer_activism</span>
+            <span>Ofrendar</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-[1140px] w-full mx-auto px-gutter-xl py-section flex flex-col gap-gutter-xl">
+      <!-- Page Header -->
+      <section class="flex flex-col gap-2 max-w-2xl">
+        <span class="font-label text-label-md text-primary" data-design-text-token="label-md">Generosidad y Transparencia · USD</span>
+        <h1 class="font-display text-display-lg text-ink text-balance" data-design-text-token="display-lg">Ofrendas, Diezmos y Proyectos</h1>
+        <p class="font-body text-body-lg text-ink-2 text-pretty" data-design-text-token="body-lg">
+          Tu aporte sostiene la predicación del evangelio, la acción social y las campañas de construcción de nuestra comunidad.
+        </p>
+      </section>
+
+      <!-- Two-Column Donation Flow -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <!-- Left: Donation Form -->
+        <section aria-label="Formulario de ofrenda" class="lg:col-span-7 bg-surface border border-line rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-2">
+            <span class="font-label text-label-md text-ink">1. Tipo de aporte</span>
+            <div id="tipo-aporte-group" class="grid grid-cols-2 md:grid-cols-4 gap-gutter-sm">
+              <button type="button" onclick="selectTipo(this)" class="py-2.5 px-3 rounded bg-primary-soft text-on-primary-soft border border-primary font-label text-label-md">Diezmo</button>
+              <button type="button" onclick="selectTipo(this)" class="py-2.5 px-3 rounded bg-surface-2 text-ink border border-line font-label text-label-md hover:bg-surface">Ofrenda Libre</button>
+              <button type="button" onclick="selectTipo(this)" class="py-2.5 px-3 rounded bg-surface-2 text-ink border border-line font-label text-label-md hover:bg-surface">Campaña</button>
+              <button type="button" onclick="selectTipo(this)" class="py-2.5 px-3 rounded bg-surface-2 text-ink border border-line font-label text-label-md hover:bg-surface">Primicias</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <span class="font-label text-label-md text-ink">2. Monto (USD)</span>
+            <div id="monto-group" class="grid grid-cols-4 gap-gutter-sm">
+              <button type="button" onclick="selectMonto(this, &#39;25.00&#39;)" class="py-2.5 rounded bg-surface-2 text-ink border border-line font-label text-label-lg tabular-nums hover:bg-surface">$25</button>
+              <button type="button" onclick="selectMonto(this, &#39;50.00&#39;)" class="py-2.5 rounded bg-primary-soft text-on-primary-soft border border-primary font-label text-label-lg tabular-nums">$50</button>
+              <button type="button" onclick="selectMonto(this, &#39;100.00&#39;)" class="py-2.5 rounded bg-surface-2 text-ink border border-line font-label text-label-lg tabular-nums hover:bg-surface">$100</button>
+              <button type="button" onclick="selectMonto(this, &#39;250.00&#39;)" class="py-2.5 rounded bg-surface-2 text-ink border border-line font-label text-label-lg tabular-nums hover:bg-surface">$250</button>
+            </div>
+            <label class="flex flex-col gap-1.5 pt-2">
+              <span class="font-label text-label-sm text-ink-2">Otro monto personalizado</span>
+              <input id="input-monto" type="text" value="$50.00" oninput="syncMontoLabel()" class="rounded bg-surface-2 border border-line px-3.5 py-2.5 text-body-md text-ink tabular-nums focus:bg-surface focus:border-primary focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-ink">Destino del aporte</span>
+              <select class="rounded bg-surface-2 border border-line px-3.5 py-2.5 text-body-md text-ink focus:bg-surface focus:border-primary focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+                <option selected>Fondo General de la Iglesia</option>
+                <option>Ampliación del Ala Norte y Salones</option>
+                <option>Renovación de Audio y Transmisión</option>
+                <option>Construcción de Albergue Familiar</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-ink">Frecuencia</span>
+              <select class="rounded bg-surface-2 border border-line px-3.5 py-2.5 text-body-md text-ink focus:bg-surface focus:border-primary focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+                <option selected>Aporte único</option>
+                <option>Mensual recurrente</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md pt-2 border-t border-line">
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-ink">Nombre completo</span>
+              <input type="text" placeholder="Sofía Benítez" class="rounded bg-surface-2 border border-line px-3.5 py-2.5 text-body-md text-ink placeholder:text-ink-2 focus:bg-surface focus:border-primary focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-ink">Correo para recibo</span>
+              <input type="email" placeholder="sofia@correo.com" class="rounded bg-surface-2 border border-line px-3.5 py-2.5 text-body-md text-ink placeholder:text-ink-2 focus:bg-surface focus:border-primary focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+            </label>
+          </div>
+
+          <button id="btn-donar" type="button" onclick="confirmarOfrenda()" class="w-full py-3 px-gutter-lg rounded bg-primary text-on-primary font-label text-label-lg hover:bg-inverse transition-colors duration-state-change">
+            Completar Ofrenda de $50.00 USD
+          </button>
+
+          <div id="ofrenda-confirmacion" hidden class="bg-success text-on-success rounded-md px-gutter-md py-3 font-label text-label-md">
+            Gracias por tu generosidad. Tu ofrenda ha sido registrada y enviaremos el recibo a tu correo.
+          </div>
+
+          <p class="font-body text-body-sm text-ink-2 flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">verified_user</span>
+            <span>Pasarela segura Stripe y PayPal · Certificado SSL activo · Recibo automático por correo.</span>
+          </p>
+        </section>
+
+        <!-- Right: Active Campaigns Summary -->
+        <aside aria-label="Campañas activas" class="lg:col-span-5 flex flex-col gap-gutter-md">
+          <div class="bg-surface border border-line rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-headline-md text-ink">Campañas en Curso</h2>
+            <p class="font-body text-body-sm text-ink-2">Este mes la comunidad ha sembrado $12,450 USD en nuestros proyectos activos.</p>
+
+            <div class="flex flex-col gap-gutter-md pt-2">
+              <div class="flex flex-col gap-1.5">
+                <div class="flex justify-between font-label text-label-md"><span class="text-ink">Ampliación del Ala Norte</span><span class="text-ink-2 tabular-nums">69%</span></div>
+                <div class="w-full h-2 bg-surface-2 rounded-full overflow-hidden"><div class="h-full bg-primary rounded-full" style="width: 69%;"></div></div>
+                <span class="font-body text-body-sm text-ink-2 tabular-nums">$31,200 de $45,000 USD</span>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <div class="flex justify-between font-label text-label-md"><span class="text-ink">Sistema de Audio y Transmisión</span><span class="text-ink-2 tabular-nums">83%</span></div>
+                <div class="w-full h-2 bg-surface-2 rounded-full overflow-hidden"><div class="h-full bg-primary rounded-full" style="width: 83%;"></div></div>
+                <span class="font-body text-body-sm text-ink-2 tabular-nums">$12,450 de $15,000 USD</span>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <div class="flex justify-between font-label text-label-md"><span class="text-ink">Albergue para Familias</span><span class="text-ink-2 tabular-nums">61%</span></div>
+                <div class="w-full h-2 bg-surface-2 rounded-full overflow-hidden"><div class="h-full bg-primary rounded-full" style="width: 61%;"></div></div>
+                <span class="font-body text-body-sm text-ink-2 tabular-nums">$48,900 de $80,000 USD</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-surface-2 border border-line rounded-md p-gutter-lg flex flex-col gap-2">
+            <h3 class="font-headline text-title-lg text-ink">Transparencia Financiera</h3>
+            <p class="font-body text-body-sm text-ink-2">Publicamos reportes mensuales detallados en el Blog Oficial para toda la congregación.</p>
+            <a href="../blog-publico/BlogPublico.html" class="font-label text-label-md text-primary hover:underline pt-1">Ver Informe Financiero Noviembre</a>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-surface border-t border-line py-gutter-xl">
+      <div class="max-w-[1140px] mx-auto px-gutter-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-1">
+          <span class="font-headline text-title-lg text-ink">Iglesia Ekklesia</span>
+          <p class="font-body text-body-sm text-ink-2">Templo Principal · Domingos 09:00 y 11:00 AM · Miércoles 7:00 PM · ekklesia.org</p>
+        </div>
+        <div class="flex items-center gap-gutter-md font-label text-label-md text-ink-2">
+          <a href="../predicas-publico/PredicasPublico.html" class="hover:text-ink">Prédicas</a>
+          <a href="../eventos-publico/EventosPublico.html" class="hover:text-ink">Eventos</a>
+          <a href="#" class="hover:text-ink">Ofrendas</a>
+          <a href="../acceso-pastoral/AccesoPastoral.html" class="text-primary hover:underline">Acceso Pastoral</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+  <script>
+    function selectTipo(btn) {
+      document.querySelectorAll('#tipo-aporte-group button').forEach(b => {
+        b.className = 'py-2.5 px-3 rounded bg-surface-2 text-ink border border-line font-label text-label-md hover:bg-surface';
+      });
+      btn.className = 'py-2.5 px-3 rounded bg-primary-soft text-on-primary-soft border border-primary font-label text-label-md';
+    }
+    function selectMonto(btn, amount) {
+      document.querySelectorAll('#monto-group button').forEach(b => {
+        b.className = 'py-2.5 rounded bg-surface-2 text-ink border border-line font-label text-label-lg tabular-nums hover:bg-surface';
+      });
+      btn.className = 'py-2.5 rounded bg-primary-soft text-on-primary-soft border border-primary font-label text-label-lg tabular-nums';
+      const input = document.getElementById('input-monto');
+      if (input) input.value = '$' + amount;
+      syncMontoLabel();
+    }
+    function syncMontoLabel() {
+      const val = document.getElementById('input-monto').value.trim() || '$50.00';
+      const formatted = val.startsWith('$') ? val : '$' + val;
+      document.getElementById('btn-donar').textContent = 'Completar Ofrenda de ' + formatted + ' USD';
+    }
+    function confirmarOfrenda() {
+      const box = document.getElementById('ofrenda-confirmacion');
+      if (box) box.hidden = false;
+    }
+  </script>
+
+
+</body></html>

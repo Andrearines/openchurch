@@ -1,0 +1,313 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prédicas — Iglesia Ekklesia</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2E4A70',
+        'on-primary': '#FFFCF6',
+        'primary-soft': '#DFEBFB',
+        'on-primary-soft': '#1D242E',
+        'secondary': '#DEAD55',
+        'on-secondary': '#1D242E',
+        'tertiary': '#A46D53',
+        'on-tertiary': '#0B0E12',
+        'background': '#FAF4EB',
+        'on-background': '#1D242E',
+        'surface': '#FFFDF9',
+        'on-surface': '#1D242E',
+        'surface-2': '#F2ECE1',
+        'on-surface-2': '#1D242E',
+        'ink': '#1D242E',
+        'ink-2': '#67635C',
+        'line': '#DFD9D0',
+        'inverse': '#203A5D',
+        'on-inverse': '#FFFCF6',
+        'success': '#217B44',
+        'on-success': '#FFFCF6',
+        'warning': '#AB6C00',
+        'on-warning': '#0E0D0D',
+        'danger': '#BE423F',
+        'on-danger': '#FFFCF6',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-ink font-body">
+  <div class="min-h-[1024px] flex flex-col bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Site Navbar -->
+    <header class="bg-surface border-b border-line sticky top-0 z-20">
+      <div class="max-w-[1140px] mx-auto px-gutter-xl py-4 flex items-center justify-between gap-gutter-lg">
+        <a href="../sitio-publico/SitioPublico.html" class="flex items-center gap-gutter-sm shrink-0">
+          <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">church</span>
+          </div>
+          <span class="font-headline text-title-lg text-ink" data-design-text-token="title-lg">Iglesia Ekklesia</span>
+        </a>
+
+        <nav aria-label="Navegación pública" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="../sitio-publico/SitioPublico.html" class="font-label text-label-lg text-ink-2 hover:text-ink transition-colors duration-state-change" data-design-text-token="label-lg">Inicio</a>
+          <a href="#" aria-current="page" class="font-label text-label-lg text-primary" data-design-text-token="label-lg">Prédicas</a>
+          <a href="../eventos-publico/EventosPublico.html" class="font-label text-label-lg text-ink-2 hover:text-ink transition-colors duration-state-change" data-design-text-token="label-lg">Eventos</a>
+          <a href="../proyectos-publico/ProyectosPublico.html" class="font-label text-label-lg text-ink-2 hover:text-ink transition-colors duration-state-change" data-design-text-token="label-lg">Proyectos</a>
+          <a href="../blog-publico/BlogPublico.html" class="font-label text-label-lg text-ink-2 hover:text-ink transition-colors duration-state-change" data-design-text-token="label-lg">Blog</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <a href="../acceso-pastoral/AccesoPastoral.html" class="px-3.5 py-2 rounded bg-surface text-ink border border-line font-label text-label-md hover:bg-surface-2 transition-colors duration-state-change" data-design-text-token="label-md">
+            Acceso Pastoral
+          </a>
+          <a href="../ofrendas-publico/OfrendarPublico.html" class="inline-flex items-center gap-1.5 px-gutter-md py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-inverse transition-colors duration-state-change" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">volunteer_activism</span>
+            <span>Ofrendar</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-[1140px] w-full mx-auto px-gutter-xl py-section flex flex-col gap-gutter-xl">
+      <!-- Page Header -->
+      <section class="flex flex-col gap-2 max-w-2xl">
+        <span class="font-label text-label-md text-primary" data-design-text-token="label-md">Archivo de Enseñanzas · 48 mensajes</span>
+        <h1 class="font-display text-display-lg text-ink" data-design-text-token="display-lg">Prédicas y Series</h1>
+        <p class="font-body text-body-lg text-ink-2" data-design-text-token="body-lg">
+          Escucha y comparte los mensajes dominicales y estudios bíblicos de la Iglesia Ekklesia.
+        </p>
+      </section>
+
+      <!-- Featured Audio Player -->
+      <section aria-label="Prédica destacada" class="bg-inverse text-on-inverse rounded-md p-gutter-xl flex flex-col gap-gutter-md">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <button type="button" aria-label="Reproducir prédica" class="w-14 h-14 rounded-full bg-secondary text-on-secondary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[28px]" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+            </button>
+            <div class="min-w-0">
+              <span class="font-label text-label-sm text-secondary uppercase tracking-wider">Mensaje más reciente</span>
+              <h2 class="font-headline text-headline-md text-on-inverse truncate">El Poder de la Fe en los Tiempos de Prueba</h2>
+              <p class="font-body text-body-sm text-on-inverse opacity-80">Pastor Carlos Méndez · Serie: Caminando en Victoria · 10 Dic 2026</p>
+            </div>
+          </div>
+          <span class="font-label text-label-md text-on-inverse tabular-nums shrink-0">15:30 / -29:30</span>
+        </div>
+        <div class="w-full h-1.5 bg-surface/20 rounded-full overflow-hidden">
+          <div class="h-full bg-secondary rounded-full" style="width: 34%;"></div>
+        </div>
+      </section>
+
+      <!-- Series Filter Chips -->
+      <section id="sermon-filters" aria-label="Filtrar por serie" class="flex flex-wrap items-center gap-gutter-sm">
+        <button type="button" onclick="setSermonFilter(this)" class="px-4 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-lg">Todas</button>
+        <button type="button" onclick="setSermonFilter(this)" class="px-4 py-1.5 rounded-full bg-surface text-ink border border-line hover:bg-surface-2 font-label text-label-lg transition-colors duration-state-change">Caminando en Victoria</button>
+        <button type="button" onclick="setSermonFilter(this)" class="px-4 py-1.5 rounded-full bg-surface text-ink border border-line hover:bg-surface-2 font-label text-label-lg transition-colors duration-state-change">Hogares de Gracia</button>
+        <button type="button" onclick="setSermonFilter(this)" class="px-4 py-1.5 rounded-full bg-surface text-ink border border-line hover:bg-surface-2 font-label text-label-lg transition-colors duration-state-change">Finanzas con Propósito</button>
+        <button type="button" onclick="setSermonFilter(this)" class="px-4 py-1.5 rounded-full bg-surface text-ink border border-line hover:bg-surface-2 font-label text-label-lg transition-colors duration-state-change">Estudio Bíblico</button>
+      </section>
+
+      <!-- Sermon Grid -->
+      <section aria-label="Listado de prédicas" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+        <article class="bg-surface border border-line rounded-md overflow-hidden flex flex-col justify-between h-full">
+          <div>
+            <div class="relative h-44">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAHb2LN2K-cK04uqjdcfn8t06eRjye_JvUBwCQEln7fYhwFfGn6SaeqyWX0907skxHWlI0hvZRGkB0dBxWMu8CMLq5f1fYPSPkrYnPXgTdHybI011zw4RSBSrfVnSw7j_1EbaIOOrtQYV9zmjS1_6U5HF9nDrutxLkz42F2eQnE8RPKgcGypmdTnppC7NEpWxnGgImiuFq58Mofx8XLdbJTZya6iP1coF-XYaVGIbXDwWrJpgDJE6ifNgQ8cQ" alt="El Poder de la Fe en los Tiempos de Prueba" class="w-full h-full object-cover">
+              <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md">Caminando en Victoria</span>
+            </div>
+            <div class="p-gutter-lg flex flex-col gap-1.5">
+              <h3 class="font-headline text-title-lg text-ink">El Poder de la Fe en los Tiempos de Prueba</h3>
+              <p class="font-body text-body-sm text-ink-2">Pastor Carlos Méndez · Templo Principal</p>
+              <span class="font-body text-body-sm text-ink-2 tabular-nums">10 Dic 2026 · 45 min · 320 reproducciones</span>
+            </div>
+          </div>
+          <footer class="p-gutter-lg pt-0 flex gap-2">
+            <button type="button" class="flex-1 py-2 px-3 rounded bg-primary-soft text-on-primary-soft font-label text-label-md hover:bg-primary hover:text-on-primary transition-colors duration-state-change">Escuchar</button>
+            <button type="button" class="py-2 px-3 rounded bg-surface text-ink border border-line font-label text-label-md hover:bg-surface-2 transition-colors duration-state-change">Notas</button>
+          </footer>
+        </article>
+
+        <article class="bg-surface border border-line rounded-md overflow-hidden flex flex-col justify-between h-full">
+          <div>
+            <div class="relative h-44">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAeVRQysq_jF5U7ZiQn3cPU-hczeokSV4Dgo-5U1cVrd6hT4X3QlRLT5ksbUe_Lmi44W9AfEuFku4m55pjVyXUstwpugLof2P75TFiWuQ3VG85s1AzVrzgS6sdbGfsunJFvf3de3TzHVHocmlEzyo4mOR7gKchgQvA9h7t8PC_pjSrO_4jJgeNAR7kPTWsYsCqOaPUNUhaz27Zp-qXohMZ1sPqPPZC31yKyqnUp93_AR3ND8HOjuNfiHp-grqOjB6S_" alt="Sanidad y Restauración Familiar" class="w-full h-full object-cover">
+              <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md">Hogares de Gracia</span>
+            </div>
+            <div class="p-gutter-lg flex flex-col gap-1.5">
+              <h3 class="font-headline text-title-lg text-ink">Sanidad y Restauración Familiar</h3>
+              <p class="font-body text-body-sm text-ink-2">Pastor Carlos Méndez · Auditorio Norte</p>
+              <span class="font-body text-body-sm text-ink-2 tabular-nums">03 Dic 2026 · 50 min · 410 reproducciones</span>
+            </div>
+          </div>
+          <footer class="p-gutter-lg pt-0 flex gap-2">
+            <button type="button" class="flex-1 py-2 px-3 rounded bg-primary-soft text-on-primary-soft font-label text-label-md hover:bg-primary hover:text-on-primary transition-colors duration-state-change">Escuchar</button>
+            <button type="button" class="py-2 px-3 rounded bg-surface text-ink border border-line font-label text-label-md hover:bg-surface-2 transition-colors duration-state-change">Notas</button>
+          </footer>
+        </article>
+
+        <article class="bg-surface border border-line rounded-md overflow-hidden flex flex-col justify-between h-full">
+          <div>
+            <div class="relative h-44">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBViZTx2whj3eaF0IPhC0PI_M-8uJAcYUWrtFBnznKh8u_nQv6nlkqzkixqR5xa7x8gRDshH7Xw42Cgf3MtBFu-ZFLy4I5RRssgMdExYsdbhfWVEiOfXsMSxHhMtAeynN_KzoU6zawYujJ9n_juLbThZvXze7ERRGdbr7__gQxcE7vu4edqkIsEoNpQpFnYSGyC8Y7Yd7J_Dtvooa9TzxpQx91vJuas9LFcZqIvMn21naCEGlgRZooMeezyaw" alt="La Mayordomía Financiera según el Reino" class="w-full h-full object-cover">
+              <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md">Finanzas con Propósito</span>
+            </div>
+            <div class="p-gutter-lg flex flex-col gap-1.5">
+              <h3 class="font-headline text-title-lg text-ink">La Mayordomía Financiera según el Reino</h3>
+              <p class="font-body text-body-sm text-ink-2">Pastor Carlos Méndez · Templo Principal</p>
+              <span class="font-body text-body-sm text-ink-2 tabular-nums">26 Nov 2026 · 42 min · 285 reproducciones</span>
+            </div>
+          </div>
+          <footer class="p-gutter-lg pt-0 flex gap-2">
+            <button type="button" class="flex-1 py-2 px-3 rounded bg-primary-soft text-on-primary-soft font-label text-label-md hover:bg-primary hover:text-on-primary transition-colors duration-state-change">Escuchar</button>
+            <button type="button" class="py-2 px-3 rounded bg-surface text-ink border border-line font-label text-label-md hover:bg-surface-2 transition-colors duration-state-change">Notas</button>
+          </footer>
+        </article>
+
+        <article class="bg-surface border border-line rounded-md overflow-hidden flex flex-col justify-between h-full">
+          <div>
+            <div class="relative h-44">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBkc22MTVqPGhDEtAE-cxAFRO6rBt1Oszl7AQUeIQYgOEZoyZxIkUxWTJJKfTwg3pnO9m3PDgyJ_kv9NbhZFm1-967uWyG__swlKAQWOYhDs-Q8NtgKxfb1lTMLQ3S7hQsGvMpjyzBvWvfcaHi63ls8SnoHt309y-ZE5NgbaC5eVM0EHHKD01xB6SLXSfQoo61FfVfg7s-FE0qB8VepZsmJb6CclxRHjHsWoLjqBK9xD0FXBXyfdw" alt="Construyendo Legados de Esperanza" class="w-full h-full object-cover">
+              <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md">Campaña Especial</span>
+            </div>
+            <div class="p-gutter-lg flex flex-col gap-1.5">
+              <h3 class="font-headline text-title-lg text-ink">Construyendo Legados de Esperanza</h3>
+              <p class="font-body text-body-sm text-ink-2">Pastor Carlos Méndez · Auditorio Norte</p>
+              <span class="font-body text-body-sm text-ink-2 tabular-nums">19 Nov 2026 · 55 min · 512 reproducciones</span>
+            </div>
+          </div>
+          <footer class="p-gutter-lg pt-0 flex gap-2">
+            <button type="button" class="flex-1 py-2 px-3 rounded bg-primary-soft text-on-primary-soft font-label text-label-md hover:bg-primary hover:text-on-primary transition-colors duration-state-change">Escuchar</button>
+            <button type="button" class="py-2 px-3 rounded bg-surface text-ink border border-line font-label text-label-md hover:bg-surface-2 transition-colors duration-state-change">Notas</button>
+          </footer>
+        </article>
+
+        <article class="bg-surface border border-line rounded-md overflow-hidden flex flex-col justify-between h-full">
+          <div>
+            <div class="relative h-44">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCuwho-tncv18je7SkqG8KPyv9PqN2jNTfwqrT--BzSO1GTasXuQGNEMYnSm-cplqnMnPu6cRN-7crLaqU1nsbGrktej0SZENK7_nR_dy-3Tu1oVb5Y5pVf9qHmv12_-WWkU2uG4rlvB2nBlu7RH46GMe0mPQOwu1zIMhvJxGrnNd4ioHIM1U3YXcWURhbvOgpGXMaeMBzgEEg012zziN3hlbGZWJeho-glUHFNxPOmMxigrnT5Zk83ozPQKWyWJzz8" alt="El Propósito del Propiciatorio" class="w-full h-full object-cover">
+              <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md">Estudio Bíblico</span>
+            </div>
+            <div class="p-gutter-lg flex flex-col gap-1.5">
+              <h3 class="font-headline text-title-lg text-ink">El Propósito del Propiciatorio</h3>
+              <p class="font-body text-body-sm text-ink-2">Estudio Bíblico Miércoles · Capilla Central</p>
+              <span class="font-body text-body-sm text-ink-2 tabular-nums">12 Nov 2026 · 60 min · 190 reproducciones</span>
+            </div>
+          </div>
+          <footer class="p-gutter-lg pt-0 flex gap-2">
+            <button type="button" class="flex-1 py-2 px-3 rounded bg-primary-soft text-on-primary-soft font-label text-label-md hover:bg-primary hover:text-on-primary transition-colors duration-state-change">Escuchar</button>
+            <button type="button" class="py-2 px-3 rounded bg-surface text-ink border border-line font-label text-label-md hover:bg-surface-2 transition-colors duration-state-change">Notas</button>
+          </footer>
+        </article>
+
+        <article class="bg-surface border border-line rounded-md overflow-hidden flex flex-col justify-between h-full">
+          <div>
+            <div class="relative h-44">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCcz6jF_AqG0IgBrS8TVKyFCQhYKcrgHCfeTZUVKuUl2o7-PRjqUw2CGMIwwLBiciLBY5tqShCk_1IctjzAaOEFrTa2EC3g8ni5YI3x0ZERYDHMvOG5jhkrAu6gFbgxk7KLYrp2wzDlwJyawYhrhuVA1RsQeLQxh4wAkAa8ALNEcHWq67fJpJ5MnpOb4wr6tlzsNLOMhvZsSi_GMw1tx50TUdPu82iaLOlcGWqS_JD_HJRACw8hre9an4JYfZekq6g" alt="La Esperanza del Adviento" class="w-full h-full object-cover">
+              <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-secondary text-on-secondary font-label text-label-md">Adviento</span>
+            </div>
+            <div class="p-gutter-lg flex flex-col gap-1.5">
+              <h3 class="font-headline text-title-lg text-ink">La Esperanza del Adviento</h3>
+              <p class="font-body text-body-sm text-ink-2">Pastor Carlos Méndez · Templo Principal</p>
+              <span class="font-body text-body-sm text-ink-2 tabular-nums">05 Nov 2026 · 45 min · 380 reproducciones</span>
+            </div>
+          </div>
+          <footer class="p-gutter-lg pt-0 flex gap-2">
+            <button type="button" class="flex-1 py-2 px-3 rounded bg-primary-soft text-on-primary-soft font-label text-label-md hover:bg-primary hover:text-on-primary transition-colors duration-state-change">Escuchar</button>
+            <button type="button" class="py-2 px-3 rounded bg-surface text-ink border border-line font-label text-label-md hover:bg-surface-2 transition-colors duration-state-change">Notas</button>
+          </footer>
+        </article>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-surface border-t border-line py-gutter-xl">
+      <div class="max-w-[1140px] mx-auto px-gutter-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-1">
+          <span class="font-headline text-title-lg text-ink">Iglesia Ekklesia</span>
+          <p class="font-body text-body-sm text-ink-2">Templo Principal · Domingos 09:00 y 11:00 AM · Miércoles 7:00 PM · ekklesia.org</p>
+        </div>
+        <div class="flex items-center gap-gutter-md font-label text-label-md text-ink-2">
+          <a href="#" class="hover:text-ink">Prédicas</a>
+          <a href="../eventos-publico/EventosPublico.html" class="hover:text-ink">Eventos</a>
+          <a href="../ofrendas-publico/OfrendarPublico.html" class="hover:text-ink">Ofrendas</a>
+          <a href="../acceso-pastoral/AccesoPastoral.html" class="text-primary hover:underline">Acceso Pastoral</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+  <script>
+    function setSermonFilter(btn) {
+      document.querySelectorAll('#sermon-filters button').forEach(b => {
+        b.className = 'px-4 py-1.5 rounded-full bg-surface text-ink border border-line hover:bg-surface-2 font-label text-label-lg transition-colors duration-state-change';
+      });
+      btn.className = 'px-4 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-lg';
+      const label = btn.textContent.trim();
+      document.querySelectorAll('section[aria-label="Listado de prédicas"] article').forEach(card => {
+        const tag = card.querySelector('span.rounded-full');
+        const match = label === 'Todas' || (tag && tag.textContent.trim() === label);
+        card.classList.toggle('hidden', !match);
+      });
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,60 @@
+import { render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { makePublishedPost } from '@/features/blog/__tests__/fixtures';
+
+const useCase = vi.hoisted(() => ({ getPublishedPostsForSedeSlug: vi.fn() }));
+const navigation = vi.hoisted(() => ({ notFound: vi.fn() }));
+
+vi.mock('@/features/blog/application/get-published-posts', () => ({
+  getPublishedPostsForSedeSlug: useCase.getPublishedPostsForSedeSlug,
+}));
+vi.mock('next/navigation', () => ({ notFound: navigation.notFound }));
+
+import WebSedeBlogPage from './page';
+
+function params(sede: string): { params: Promise<{ sede: string }> } {
+  return { params: Promise.resolve({ sede }) };
+}
+
+const sede = {
+  id: 'sede-1',
+  name: 'Templo',
+  slug: 'templo',
+  location: null,
+  city: null,
+  address: null,
+  pastorName: 'Ana',
+  pastorEmail: 'ana@gracia.org',
+  logoKey: null,
+};
+
+describe('WebSedeBlogPage', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    navigation.notFound.mockImplementation(() => {
+      throw new Error('NOT_FOUND');
+    });
+  });
+
+  it('muestra solo los artículos de la sede del slug', async () => {
+    useCase.getPublishedPostsForSedeSlug.mockResolvedValue({
+      sede,
+      posts: [makePublishedPost({ sedeId: 'sede-1' })],
+    });
+
+    render(await WebSedeBlogPage(params('templo')));
+
+    expect(useCase.getPublishedPostsForSedeSlug).toHaveBeenCalledWith('templo');
+    expect(screen.getByRole('heading', { level: 1, name: 'Blog de Templo' })).toBeVisible();
+    expect(screen.getByRole('link', { name: /Artículo publicado/ })).toHaveAttribute(
+      'href',
+      '/web/templo/blog/articulo-publicado',
+    );
+  });
+
+  it('da 404 para una sede inexistente', async () => {
+    useCase.getPublishedPostsForSedeSlug.mockResolvedValue(null);
+
+    await expect(WebSedeBlogPage(params('otra'))).rejects.toThrow('NOT_FOUND');
+  });
+});

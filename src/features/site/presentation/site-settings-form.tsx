@@ -1,0 +1,122 @@
+'use client';
+
+import { CURRENCIES } from '@/features/setup/domain/install-input';
+import { useActionState, useEffect, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { InputField } from '@/components/ui/input-field';
+import { INITIAL_SETTINGS_STATE, updateSiteSettingsAction } from '../actions/site-settings-action';
+import { siteSettingsLogoUrl, type SiteSettings } from '../domain/site-settings';
+
+export function SiteSettingsForm({ settings }: { settings: SiteSettings }) {
+  const [state, action, pending] = useActionState(
+    updateSiteSettingsAction,
+    INITIAL_SETTINGS_STATE,
+  );
+  const [preview, setPreview] = useState<string | null>(null);
+
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview);
+    },
+    [preview],
+  );
+
+  return (
+    <Card className="min-w-0 overflow-hidden p-gutter-lg">
+      <form action={action} className="flex min-w-0 flex-col gap-gutter-md">
+        <div className="grid min-w-0 gap-gutter-md sm:grid-cols-2">
+          <InputField
+            label="Nombre de la iglesia"
+            name="name"
+            defaultValue={settings.name}
+            required
+          />
+          <InputField
+            label="Correo de contacto"
+            name="contactEmail"
+            type="email"
+            defaultValue={settings.contactEmail}
+            required
+          />
+          <InputField
+            label="Teléfono (opcional)"
+            name="phone"
+            type="tel"
+            defaultValue={settings.phone ?? ''}
+          />
+          <label className="flex min-w-0 flex-col gap-1.5">
+            <span className="text-label-md text-ink">Moneda</span>
+            <select
+              name="currency"
+              defaultValue={settings.currency}
+              className="min-w-0 rounded border border-line bg-surface-2 px-3.5 py-2.5 text-body-md text-ink transition-colors duration-state-change ease-state-change focus:border-primary focus:bg-surface focus:outline-none focus:ring-1 focus:ring-primary"
+            >
+              {CURRENCIES.map((code) => (
+                <option key={code} value={code}>
+                  {code}
+                </option>
+              ))}
+            </select>
+          </label>
+          <InputField
+            label="Zona horaria"
+            name="timezone"
+            defaultValue={settings.timezone}
+            hint="La usamos para mostrar tus horarios con claridad."
+            required
+          />
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-gutter-sm">
+          <label htmlFor="logo" className="text-label-md text-ink">
+            Logo (PNG, JPEG o WebP de hasta 2 MB)
+          </label>
+          <input
+            id="logo"
+            name="logo"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            onChange={(event) => {
+              const file = event.currentTarget.files?.[0];
+              setPreview(file ? URL.createObjectURL(file) : null);
+            }}
+            className="min-w-0 rounded border border-line bg-surface-2 px-3.5 py-2.5 text-body-md text-ink file:mr-3 file:rounded file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-on-primary"
+          />
+          <div className="flex min-w-0 flex-wrap items-center gap-gutter-md">
+            {siteSettingsLogoUrl(settings) ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={siteSettingsLogoUrl(settings)!}
+                alt="Logo actual"
+                className="h-16 w-16 rounded border border-line object-cover"
+              />
+            ) : null}
+            {preview ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={preview}
+                alt="Vista previa del logo"
+                className="h-16 w-16 rounded border border-line object-cover"
+              />
+            ) : null}
+          </div>
+        </div>
+
+        <Button type="submit" disabled={pending}>
+          {pending ? 'Guardando…' : 'Guardar cambios'}
+        </Button>
+        {state.error ? (
+          <p role="alert" className="text-body-sm text-danger">
+            {state.error}
+          </p>
+        ) : null}
+        {state.success ? (
+          <p role="status" className="text-body-sm text-success">
+            {state.success}
+          </p>
+        ) : null}
+      </form>
+    </Card>
+  );
+}
