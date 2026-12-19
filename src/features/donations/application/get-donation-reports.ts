@@ -5,7 +5,7 @@ import {
   PrismaDonationRepository,
   type DonationRepository,
 } from '../data/donation-repository';
-import { aggregateDonations, type Donation, type DonationReport } from '../domain/donation';
+import { aggregateDonations, type DonationReport } from '../domain/donation';
 
 export interface DonationReportView {
   report: DonationReport;
@@ -31,8 +31,4 @@ export async function getDonationReports(
     currency: church?.currency ?? 'USD',
     global: scope === null,
   };
-}
-
-export function reportDonations(donations: readonly Donation[]): DonationReport {
-  return aggregateDonations(donations);
 }

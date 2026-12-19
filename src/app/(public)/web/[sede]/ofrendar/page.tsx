@@ -2,6 +2,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { getActiveAccounts } from '@/features/donations/application/get-active-accounts';
 import { accountTypeLabel } from '@/features/donations/domain/bank-account';
+import { DonationForm } from '@/features/donations/presentation/donation-form';
 import { getChurchBrand } from '@/features/setup/data/site-read-repository';
 import { getPublicSiteForSede } from '@/features/site/application/get-public-site';
 import Link from 'next/link';
@@ -62,6 +63,10 @@ export default async function WebSedeOfrendarPage({
           ))}
         </ul>
       )}
+
+      {accounts.length > 0 ? (
+        <DonationForm sedeSlug={slug} accounts={accounts} currency={currency} />
+      ) : null}
 
       <p className="text-body-sm text-ink-2">
         Transferencia bancaria solamente: sin cobro con tarjeta ni pasarelas de pago.

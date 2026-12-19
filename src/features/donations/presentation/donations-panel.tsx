@@ -13,12 +13,6 @@ import { formatAmount, type Donation } from '../domain/donation';
 
 const INITIAL: DonationActionState = { error: null, success: null };
 
-function run(action: (prev: DonationActionState, data: FormData) => Promise<DonationActionState>) {
-  return (formData: FormData) => {
-    void action({ error: null, success: null }, formData);
-  };
-}
-
 export function DonationsPanel({
   donations,
   currency,
@@ -74,7 +68,7 @@ export function DonationsPanel({
                     </Badge>
                   )}
                   {donation.status === 'pending' && canConfirm ? (
-                    <form action={run(action)}>
+                    <form action={action}>
                       <input type="hidden" name="donationId" value={donation.id} />
                       <Button type="submit" disabled={pending}>Confirmar</Button>
                     </form>

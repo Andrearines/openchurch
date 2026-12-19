@@ -40,14 +40,11 @@ enum AccountType {
   corriente
 }
 
-<<<<<<< HEAD
-=======
 enum DonationStatus {
   pending
   confirmed
 }
 
->>>>>>> 66e381d (T 19)
 model AppSettings {
   id        Int      @id @default(1)
   installed Boolean  @default(false)
@@ -90,10 +87,7 @@ model Sede {
   events      Event[]
   projects    Project[]
   accounts    BankAccount[]
-<<<<<<< HEAD
-=======
   donations   Donation[]
->>>>>>> 66e381d (T 19)
 }
 
 model Invitation {
@@ -144,16 +138,11 @@ model BankAccount {
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
   sede          Sede        @relation(fields: [sedeId], references: [id])
-<<<<<<< HEAD
-=======
   donations     Donation[]
->>>>>>> 66e381d (T 19)
 
   @@index([sedeId])
 }
 
-<<<<<<< HEAD
-=======
 model Donation {
   id            String          @id @default(cuid())
   sedeId        String
@@ -175,7 +164,6 @@ model Donation {
   @@index([sedeId, status])
 }
 
->>>>>>> 66e381d (T 19)
 model Project {
   id          String   @id @default(cuid())
   slug        String

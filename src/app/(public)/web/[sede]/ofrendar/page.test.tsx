@@ -18,6 +18,23 @@ vi.mock('@/features/setup/data/site-read-repository', () => ({
   getChurchBrand: vi.fn(async () => ({ currency: 'COP' })),
 }));
 vi.mock('next/navigation', () => ({ notFound: navigation.notFound }));
+vi.mock('@/features/donations/presentation/donation-form', () => ({
+  DonationForm: ({
+    sedeSlug,
+    accounts,
+    currency,
+  }: {
+    sedeSlug: string;
+    accounts: readonly { id: string }[];
+    currency: string;
+  }) => (
+    <form aria-label="Ya aporté">
+      <input type="hidden" name="sedeSlug" value={sedeSlug} />
+      <p>{`Formulario ${sedeSlug} · ${accounts.length} · ${currency}`}</p>
+      <button type="submit">Registrar mi ofrenda</button>
+    </form>
+  ),
+}));
 
 import WebSedeOfrendarPage from './page';
 
@@ -54,13 +71,16 @@ describe('WebSedeOfrendarPage', () => {
     expect(screen.getAllByText(/Moneda: COP/).length).toBeGreaterThan(0);
     expect(container.textContent).not.toMatch(/stripe|paypal/i);
     expect(container.textContent).not.toMatch(/pago online|botón pagar/i);
-    expect(screen.queryByRole('form')).toBeNull();
+    expect(screen.getByRole('form', { name: 'Ya aporté' })).toBeVisible();
+    expect(screen.getByText(`Formulario ${sedeFixture.slug} · 2 · COP`)).toBeVisible();
     expect(screen.getByText(/sin cobro con tarjeta ni pasarelas/)).toBeVisible();
+    expect(screen.queryByText(/será confirmada por un administrador de la sede/)).toBeNull();
   });
 
   it('estado vacío cuando la sede no tiene cuentas', async () => {
     render(await WebSedeOfrendarPage(params(sedeFixture.slug)));
     expect(screen.getByText(/todavía no ha publicado cuentas bancarias/)).toBeVisible();
+    expect(screen.queryByRole('form')).toBeNull();
   });
 
   it('da 404 para una sede inexistente', async () => {
