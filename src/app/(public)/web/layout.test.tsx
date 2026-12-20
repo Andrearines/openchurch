@@ -6,11 +6,15 @@ import type { PublicSite } from '@/features/site/domain/public-site';
 const state = vi.hoisted(() => ({ site: null as PublicSite | null }));
 const navigation = vi.hoisted(() => ({ redirect: vi.fn() }));
 const useCase = vi.hoisted(() => ({ getPublicSite: vi.fn() }));
+const pathname = vi.hoisted(() => ({ value: '/web' as string | null }));
 
 vi.mock('@/features/site/application/get-public-site', () => ({
   getPublicSite: useCase.getPublicSite,
 }));
-vi.mock('next/navigation', () => ({ redirect: navigation.redirect }));
+vi.mock('next/navigation', () => ({
+  redirect: navigation.redirect,
+  usePathname: () => pathname.value,
+}));
 
 import WebLayout from './layout';
 
@@ -30,7 +34,8 @@ describe('WebLayout', () => {
     );
 
     expect(screen.getAllByText('Iglesia Gracia').length).toBeGreaterThan(0);
-    expect(screen.getByRole('navigation', { name: 'Sitio público' })).toBeVisible();
+    expect(screen.getByRole('navigation', { name: 'Navegación del sitio' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Inicio' })).toHaveAttribute('href', '/web');
     expect(screen.getByRole('link', { name: 'hola@gracia.org' })).toBeVisible();
     expect(document.querySelector('img')).toHaveAttribute('src', '/api/assets/logos/gracia.png');
     expect(screen.getByText('Contenido público')).toBeVisible();

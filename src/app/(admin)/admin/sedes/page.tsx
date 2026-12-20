@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/ui/page-header';
 import { AuthorizationService } from '@/features/auth/application/authorization-service';
 import { getCurrentUser } from '@/features/auth/application/get-current-user';
 import { SESSION_COOKIE_NAME } from '@/features/auth/domain/session';
@@ -20,13 +21,11 @@ export default async function AdminSedesPage() {
   const canManage = AuthorizationService.can(user, 'manageSedes', null);
 
   return (
-    <div className="flex min-w-0 w-full flex-col gap-gutter-lg">
-      <header className="flex min-w-0 flex-col gap-gutter-xs">
-        <h1 className="min-w-0 break-words font-display text-headline-lg text-ink">Sedes</h1>
-        <p className="min-w-0 break-words text-body-md text-ink-2">
-          Administra cada comunidad, su pastor y su identidad visual desde aquí.
-        </p>
-      </header>
+    <div className="flex min-w-0 flex-col gap-gutter-lg">
+      <PageHeader
+        title="Sedes"
+        description="Administra cada comunidad, su pastor y su identidad visual desde aquí."
+      />
       <SedesManager sedes={sedes} canManage={canManage} />
     </div>
   );

@@ -1,3 +1,4 @@
+import { Church } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { checkInvitation } from '@/features/users/application/accept-invitation';
 import { PrismaInvitationRepository } from '@/features/users/data/invitation-repository';
@@ -15,6 +16,12 @@ export default async function InvitationPage({ params }: { params: Promise<{ tok
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-gutter-md py-gutter-xl">
       <Card className="w-full max-w-md p-gutter-xl">
+        <span
+          aria-hidden="true"
+          className="mx-auto mb-gutter-lg flex h-12 w-12 items-center justify-center rounded-md bg-primary text-on-primary"
+        >
+          <Church size={28} strokeWidth={1.8} />
+        </span>
         {result.status === 'unavailable' ? (
           <div className="flex flex-col gap-gutter-md">
             <h1 className="font-display text-headline-lg text-ink">Invitación no disponible</h1>

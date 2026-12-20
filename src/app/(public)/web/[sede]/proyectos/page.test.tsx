@@ -1,12 +1,17 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeProject } from '@/features/projects/__tests__/fixtures';
+import { emptySiteImageGalleries } from '@/features/site/domain/site-image';
 
 const useCase = vi.hoisted(() => ({ getPublicProjectsForSedeSlug: vi.fn() }));
+const galleries = vi.hoisted(() => ({ getSiteImageGalleries: vi.fn() }));
 const navigation = vi.hoisted(() => ({ notFound: vi.fn() }));
 
 vi.mock('@/features/projects/application/get-public-projects', () => ({
   getPublicProjectsForSedeSlug: useCase.getPublicProjectsForSedeSlug,
+}));
+vi.mock('@/features/site/application/get-public-site', () => ({
+  getSiteImageGalleries: galleries.getSiteImageGalleries,
 }));
 vi.mock('next/navigation', () => ({ notFound: navigation.notFound }));
 
@@ -31,6 +36,7 @@ const sede = {
 describe('WebSedeProyectosPage', () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    galleries.getSiteImageGalleries.mockResolvedValue(emptySiteImageGalleries());
     useCase.getPublicProjectsForSedeSlug.mockResolvedValue({
       sede,
       projects: [makeProject({ sedeId: 'sede-1' })],

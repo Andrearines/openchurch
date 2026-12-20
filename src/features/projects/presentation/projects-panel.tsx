@@ -1,9 +1,21 @@
-import { Badge } from '@/components/ui/badge';
-import { Card } from '@/components/ui/card';
-import { SectionHeader } from '@/components/ui/section-header';
+'use client';
+
+import { Edit } from 'lucide-react';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+
+import { PageHeader } from '@/components/ui/page-header';
+import { FilterBar } from '@/components/ui/filter-bar';
+import { DataTable } from '@/components/ui/data-table';
+import Link from 'next/link';
 import { calculateProgress } from '../domain/progress';
 import { formatGoal, projectCoverUrl, type Project } from '../domain/project';
-import Link from 'next/link';
+
+const STATUS_FILTERS: readonly { value: string; label: string }[] = [
+  { value: '', label: 'Todos' },
+  { value: 'active', label: 'Activos' },
+  { value: 'completed', label: 'Completados' },
+];
 
 export function ProjectsPanel({
   projects,
@@ -16,78 +28,100 @@ export function ProjectsPanel({
   scopeLabel: string;
   canManage: boolean;
 }) {
-  return (
-    <section className="flex min-w-0 flex-col gap-gutter-md">
-      <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
-        <SectionHeader
-          title="Proyectos"
-          count={projects.length}
-          description={`Ámbito: ${scopeLabel}. El avance se calcula solo desde el checklist.`}
-        />
-        {canManage ? (
-          <Link
-            href="/admin/proyectos/nuevo"
-            className="w-fit rounded bg-primary px-gutter-md py-2.5 text-label-lg text-on-primary transition-colors duration-state-change ease-state-change hover:bg-inverse focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            Nuevo proyecto
-          </Link>
-        ) : null}
-      </div>
+  const router = useRouter();
+  const [status, setStatus] = useState<string>('');
 
-      {projects.length === 0 ? (
-        <Card className="p-gutter-md text-body-md text-ink-2">
-          Todavía no hay proyectos en este ámbito.
-        </Card>
-      ) : (
-        <ul className="grid min-w-0 gap-gutter-md md:grid-cols-2">
-          {projects.map((project) => {
-            const progress = calculateProgress(project.checklistItems);
-            const coverUrl = projectCoverUrl(project);
-            return (
-              <li key={project.id} className="min-w-0">
-                <Card className="flex h-full min-w-0 flex-col gap-gutter-sm p-gutter-lg">
-                  <div className="flex min-w-0 flex-wrap items-start justify-between gap-gutter-sm">
-                    <h3 className="min-w-0 break-words font-display text-headline-md text-ink">
-                      {project.title}
-                    </h3>
-                    <Badge tone="secondary" className="shrink-0 tabular-nums">{progress}%</Badge>
-                  </div>
-                  {coverUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={coverUrl}
-                      alt={`Portada de ${project.title}`}
-                      className="h-32 w-full rounded border border-line object-cover"
-                    />
-                  ) : null}
-                  <p className="min-w-0 break-words text-body-md text-ink-2">{project.description}</p>
-                  <p className="text-body-sm text-ink-2 tabular-nums">
-                    Meta: {formatGoal(project.goalAmount, currency)}
-                  </p>
-                  <div
-                    role="progressbar"
-                    aria-valuenow={progress}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-label={`Avance de ${project.title}`}
-                    className="h-2 w-full overflow-hidden rounded-full bg-surface-2"
-                  >
-                    <div className="h-full rounded-full bg-secondary" style={{ width: `${progress}%` }} />
-                  </div>
-                  {canManage ? (
-                    <Link
-                      href={`/admin/proyectos/${project.id}/editar`}
-                      className="w-fit text-label-lg text-primary transition-colors duration-state-change ease-state-change hover:underline"
-                    >
-                      Editar proyecto y checklist
-                    </Link>
-                  ) : null}
-                </Card>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </section>
+  const filtered = projects.filter((project) => {
+    const progress = calculateProgress(project.checklistItems);
+    if (status === 'active') return progress < 100;
+    if (status === 'completed') return progress === 100 && project.checklistItems.length > 0;
+    return true;
+  });
+
+  const columns = [
+    { header: 'Título', accessorKey: 'title' },
+    {
+      header: 'Meta',
+      accessorKey: 'goalAmount',
+      className: 'tabular-nums text-ink',
+      render: (value: unknown) => formatGoal(value as number, currency),
+    },
+    {
+      header: 'Avance',
+      accessorKey: 'checklistItems',
+      className: 'tabular-nums',
+      render: (value: unknown) => {
+        const progress = calculateProgress(value as unknown as readonly { done: boolean }[]);
+        return (
+          <span className="text-body-sm text-ink">
+            {progress}%{' '}
+            <span className="text-ink-2">({(value as unknown as readonly { done: boolean }[]).length} ítem{(value as unknown as readonly { done: boolean }[]).length !== 1 ? 's' : ''})</span>
+          </span>
+        );
+      },
+    },
+    {
+      header: 'Estado',
+      accessorKey: 'checklistItems',
+      render: (value: unknown) => {
+        const items = value as unknown as readonly { done: boolean }[];
+        const progress = calculateProgress(items);
+        return progress === 100 && items.length > 0 ? (
+          <span className="text-body-sm text-ink">Completado</span>
+        ) : (
+          <span className="text-body-sm text-ink-2">En curso</span>
+        );
+      },
+    },
+  ];
+
+  const rowActions = canManage
+    ? [
+        {
+          label: 'Editar',
+          icon: Edit,
+          onAction: (row: Project) => {
+            void router.push(`/admin/proyectos/${row.id}/editar`);
+          },
+        },
+      ]
+    : [];
+
+  return (
+    <div className="flex min-w-0 flex-col gap-gutter-lg">
+      <PageHeader
+        title="Proyectos"
+        description={`Ámbito: ${scopeLabel}. Obra y campañas con avance calculado desde el checklist, nunca desde donaciones.`}
+        actions={
+          canManage ? (
+            <Link
+              href="/admin/proyectos/nuevo"
+              className="rounded bg-primary px-gutter-md py-2.5 text-label-lg text-on-primary transition-colors duration-state-change ease-state-change hover:bg-inverse focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              Nuevo proyecto
+            </Link>
+          ) : null
+        }
+      />
+      <FilterBar
+        items={STATUS_FILTERS.map((filter) => ({
+          value: filter.value,
+          label: filter.label,
+          count: filtered.length,
+        }))}
+        selectedValue={status}
+        onChange={setStatus}
+      />
+      <DataTable<Project>
+        columns={columns}
+        rows={filtered}
+        rowActions={rowActions}
+        emptyTitle="Sin proyectos en este ámbito"
+        emptyDescription="Crea el primero desde «Nuevo proyecto»."
+        emptyAction={
+          canManage ? <Link href="/admin/proyectos/nuevo">Crear proyecto</Link> : null
+        }
+      />
+    </div>
   );
 }

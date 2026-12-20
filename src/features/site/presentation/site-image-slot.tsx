@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { InputField } from '@/components/ui/input-field';
 import { ArrowDown, ArrowUp, ImagePlus, Trash2 } from 'lucide-react';
 import { useActionState, useEffect, useRef, useState, type ChangeEvent } from 'react';
@@ -111,19 +112,20 @@ function SiteImageItem({
             Bajar
           </Button>
           {confirming ? (
-            <div className="flex min-w-0 flex-wrap items-center gap-gutter-sm">
-              <p className="text-body-sm text-ink">¿Retirar esta imagen?</p>
-              <form action={deleteAction} className="flex min-w-0 gap-gutter-sm">
-                <input type="hidden" name="imageId" value={image.id} />
-                <Button type="submit" variant="danger" pending={deletePending}>
-                  Sí, retirar
-                </Button>
-              </form>
-              <Button type="button" variant="secondary" onClick={() => setConfirming(false)}>
-                Cancelar
-              </Button>
-              <Feedback state={deleteState} />
-            </div>
+            <ConfirmDialog
+              open={confirming}
+              onClose={() => setConfirming(false)}
+              onConfirm={() => {
+                const formData = new FormData();
+                formData.append('imageId', image.id);
+                deleteAction(formData);
+                setConfirming(false);
+              }}
+              title="Retirar imagen"
+              description="Esta imagen se retirará del sitio y no se podrá deshacer. ¿Confirma que desea retirarla?"
+              confirmLabel="Sí, retirar"
+              cancelLabel="Cancelar"
+            />
           ) : (
             <Button
               type="button"
@@ -135,6 +137,7 @@ function SiteImageItem({
               Retirar
             </Button>
           )}
+          <Feedback state={deleteState} />
         </div>
       </div>
     </li>

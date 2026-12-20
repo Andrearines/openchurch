@@ -5,10 +5,16 @@ import { SermonForm } from '../sermon-form';
 import { SermonsPanel } from '../sermons-panel';
 
 const actions = vi.hoisted(() => ({ create: vi.fn(), update: vi.fn() }));
+const pushMock = vi.fn();
 
 vi.mock('../../actions/sermon-actions', () => ({
   createSermonAction: actions.create,
   updateSermonAction: actions.update,
+}));
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: pushMock }),
+  usePathname: () => '/admin/predicas',
 }));
 
 const fetchMock = vi.fn();
@@ -17,6 +23,7 @@ vi.stubGlobal('fetch', fetchMock);
 describe('componentes de prédicas', () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    pushMock.mockClear();
     actions.create.mockResolvedValue({ error: null, success: null });
     actions.update.mockResolvedValue({ error: null, success: null });
     fetchMock.mockResolvedValue({
@@ -25,29 +32,52 @@ describe('componentes de prédicas', () => {
     });
   });
 
-  it('el listado muestra estado, predicador, audio y enlaces de edición', () => {
+  it('el listado usa PageHeader, filtros, tabla y botón de editar con icono', () => {
     render(
       <SermonsPanel
-        sermons={[makeSermon()]}
+        sermons={[makeSermon({ title: 'Prédica uno', speaker: 'Ana Pérez', passage: 'Juan 3:16' })]}
         scopeLabel="Sede A"
         canEdit
       />,
     );
 
+    expect(screen.getByRole('heading', { level: 1, name: 'Prédicas' })).toBeVisible();
     expect(screen.getByText('Prédica uno')).toBeVisible();
-    expect(screen.getByText(/Ana Pérez · Juan 3:16/)).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Escuchar audio' })).toHaveAttribute(
-      'href',
-      '/api/assets/sermons/audio.mp3',
-    );
+    expect(screen.getByText(/Ana Pérez/)).toBeVisible();
+    expect(screen.getByText(/Juan 3:16/)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Editar' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Nueva prédica' })).toHaveAttribute(
       'href',
       '/admin/predicas/nuevo',
     );
-    expect(screen.getByRole('link', { name: 'Editar' })).toHaveAttribute(
-      'href',
-      '/admin/predicas/sermon-1/editar',
+    expect(screen.getByText(/Ámbito: Sede A/)).toBeVisible();
+  });
+
+  it('filtra por estado sin perder filas', () => {
+    render(
+      <SermonsPanel
+        sermons={[
+          makeSermon({ title: 'Borrador de A', status: 'draft' }),
+          makeSermon({ id: 'sermon-2', title: 'Publicada de A', status: 'published' }),
+        ]}
+        scopeLabel="Global"
+        canEdit
+      />,
     );
+
+    expect(screen.getAllByRole('row')).toHaveLength(3);
+    fireEvent.click(screen.getByText('Publicadas').closest('a')!);
+    expect(screen.getAllByRole('row')).toHaveLength(2);
+    expect(screen.getByText('Publicada de A')).toBeVisible();
+    expect(screen.queryByText('Borrador de A')).toBeNull();
+  });
+
+  it('oculta acciones y crea para quien no puede editar, y muestra vacío honesto', () => {
+    render(<SermonsPanel sermons={[]} scopeLabel="Global" canEdit={false} />);
+
+    expect(screen.getByRole('heading', { name: 'Sin prédicas en este ámbito' })).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'Nueva prédica' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Editar' })).toBeNull();
   });
 
   it('el formulario sube el audio por la API y guarda la clave', async () => {

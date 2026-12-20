@@ -18,6 +18,8 @@ const ICON_IMPORT_SOURCES = [
   'src/components/ui/toaster.tsx',
   'src/components/ui/copy-button.tsx',
   'src/components/ui/user-avatar.tsx',
+  'src/components/ui/filter-bar.tsx',
+  'src/components/ui/confirm-dialog.tsx',
   'src/features/shell/presentation/brand-mark.tsx',
   'src/features/shell/presentation/nav-items.ts',
   'src/features/sedes/presentation/sedes-manager.tsx',

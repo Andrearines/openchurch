@@ -40,12 +40,6 @@ export default async function AdminEventosPage({
 
   return (
     <div className="flex min-w-0 w-full flex-col gap-gutter-lg">
-      <header className="flex min-w-0 flex-col gap-gutter-xs">
-        <h1 className="min-w-0 break-words font-display text-headline-lg text-ink">Calendario</h1>
-        <p className="min-w-0 break-words text-body-md text-ink-2">
-          Eventos globales y de sede, compartidos entre varias comunidades en una sola fila.
-        </p>
-      </header>
       <EventsCalendar events={events} month={month} canManage={canManage} />
       {canManage && allowedSedeIds.length > 0 ? (
         <p className="text-body-sm text-ink-2">

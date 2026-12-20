@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MAX_LOGO_BYTES } from '../../domain/logo';
@@ -7,6 +7,20 @@ import { SetupWizard } from '../setup-wizard';
 const action = vi.hoisted(() => ({ setupAction: vi.fn() }));
 
 vi.mock('../../actions/setup-action', () => ({ setupAction: action.setupAction }));
+
+const HEADINGS = [
+  'Tu comunidad, en un solo lugar',
+  'Tu iglesia',
+  'Primera sede',
+  'Pastor de la sede',
+  'Usuario administrador',
+  'Todo listo',
+] as const;
+
+async function goNext(heading: string) {
+  fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+  await waitFor(() => expect(screen.getByRole('heading', { name: heading })).toBeVisible());
+}
 
 describe('SetupWizard · errores de carga', () => {
   beforeEach(() => {
@@ -18,9 +32,7 @@ describe('SetupWizard · errores de carga', () => {
       Object.assign(new Error('Body exceeded 1 MB limit'), { digest: '1373561566' }),
     );
     render(createElement(SetupWizard));
-    for (let index = 0; index < 5; index += 1) {
-      fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
-    }
+    for (const heading of HEADINGS.slice(1)) await goNext(heading);
 
     fireEvent.click(screen.getByRole('button', { name: 'Instalar OpenChurch' }));
 
@@ -30,7 +42,7 @@ describe('SetupWizard · errores de carga', () => {
   it('rechaza en el selector un logo mayor a 2 MB y un SVG antes de enviarlo', async () => {
     action.setupAction.mockResolvedValue({ errors: {}, message: null });
     render(createElement(SetupWizard));
-    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    await goNext(HEADINGS[1]);
     const logoInput = document.getElementById('logo') as HTMLInputElement;
 
     fireEvent.change(logoInput, {

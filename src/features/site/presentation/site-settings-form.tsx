@@ -3,7 +3,7 @@
 import { CURRENCIES } from '@/features/setup/domain/install-input';
 import { useActionState, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { FormSection } from '@/components/ui/form-section';
 import { InputField } from '@/components/ui/input-field';
 import { INITIAL_SETTINGS_STATE, updateSiteSettingsAction } from '../actions/site-settings-action';
 import { siteSettingsLogoUrl, type SiteSettings } from '../domain/site-settings';
@@ -23,7 +23,10 @@ export function SiteSettingsForm({ settings }: { settings: SiteSettings }) {
   );
 
   return (
-    <Card className="min-w-0 overflow-hidden p-gutter-lg">
+    <FormSection
+      title="Configuración del sitio público"
+      description="Nombre, correo, teléfono, moneda, zona horaria y logo. Se publican en /web y en cada sede al guardar."
+    >
       <form action={action} className="flex min-w-0 flex-col gap-gutter-md">
         <div className="grid min-w-0 gap-gutter-md sm:grid-cols-2">
           <InputField
@@ -117,6 +120,6 @@ export function SiteSettingsForm({ settings }: { settings: SiteSettings }) {
           </p>
         ) : null}
       </form>
-    </Card>
+    </FormSection>
   );
 }

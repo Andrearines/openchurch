@@ -20,15 +20,5 @@ export default async function AdminBlogPage() {
   const canEdit = AuthorizationService.can(user, 'editPosts', scope);
   const posts = canEdit ? await new PrismaPostRepository().list(scope) : [];
 
-  return (
-    <div className="flex min-w-0 w-full flex-col gap-gutter-lg">
-      <header className="flex min-w-0 flex-col gap-gutter-xs">
-        <h1 className="min-w-0 break-words font-display text-headline-lg text-ink">Blog</h1>
-        <p className="min-w-0 break-words text-body-md text-ink-2">
-          Redacta y publica artículos para el ámbito elegido en el selector.
-        </p>
-      </header>
-      <PostsPanel posts={posts} scopeLabel={scopeLabel(resolution.scope)} canEdit={canEdit} />
-    </div>
-  );
+  return <PostsPanel posts={posts} scopeLabel={scopeLabel(resolution.scope)} canEdit={canEdit} />;
 }

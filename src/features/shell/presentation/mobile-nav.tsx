@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ActiveScope } from '../domain/active-scope';
-import { NAV_ITEMS } from './nav-items';
+import { isNavItemActive, NAV_ITEMS } from './nav-items';
 import { ScopePicker } from './scope-picker';
 
 interface MobileNavProps {
@@ -23,8 +23,7 @@ export function MobileNav({ scope, allowedScopes }: MobileNavProps) {
         <ScopePicker scope={scope} allowedScopes={allowedScopes} className="min-h-11" />
       </div>
       {NAV_ITEMS.map((item) => {
-        const active =
-          pathname === item.href || (item.href === '/admin/panel' && pathname === '/admin');
+        const active = isNavItemActive(pathname, item.href);
         const Icon = item.icon;
         return (
           <Link

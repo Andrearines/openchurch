@@ -30,7 +30,6 @@ describe('UsersPanel', () => {
 
     expect(screen.getByLabelText('Nombre de la persona')).toBeVisible();
     expect(screen.getByLabelText('Correo electrónico')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Invitar usuario' })).toBeVisible();
     expect(screen.queryByText(/crear cuenta|registro público.*gratis/i)).toBeNull();
     expect(screen.getByText('Pendiente')).toBeVisible();
     expect(screen.getByText('Aceptada')).toBeVisible();
@@ -49,7 +48,7 @@ describe('UsersPanel', () => {
     });
     render(<UsersPanel sedes={sedes} invitations={[]} canInvite />);
 
-    fireEvent.submit(screen.getByRole('button', { name: 'Invitar usuario' }).closest('form')!);
+    fireEvent.submit(document.querySelector('form#invitar-usuario')!);
 
     expect(await screen.findByLabelText('Enlace de invitación')).toHaveValue(
       'http://localhost:8000/invitacion/token-unico',
@@ -82,7 +81,7 @@ describe('UsersPanel', () => {
     });
     render(<UsersPanel sedes={sedes} invitations={[]} canInvite />);
 
-    fireEvent.submit(screen.getByRole('button', { name: 'Invitar usuario' }).closest('form')!);
+    fireEvent.submit(document.querySelector('form#invitar-usuario')!);
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Comparte el enlace manualmente');
     expect(screen.getByLabelText('Enlace de invitación')).toBeInTheDocument();

@@ -1,5 +1,8 @@
 import { SectionHeader } from '@/components/ui/section-header';
 import { getPublishedSermonsForSedeSlug } from '@/features/sermons/application/get-published-sermons';
+import { getSiteImageGalleries } from '@/features/site/application/get-public-site';
+import { type CarouselImage } from '@/components/ui/image-carousel';
+import { ImageCarousel } from '@/components/ui/image-carousel';
 import { SermonCard } from '@/features/sermons/presentation/sermon-card';
 import { SermonsEmptyState } from '@/features/sermons/presentation/sermons-empty-state';
 import { notFound } from 'next/navigation';
@@ -12,11 +15,21 @@ export default async function WebSedePredicasPage({
   params: Promise<{ sede: string }>;
 }) {
   const { sede: sedeSlug } = await params;
-  const result = await getPublishedSermonsForSedeSlug(sedeSlug);
+  const [result, galleries] = await Promise.all([
+    getPublishedSermonsForSedeSlug(sedeSlug),
+    getSiteImageGalleries(),
+  ]);
   if (!result) notFound();
+
+  const sermonSlides: readonly CarouselImage[] = galleries.sermons.map((image) => ({
+    id: image.id,
+    url: image.url,
+    alt: image.alt,
+  }));
 
   return (
     <div className="flex flex-col gap-section">
+      <ImageCarousel images={sermonSlides} label="Imágenes de prédicas" className="aspect-[16/9] w-full" />
       <header className="flex flex-col gap-gutter-xs">
         <h1 className="font-display text-headline-lg text-ink">
           Prédicas de {result.sede.name}

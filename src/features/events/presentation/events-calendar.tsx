@@ -1,9 +1,21 @@
+'use client';
+
+import { useState } from 'react';
+
+import { PageHeader } from '@/components/ui/page-header';
+import { FilterBar } from '@/components/ui/filter-bar';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
-import { calendarDays, formatEventTime, formatMonth, nextMonth, previousMonth, type Event } from '../domain/event';
 import Link from 'next/link';
+import { calendarDays, formatEventTime, formatMonth, nextMonth, previousMonth, type Event } from '../domain/event';
 
 const WEEKDAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+
+const STATUS_FILTERS: readonly { value: string; label: string }[] = [
+  { value: '', label: 'Todos' },
+  { value: 'scheduled', label: 'Programados' },
+  { value: 'cancelled', label: 'Cancelados' },
+];
 
 function monthParam(month: Date): string {
   return `${month.getUTCFullYear()}-${String(month.getUTCMonth() + 1).padStart(2, '0')}`;
@@ -18,11 +30,41 @@ export function EventsCalendar({
   month: Date;
   canManage: boolean;
 }) {
+  const [status, setStatus] = useState<string>('');
+
+  const filtered = events.filter(
+    (event) => status === '' || event.status === status,
+  );
+
   const days = calendarDays(month);
   const currentMonth = month.getUTCMonth();
 
   return (
-    <section className="flex min-w-0 flex-col gap-gutter-md" aria-label="Calendario de eventos">
+    <section className="flex min-w-0 flex-col gap-gutter-lg" aria-label="Calendario de eventos">
+      <PageHeader
+        title="Calendario"
+        description="Eventos globales y de sede, compartidos entre varias comunidades en una sola fila."
+        actions={
+          canManage ? (
+            <Link
+              href="/admin/eventos/nuevo"
+              className="rounded bg-primary px-gutter-md py-2.5 text-label-lg text-on-primary transition-colors duration-state-change ease-state-change hover:bg-inverse focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              Nuevo evento
+            </Link>
+          ) : null
+        }
+      />
+      <FilterBar
+        items={STATUS_FILTERS.map((filter) => ({
+          value: filter.value,
+          label: filter.label,
+          count: filtered.length,
+        }))}
+        selectedValue={status}
+        onChange={setStatus}
+      />
+
       <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
         <div className="flex items-center gap-gutter-sm">
           <Link
@@ -43,14 +85,6 @@ export function EventsCalendar({
             ›
           </Link>
         </div>
-        {canManage ? (
-          <Link
-            href="/admin/eventos/nuevo"
-            className="rounded bg-primary px-gutter-md py-2.5 text-label-lg text-on-primary transition-colors duration-state-change ease-state-change hover:bg-inverse focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            Nuevo evento
-          </Link>
-        ) : null}
       </div>
 
       <div className="grid min-w-0 grid-cols-7 gap-1" role="grid">
@@ -60,7 +94,7 @@ export function EventsCalendar({
           </div>
         ))}
         {days.map((day) => {
-          const dayEvents = events.filter((event) => {
+          const dayEvents = filtered.filter((event) => {
             const start = event.startsAt;
             return (
               start.getUTCFullYear() === day.getUTCFullYear() &&
@@ -104,12 +138,12 @@ export function EventsCalendar({
         })}
       </div>
 
-      {events.some((event) => event.status === 'cancelled') ? (
+      {filtered.some((event) => event.status === 'cancelled') ? (
         <Badge tone="neutral" className="w-fit bg-warning/15 text-warning">
           Cancelados incluidos
         </Badge>
       ) : null}
-      {events.length === 0 ? (
+      {filtered.length === 0 ? (
         <Card className="p-gutter-md text-body-md text-ink-2">
           No hay eventos en este mes para el ámbito elegido.
         </Card>

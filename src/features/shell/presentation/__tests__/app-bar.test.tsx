@@ -92,4 +92,15 @@ describe('AppBar con ThemeToggle', () => {
     expect(screen.getByRole('button', { name: 'Tema claro activo. Cambiar a tema oscuro' }).className).toContain('h-11 w-11');
     expect(screen.getByRole('button', { name: 'Cerrar sesión' }).className).toContain('min-h-11');
   });
+
+  it('integra la nav bar horizontal y los disparadores de menú sin cambiar los controles previos', () => {
+    renderAppBar();
+
+    expect(screen.getByRole('navigation', { name: 'Navegación superior' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Abrir menú de navegación' })).toBeVisible();
+    expect(
+      screen.getByRole('button', { name: 'Menú de usuario de Luis Gómez' }),
+    ).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeVisible();
+  });
 });

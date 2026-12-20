@@ -20,19 +20,5 @@ export default async function AdminPredicasPage() {
   const canEdit = AuthorizationService.can(user, 'editSermons', scope);
   const sermons = canEdit ? await new PrismaSermonRepository().list(scope) : [];
 
-  return (
-    <div className="flex min-w-0 w-full flex-col gap-gutter-lg">
-      <header className="flex min-w-0 flex-col gap-gutter-xs">
-        <h1 className="min-w-0 break-words font-display text-headline-lg text-ink">Prédicas</h1>
-        <p className="min-w-0 break-words text-body-md text-ink-2">
-          Registra mensajes con audio para el ámbito elegido en el selector.
-        </p>
-      </header>
-      <SermonsPanel
-        sermons={sermons}
-        scopeLabel={scopeLabel(resolution.scope)}
-        canEdit={canEdit}
-      />
-    </div>
-  );
+  return <SermonsPanel sermons={sermons} scopeLabel={scopeLabel(resolution.scope)} canEdit={canEdit} />;
 }

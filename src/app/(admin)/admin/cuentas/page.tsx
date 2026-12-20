@@ -1,4 +1,4 @@
-import { Card } from '@/components/ui/card';
+import { PageHeader } from '@/components/ui/page-header';
 import { AuthorizationService } from '@/features/auth/application/authorization-service';
 import { getCurrentUser } from '@/features/auth/application/get-current-user';
 import { SESSION_COOKIE_NAME } from '@/features/auth/domain/session';
@@ -35,15 +35,11 @@ export default async function AdminCuentasPage({
     : [];
 
   return (
-    <div className="flex min-w-0 w-full flex-col gap-gutter-lg">
-      <header className="flex min-w-0 flex-col gap-gutter-xs">
-        <h1 className="min-w-0 break-words font-display text-headline-lg text-ink">
-          Cuentas bancarias
-        </h1>
-        <p className="min-w-0 break-words text-body-md text-ink-2">
-          Cada sede publica sus propias cuentas. No hay cuenta global ni cobro online.
-        </p>
-      </header>
+    <div className="flex min-w-0 flex-col gap-gutter-lg">
+      <PageHeader
+        title="Cuentas bancarias"
+        description="Cada sede publica sus propias cuentas. No hay cuenta global ni cobro online."
+      />
 
       {activeScope === null && sedes.length > 0 ? (
         <nav aria-label="Sedes" className="flex flex-wrap gap-gutter-sm">
@@ -52,9 +48,9 @@ export default async function AdminCuentasPage({
               key={sede.id}
               href={`/admin/cuentas?sedeId=${sede.id}`}
               aria-current={sede.id === selectedSedeId ? 'page' : undefined}
-              className={`rounded-full px-3 py-1.5 text-label-sm transition-colors duration-state-change ease-state-change ${
+              className={`rounded-full border border-line px-3 py-1.5 text-label-sm transition-colors duration-state-change ease-state-change ${
                 sede.id === selectedSedeId
-                  ? 'bg-primary text-on-primary'
+                  ? 'bg-primary text-on-primary border-primary'
                   : 'bg-surface-2 text-ink-2 hover:text-primary'
               }`}
             >
@@ -65,9 +61,9 @@ export default async function AdminCuentasPage({
       ) : null}
 
       {!selectedSedeId ? (
-        <Card className="p-gutter-md text-body-md text-ink-2">
+        <div className="p-gutter-md text-body-md text-ink-2">
           Todavía no hay sedes. Crea una sede antes de registrar cuentas.
-        </Card>
+        </div>
       ) : (
         <AccountsPanel accounts={accounts} sedeId={selectedSedeId} canManage={canManage} />
       )}

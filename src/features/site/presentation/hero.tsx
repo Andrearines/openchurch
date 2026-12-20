@@ -1,15 +1,14 @@
 import { Badge } from '@/components/ui/badge';
-import type { PublicSiteImage } from '../domain/site-image';
-import { SiteImageFrame } from './site-image-frame';
+import { ImageCarousel, type CarouselImage } from '@/components/ui/image-carousel';
 import Link from 'next/link';
 
 interface HeroProps {
   name: string;
   sedeCount: number;
-  image?: PublicSiteImage | null;
+  slides?: readonly CarouselImage[];
 }
 
-export function Hero({ name, sedeCount, image = null }: HeroProps) {
+export function Hero({ name, sedeCount, slides = [] }: HeroProps) {
   return (
     <section className="grid min-w-0 gap-gutter-md lg:grid-cols-2 lg:items-center">
       <div className="flex min-w-0 flex-col gap-gutter-md">
@@ -28,11 +27,7 @@ export function Hero({ name, sedeCount, image = null }: HeroProps) {
           {sedeCount > 0 ? 'Ver nuestras sedes' : 'Conocer la comunidad'}
         </Link>
       </div>
-      <SiteImageFrame
-        image={image}
-        label={`Imagen de ${name}`}
-        className="aspect-[16/9] w-full"
-      />
+      <ImageCarousel images={slides} label={`Imágenes destacadas de ${name}`} className="aspect-[16/9] w-full" />
     </section>
   );
 }

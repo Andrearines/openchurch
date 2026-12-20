@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { makeSite, sedeFixture } from '../../__tests__/fixtures';
 import type { PublicSiteImage } from '../../domain/site-image';
+import type { CarouselImage } from '@/components/ui/image-carousel';
 import { ContactFooter } from '../contact-footer';
 import { Hero } from '../hero';
 import { PublicHeader } from '../public-header';
@@ -38,26 +39,43 @@ describe('componentes del sitio público', () => {
   });
 
   it('el hero muestra la primera imagen global con su alt y un placeholder si no hay', () => {
-    const image: PublicSiteImage = {
+    const slide: CarouselImage = {
       id: 'hero-1',
-      slot: 'hero',
-      objectKey: 'site/hero.png',
-      mime: 'image/png',
-      alt: 'Templo principal por dentro',
-      position: 0,
       url: '/api/assets/site/hero.png',
+      alt: 'Templo principal por dentro',
     };
-    const { rerender } = render(<Hero name="Iglesia Gracia" sedeCount={1} image={image} />);
+    const { rerender } = render(
+      <Hero name="Iglesia Gracia" sedeCount={1} slides={[slide]} />,
+    );
 
     expect(screen.getByAltText('Templo principal por dentro')).toHaveAttribute(
       'src',
       '/api/assets/site/hero.png',
     );
 
-    rerender(<Hero name="Iglesia Gracia" sedeCount={1} />);
+    rerender(<Hero name="Iglesia Gracia" sedeCount={1} slides={[]} />);
     expect(screen.queryByRole('img', { name: 'Templo principal por dentro' })).toBeNull();
-    expect(screen.getByText('Imagen de Iglesia Gracia')).toBeVisible();
-    expect(screen.getByText('Sin imagen todavía')).toBeVisible();
+    expect(screen.getByText('Imágenes destacadas de Iglesia Gracia')).toBeVisible();
+    expect(screen.getByText('Sin imágenes todavía')).toBeVisible();
+  });
+
+  it('el hero con varias imágenes renderiza un carrusel navegable con posición', async () => {
+    const slides: readonly CarouselImage[] = [
+      { id: 'h1', url: '/api/assets/site/h1.png', alt: 'Primera imagen del inicio' },
+      { id: 'h2', url: '/api/assets/site/h2.png', alt: 'Segunda imagen del inicio' },
+    ];
+    render(<Hero name="Iglesia Gracia" sedeCount={1} slides={slides} />);
+
+    expect(screen.getByAltText('Primera imagen del inicio')).toBeVisible();
+    expect(screen.getByText('1 de 2')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Siguiente diapositiva' })).toBeVisible();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Siguiente diapositiva' }));
+    expect(screen.getByAltText('Segunda imagen del inicio')).toHaveAttribute(
+      'src',
+      '/api/assets/site/h2.png',
+    );
+    expect(screen.getByText('2 de 2')).toBeVisible();
   });
 
   it('los módulos sin datos dicen Próximamente sin títulos de ejemplo', () => {

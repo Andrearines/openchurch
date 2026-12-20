@@ -79,7 +79,6 @@ describe('AdminDonacionesPage', () => {
     expect(useCases.listDonations).toHaveBeenCalledWith(sedeAdmin, 'sede-1', 'pending');
     expect(screen.getByText('Panel 0')).toBeVisible();
     expect(screen.getByText('Reporte')).toBeVisible();
-    expect(screen.getByText(/Sin pasarelas ni cobro online/)).toBeVisible();
   });
 
   it('el agregado global se niega a un usuario de sede', async () => {

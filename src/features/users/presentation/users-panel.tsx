@@ -1,11 +1,15 @@
 'use client';
 
 import { useActionState, useState } from 'react';
+
 import { Badge } from '@/components/ui/badge';
+import { UserAvatar } from '@/components/ui/user-avatar';
+import { FilterBar } from '@/components/ui/filter-bar';
+import { DataTable } from '@/components/ui/data-table';
 import { Button } from '@/components/ui/button';
+import { SectionHeader } from '@/components/ui/section-header';
 import { Card } from '@/components/ui/card';
 import { InputField } from '@/components/ui/input-field';
-import { SectionHeader } from '@/components/ui/section-header';
 import { INITIAL_INVITE_STATE, inviteUserAction } from '../actions/user-actions';
 import type { Invitation, InvitationRole } from '../domain/invitation';
 
@@ -49,84 +53,81 @@ export function UsersPanel({ sedes, invitations, canInvite }: UsersPanelProps) {
         <section className="flex min-w-0 flex-col gap-gutter-md">
           <SectionHeader
             title="Invitar usuario"
-          description="Sin registro público: comparte el enlace o envíalo por correo si configuraste SMTP."
-        />
-        <Card className="min-w-0 overflow-hidden p-gutter-lg">
-          <form action={action} className="flex min-w-0 flex-col gap-gutter-md">
-            <InputField
-              label="Nombre de la persona"
-              name="name"
-              placeholder="María Ruiz"
-              required
-            />
-            <InputField
-              label="Correo electrónico"
-              name="email"
-              type="email"
-              placeholder="maria@tuiglesia.org"
-              required
-            />
-            <div className="grid min-w-0 gap-gutter-md sm:grid-cols-2">
-              <label className="flex min-w-0 flex-col gap-1.5">
-                <span className="text-label-md text-ink">Sede</span>
-                <select
-                  name="sedeId"
-                  required
-                  className="min-w-0 rounded border border-line bg-surface-2 px-3.5 py-2.5 text-body-md text-ink transition-colors duration-state-change ease-state-change focus:border-primary focus:bg-surface focus:outline-none focus:ring-1 focus:ring-primary"
-                >
-                  {sedes.map((sede) => (
-                    <option key={sede.id} value={sede.id}>
-                      {sede.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="flex min-w-0 flex-col gap-1.5">
-                <span className="text-label-md text-ink">Rol</span>
-                <select
-                  name="role"
-                  defaultValue="ADMIN"
-                  className="min-w-0 rounded border border-line bg-surface-2 px-3.5 py-2.5 text-body-md text-ink transition-colors duration-state-change ease-state-change focus:border-primary focus:bg-surface focus:outline-none focus:ring-1 focus:ring-primary"
-                >
-                  {ROLES.map((role) => (
-                    <option key={role.value} value={role.value}>
-                      {role.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <Button type="submit" disabled={pending}>
-              {pending ? 'Enviando invitación…' : 'Invitar usuario'}
-            </Button>
-          </form>
-
-          {state.error ? (
-            <p role="alert" className="mt-gutter-md text-body-sm text-danger">
-              {state.error}
-            </p>
-          ) : null}
-          {state.link ? (
-            <div className="mt-gutter-md flex min-w-0 flex-col gap-gutter-sm rounded border border-line bg-surface-2 p-gutter-md">
-              <p className="text-label-md text-ink">Enlace de un solo uso (caduca en 7 días)</p>
-              <input
-                aria-label="Enlace de invitación"
-                readOnly
-                value={state.link}
-                onFocus={(event) => event.currentTarget.select()}
-                className="min-w-0 break-all rounded border border-line bg-surface px-3 py-2 text-body-sm text-ink"
+            description="Sin registro público: comparte el enlace o envíalo por correo si configuraste SMTP."
+          />
+          <Card className="min-w-0 overflow-hidden p-gutter-lg">
+            <form action={action} id="invitar-usuario" className="flex min-w-0 flex-col gap-gutter-md">
+              <InputField
+                label="Nombre de la persona"
+                name="name"
+                placeholder="María Ruiz"
+                required
               />
-              <Button type="button" variant="secondary" onClick={copyLink}>
-                {copied ? 'Copiado' : 'Copiar enlace'}
-              </Button>
-            </div>
-          ) : null}
-          {state.emailStatus ? (
-            <p role="status" className="mt-gutter-sm text-body-sm text-ink-2">
-              {state.emailStatus}
-            </p>
-          ) : null}
-        </Card>
+              <InputField
+                label="Correo electrónico"
+                name="email"
+                type="email"
+                placeholder="maria@tuiglesia.org"
+                required
+              />
+              <div className="grid min-w-0 gap-gutter-md sm:grid-cols-2">
+                <label className="flex min-w-0 flex-col gap-1.5">
+                  <span className="text-label-md text-ink">Sede</span>
+                  <select
+                    name="sedeId"
+                    required
+                    className="min-w-0 rounded border border-line bg-surface-2 px-3.5 py-2.5 text-body-md text-ink transition-colors duration-state-change ease-state-change focus:border-primary focus:bg-surface focus:outline-none focus:ring-1 focus:ring-primary"
+                  >
+                    {sedes.map((sede) => (
+                      <option key={sede.id} value={sede.id}>
+                        {sede.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex min-w-0 flex-col gap-1.5">
+                  <span className="text-label-md text-ink">Rol</span>
+                  <select
+                    name="role"
+                    defaultValue="ADMIN"
+                    className="min-w-0 rounded border border-line bg-surface-2 px-3.5 py-2.5 text-body-md text-ink transition-colors duration-state-change ease-state-change focus:border-primary focus:bg-surface focus:outline-none focus-ring-1 focus:ring-primary"
+                  >
+                    {ROLES.map((role) => (
+                      <option key={role.value} value={role.value}>
+                        {role.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            </form>
+
+            {state.error ? (
+              <p role="alert" className="mt-gutter-md text-body-sm text-danger">
+                {state.error}
+              </p>
+            ) : null}
+            {state.link ? (
+              <div className="mt-gutter-md flex min-w-0 flex-col gap-gutter-sm rounded border border-line bg-surface-2 p-gutter-md">
+                <p className="text-label-md text-ink">Enlace de un solo uso (caduca en 7 días)</p>
+                <input
+                  aria-label="Enlace de invitación"
+                  readOnly
+                  value={state.link}
+                  onFocus={(event) => event.currentTarget.select()}
+                  className="min-w-0 break-all rounded border border-line bg-surface px-3 py-2 text-body-sm text-ink"
+                />
+                <Button type="button" variant="secondary" onClick={copyLink}>
+                  {copied ? 'Copiado' : 'Copiar enlace'}
+                </Button>
+              </div>
+            ) : null}
+            {state.emailStatus ? (
+              <p role="status" className="mt-gutter-sm text-body-sm text-ink-2">
+                {state.emailStatus}
+              </p>
+            ) : null}
+          </Card>
         </section>
       ) : (
         <Card className="p-gutter-md text-body-md text-ink-2">
@@ -142,21 +143,29 @@ export function UsersPanel({ sedes, invitations, canInvite }: UsersPanelProps) {
               Todavía no hay invitaciones.
             </Card>
           ) : (
-            invitations.map((invitation) => (
-              <Card
-                key={invitation.id}
-                className="flex min-w-0 flex-wrap items-center justify-between gap-gutter-md overflow-hidden p-gutter-md"
-              >
-                <div className="flex min-w-0 flex-1 flex-col gap-gutter-xs">
-                  <p className="min-w-0 break-words text-title-md text-ink">{invitation.name}</p>
-                  <p className="min-w-0 break-all text-body-sm text-ink-2">{invitation.email}</p>
-                  <p className="min-w-0 break-words text-body-sm text-ink-2">
-                    {invitation.sedeName ?? 'Sede'} · {invitation.role}
-                  </p>
-                </div>
-                <StatusBadge status={invitation.status} />
-              </Card>
-            ))
+            <ul className="flex min-w-0 flex-col gap-gutter-sm">
+              {invitations.map((invitation) => (
+                <li key={invitation.id} className="min-w-0">
+                  <Card className="flex min-w-0 flex-wrap items-center justify-between gap-gutter-md overflow-hidden p-gutter-md">
+                    <div className="flex min-w-0 flex-1 items-center gap-gutter-md">
+                      <UserAvatar size={36} className="shrink-0" />
+                      <div className="min-w-0">
+                        <p className="min-w-0 break-words text-title-md text-ink">
+                          {invitation.name}
+                        </p>
+                        <p className="min-w-0 break-all text-body-sm text-ink-2">
+                          {invitation.email}
+                        </p>
+                        <p className="min-w-0 break-words text-body-sm text-ink-2">
+                          {invitation.sedeName ?? 'Sede'} · {invitation.role}
+                        </p>
+                      </div>
+                    </div>
+                    <StatusBadge status={invitation.status} />
+                  </Card>
+                </li>
+              ))}
+            </ul>
           )}
         </div>
       </section>

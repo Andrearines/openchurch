@@ -1,12 +1,17 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { makePublishedSermon } from '@/features/sermons/__tests__/fixtures';
+import { emptySiteImageGalleries } from '@/features/site/domain/site-image';
 
 const useCase = vi.hoisted(() => ({ getPublishedSermonsForSedeSlug: vi.fn() }));
+const galleries = vi.hoisted(() => ({ getSiteImageGalleries: vi.fn() }));
 const navigation = vi.hoisted(() => ({ notFound: vi.fn() }));
 
 vi.mock('@/features/sermons/application/get-published-sermons', () => ({
   getPublishedSermonsForSedeSlug: useCase.getPublishedSermonsForSedeSlug,
+}));
+vi.mock('@/features/site/application/get-public-site', () => ({
+  getSiteImageGalleries: galleries.getSiteImageGalleries,
 }));
 vi.mock('next/navigation', () => ({ notFound: navigation.notFound }));
 
@@ -31,6 +36,7 @@ const sede = {
 describe('WebSedePredicasPage', () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    galleries.getSiteImageGalleries.mockResolvedValue(emptySiteImageGalleries());
     navigation.notFound.mockImplementation(() => {
       throw new Error('NOT_FOUND');
     });

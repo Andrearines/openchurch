@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BrandMark } from './brand-mark';
-import { NAV_ITEMS } from './nav-items';
+import { isNavItemActive, NAV_ITEMS } from './nav-items';
 
 interface SidebarProps {
   churchName: string;
@@ -20,8 +20,7 @@ export function Sidebar({ churchName, logoUrl }: SidebarProps) {
       </div>
       <nav aria-label="Navegación principal" className="flex min-w-0 flex-col gap-1 overflow-y-auto p-gutter-md">
         {NAV_ITEMS.map((item) => {
-          const active =
-            pathname === item.href || (item.href === '/admin/panel' && pathname === '/admin');
+          const active = isNavItemActive(pathname, item.href);
           const Icon = item.icon;
           return (
             <Link
