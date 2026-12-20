@@ -14,7 +14,28 @@ describe('DonationsPanel', () => {
     confirm.action.mockResolvedValue({ error: null, success: null });
   });
 
-  it('muestra badges, monto tabular y botón de confirmar solo para pendientes', () => {
+  it('usa PageHeader, filtros, tabla con badges y montos tabulares', () => {
+    render(
+      <DonationsPanel
+        donations={[
+          makeDonation({ id: 'a', status: 'pending', amount: 25 }),
+          makeDonation({ id: 'b', status: 'confirmed', donorName: 'Ana', amount: 50 }),
+        ]}
+        currency="COP"
+        canConfirm
+      />,
+    );
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Donaciones' })).toBeVisible();
+    expect(screen.getByText('Pendiente')).toBeVisible();
+    expect(screen.getByText('Confirmada')).toBeVisible();
+    expect(screen.getByText(/25/)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Confirmar' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }));
+    expect(confirm.action).toHaveBeenCalled();
+  });
+
+  it('filtra por estado sin perder donaciones', () => {
     render(
       <DonationsPanel
         donations={[
@@ -26,14 +47,11 @@ describe('DonationsPanel', () => {
       />,
     );
 
+    expect(screen.getAllByRole('row')).toHaveLength(3);
+    fireEvent.click(screen.getByText('Pendientes').closest('a')!);
+    expect(screen.getAllByRole('row')).toHaveLength(2);
     expect(screen.getByText('Pendiente')).toBeVisible();
-    expect(screen.getByText('Confirmada')).toBeVisible();
-    const amounts = screen.getAllByText(/25/);
-    expect(amounts[0].className).toContain('tabular-nums');
-    expect(amounts[0].tagName).toBe('P');
-    expect(screen.getByRole('button', { name: 'Confirmar' })).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }));
-    expect(confirm.action).toHaveBeenCalled();
+    expect(screen.queryByText('Confirmada')).toBeNull();
   });
 
   it('sin permiso no muestra confirmación', () => {

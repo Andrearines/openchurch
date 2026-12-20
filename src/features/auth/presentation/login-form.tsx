@@ -1,9 +1,11 @@
 'use client';
 
+import { Church } from 'lucide-react';
 import { useActionState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { InputField } from '@/components/ui/input-field';
+import { PasswordField } from '@/components/ui/password-field';
 import { signInAction, type LoginActionState } from '../actions/auth-actions';
 
 const INITIAL_STATE: LoginActionState = { error: null };
@@ -18,9 +20,9 @@ export function LoginForm() {
           <div className="flex flex-col gap-gutter-sm text-center">
             <span
               aria-hidden="true"
-              className="mx-auto flex h-12 w-12 items-center justify-center rounded-md bg-primary font-display text-title-lg text-on-primary"
+              className="mx-auto flex h-12 w-12 items-center justify-center rounded-md bg-primary text-on-primary"
             >
-              O
+              <Church size={28} strokeWidth={1.8} />
             </span>
             <h1 className="font-display text-headline-lg text-ink">Bienvenido de nuevo</h1>
             <p className="text-body-md text-ink-2">
@@ -37,10 +39,9 @@ export function LoginForm() {
               placeholder="admin@tuiglesia.org"
               required
             />
-            <InputField
+            <PasswordField
               label="Contraseña"
               name="password"
-              type="password"
               autoComplete="current-password"
               required
             />
@@ -49,7 +50,7 @@ export function LoginForm() {
                 {state.error}
               </p>
             ) : null}
-            <Button type="submit" disabled={pending}>
+            <Button type="submit" pending={pending}>
               {pending ? 'Entrando…' : 'Iniciar sesión'}
             </Button>
           </form>

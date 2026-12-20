@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/ui/page-header';
 import { AuthorizationService } from '@/features/auth/application/authorization-service';
 import { getCurrentUser } from '@/features/auth/application/get-current-user';
 import { SESSION_COOKIE_NAME } from '@/features/auth/domain/session';
@@ -29,15 +30,11 @@ export default async function AdminPersonalizarPage() {
   const images = await new PrismaSiteImageRepository().list();
 
   return (
-    <div className="flex min-w-0 w-full flex-col gap-gutter-lg">
-      <header className="flex min-w-0 flex-col gap-gutter-xs">
-        <h1 className="min-w-0 break-words font-display text-headline-lg text-ink">
-          Personalizar sitio público
-        </h1>
-        <p className="min-w-0 break-words text-body-md text-ink-2">
-          Estos datos aparecen en /web y en cada página de sede. Guarda para publicarlos al instante.
-        </p>
-      </header>
+    <div className="flex min-w-0 flex-col gap-gutter-lg">
+      <PageHeader
+        title="Personalizar sitio público"
+        description="Estos datos aparecen en /web y en cada página de sede. Guarda para publicarlos al instante."
+      />
       <SiteSettingsForm settings={settings} />
       <SiteImagesManager images={images} />
       <Card className="p-gutter-md text-body-sm text-ink-2">

@@ -118,6 +118,7 @@ describe('AdminUsuariosPage', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Usuarios e invitaciones' })).toBeVisible();
     expect(screen.getByText('Panel con 2 sede, 1 invitación, invitar=true')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Invitar usuario' })).toBeVisible();
     expect(screen.getByText('Roles con 2 usuarios, gestionar=true')).toBeVisible();
   });
 
@@ -133,6 +134,7 @@ describe('AdminUsuariosPage', () => {
     expect(screen.getByText('Panel con 1 sede, 1 invitación, invitar=false')).toBeVisible();
     expect(screen.getByText('de-a@gracia.org')).toBeVisible();
     expect(screen.queryByText('de-b@gracia.org')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Invitar usuario' })).toBeNull();
     expect(screen.getByText('Roles con 1 usuarios, gestionar=false')).toBeVisible();
   });
 });

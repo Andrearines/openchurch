@@ -30,3 +30,11 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Donaciones', href: '/admin/donaciones', icon: Heart },
   { label: 'Personalizar', href: '/admin/personalizar', icon: SlidersHorizontal },
 ];
+
+/** Única fuente del estado activo: lo usan barra, sidebar, móvil, drawer y migas. */
+export function isNavItemActive(pathname: string | null, href: string): boolean {
+  if (!pathname) return false;
+  if (pathname === href) return true;
+  if (href === '/admin/panel' && pathname === '/admin') return true;
+  return pathname.startsWith(`${href}/`);
+}

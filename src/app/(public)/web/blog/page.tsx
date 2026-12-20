@@ -1,15 +1,23 @@
 import { SectionHeader } from '@/components/ui/section-header';
 import { getPublishedPosts } from '@/features/blog/application/get-published-posts';
+import { getSiteImageGalleries } from '@/features/site/application/get-public-site';
+import { firstSiteImage } from '@/features/site/domain/site-image';
 import { PostCard } from '@/features/blog/presentation/post-card';
 import { PostsEmptyState } from '@/features/blog/presentation/posts-empty-state';
+import { SiteImageFrame } from '@/features/site/presentation/site-image-frame';
 
 export const dynamic = 'force-dynamic';
 
 export default async function WebBlogPage() {
-  const posts = await getPublishedPosts(null);
+  const [posts, galleries] = await Promise.all([getPublishedPosts(null), getSiteImageGalleries()]);
 
   return (
     <div className="flex flex-col gap-section">
+      <SiteImageFrame
+        image={firstSiteImage(galleries.blog)}
+        label="Imagen del blog"
+        className="aspect-[16/9] w-full"
+      />
       <header className="flex flex-col gap-gutter-xs">
         <h1 className="font-display text-headline-lg text-ink">Blog</h1>
         <p className="text-body-md text-ink-2">

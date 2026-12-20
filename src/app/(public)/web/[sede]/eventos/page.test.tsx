@@ -1,12 +1,17 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { makePublicEvent } from '@/features/events/__tests__/fixtures';
+import { emptySiteImageGalleries } from '@/features/site/domain/site-image';
 
 const useCase = vi.hoisted(() => ({ getUpcomingEventsForSedeSlug: vi.fn() }));
+const galleries = vi.hoisted(() => ({ getSiteImageGalleries: vi.fn() }));
 const navigation = vi.hoisted(() => ({ notFound: vi.fn() }));
 
 vi.mock('@/features/events/application/get-upcoming-events', () => ({
   getUpcomingEventsForSedeSlug: useCase.getUpcomingEventsForSedeSlug,
+}));
+vi.mock('@/features/site/application/get-public-site', () => ({
+  getSiteImageGalleries: galleries.getSiteImageGalleries,
 }));
 vi.mock('next/navigation', () => ({ notFound: navigation.notFound }));
 
@@ -34,6 +39,7 @@ const sede = {
 describe('WebSedeEventosPage', () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    galleries.getSiteImageGalleries.mockResolvedValue(emptySiteImageGalleries());
     useCase.getUpcomingEventsForSedeSlug.mockResolvedValue({
       sede,
       events: [makePublicEvent({ sedeIds: ['sede-1'] })],

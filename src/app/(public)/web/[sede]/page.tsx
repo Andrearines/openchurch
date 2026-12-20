@@ -4,8 +4,8 @@ import {
   getPublicSiteForSede,
   getSiteImageGalleries,
 } from '@/features/site/application/get-public-site';
+import { type CarouselImage } from '@/components/ui/image-carousel';
 import { publicLogoUrl, publicSedeLocation } from '@/features/site/domain/public-site';
-import { firstSiteImage } from '@/features/site/domain/site-image';
 import { Hero } from '@/features/site/presentation/hero';
 import { SectionLinks } from '@/features/site/presentation/section-links';
 import Link from 'next/link';
@@ -28,9 +28,15 @@ export default async function WebSedePage({
   const { sede } = site;
   const logoUrl = publicLogoUrl(sede.logoKey);
 
+  const heroSlides: readonly CarouselImage[] = galleries.hero.map((image) => ({
+    id: image.id,
+    url: image.url,
+    alt: image.alt,
+  }));
+
   return (
     <div className="flex flex-col gap-section">
-      <Hero name={sede.name} sedeCount={0} image={firstSiteImage(galleries.hero)} />
+      <Hero name={sede.name} sedeCount={0} slides={heroSlides} />
 
       <section aria-label="Información de la sede" className="grid gap-gutter-md md:grid-cols-2">
         <Card className="flex min-w-0 flex-col gap-gutter-sm p-gutter-lg">

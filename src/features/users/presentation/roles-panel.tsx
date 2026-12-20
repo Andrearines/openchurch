@@ -1,5 +1,6 @@
 'use client';
 
+import { UserAvatar } from '@/components/ui/user-avatar';
 import { useActionState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -27,9 +28,12 @@ function RoleRow({ user, canManage }: { user: ManagedUser; canManage: boolean })
 
   return (
     <Card className="flex min-w-0 flex-wrap items-center justify-between gap-gutter-md overflow-hidden p-gutter-md">
-      <div className="flex min-w-0 flex-1 flex-col gap-gutter-xs">
-        <p className="min-w-0 break-words text-title-md text-ink">{user.name}</p>
-        <p className="min-w-0 break-all text-body-sm text-ink-2">{user.email}</p>
+      <div className="flex min-w-0 flex-1 items-center gap-gutter-md">
+        <UserAvatar size={32} className="shrink-0" />
+        <div className="min-w-0">
+          <p className="min-w-0 break-words text-title-md text-ink">{user.name}</p>
+          <p className="min-w-0 break-all text-body-sm text-ink-2">{user.email}</p>
+        </div>
       </div>
       {locked ? (
         <Badge tone="primary">Superadministrador</Badge>

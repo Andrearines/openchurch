@@ -1,12 +1,12 @@
 # Funcionalidad F-10 — Rediseño integral UI: Gris oscuro + azul, dark-first y fotográfico
 
-- **Estado:** Activa — replanificada por decisión del usuario; `US-022` **reabierta, implementada el 2026-12-19 y pendiente de revisión/aprobación**.
+- **Estado:** Activa — replanificada por decisión del usuario; `US-022` reabierta y `US-025` **aprobadas**; `US-023` y `US-024` **implementadas el 2026-12-20, pendientes de revisión/aprobación**.
 - **Objetivo:** rediseñar instalación, acceso, shell, sitio público, panel y CRUDs con una base **gris oscuro + azul**, fotografías protagonistas, iconografía consistente y navegación clara, sin alterar las reglas de negocio ya entregadas salvo la persistencia de imágenes autorizada en `US-025`.
-- **Historia actual / siguiente:** `US-022` — Base Gris oscuro + azul, tema e iconografía Lucide (`T-107`…`T-111`).
+- **Historia actual / siguiente:** `US-024` — Shell + nav bar admin (`T-116`…`T-120`), implementada y pendiente de revisión; a continuación `US-026` (público/carruseles). `US-023` sigue pendiente de revisión.
 - **Numeración activa:** historias consecutivas `US-022`…`US-028`; tareas nuevas consecutivas `T-107`…`T-139`. La primera entrega de `US-022` conserva el histórico `T-079`…`T-083`; las tareas pendientes antiguas `T-084`…`T-106` se retiran sin implementarse y **no se reutilizan** (`D-064`). `F-LEGAL` queda al final, sin historia numerada hasta el cierre.
 - **Motivo de la reapertura:** el usuario rechazó la base Azul de Adviento (`D-052`) y la ausencia de imágenes (`D-055`) después de la primera entrega. La evidencia anterior se conserva, pero no constituye aprobación de la nueva base.
 - **Preguntas abiertas:** ninguna bloqueante para `US-022`. `Q-019` permanece fuera de alcance.
-- **Adelanto por petición del usuario:** `US-025` se implementó el 2026-12-19 sobre la base de `US-022` reabierta; no se declara aprobada y no cambia el orden del roadmap (`US-023`/`US-024` siguen pendientes).
+- **Adelanto por petición del usuario:** `US-025` se implementó el 2026-12-19 sobre la base de `US-022` reabierta y ya está aprobada; no cambió el orden del roadmap. `US-023` y `US-024` quedaron implementadas el 2026-12-20, ambas pendientes de revisión.
 
 ## Visión y dirección visual
 
@@ -59,7 +59,7 @@ La referencia normativa es **`docs/pantatallas/graphite_blue_design_system.md`**
 | Historia | Slice | Resultado utilizable inmediatamente | Tareas activas |
 |---|---|---|---|
 | `US-022` **reabierta** | Base gris/azul + iconos | Toda la app hereda la nueva base, abre en oscuro por defecto, conserva el toggle y muestra marca/avatares/acciones con Lucide. | `T-107`…`T-111` |
-| `US-023` | Instalación y acceso | Wizard, login e invitación rediseñados con foco, errores y contraseña accesibles. | `T-112`…`T-115` |
+| `US-023` **implementada, pendiente de revisión** | Instalación y acceso | Wizard, login e invitación rediseñados con foco, errores y contraseña accesibles. | `T-112`…`T-115` |
 | `US-024` | Shell + nav bar admin | Admin con nav bar horizontal, sidebar, drawer móvil, menú de usuario y orientación responsive. | `T-116`…`T-120` |
 | `US-025` **nueva** | Imágenes personalizables | El superadmin gestiona seis galerías en `/admin/personalizar`; las imágenes/placeholders ya se ven en el sitio público con marco grafito. | `T-121`…`T-125` |
 | `US-026` | Sitio público + carruseles | Sitio global/por sede con nav bar, landing fotográfica y carruseles accesibles en hero, eventos y prédicas. | `T-126`…`T-130` |
@@ -139,7 +139,7 @@ La referencia normativa es **`docs/pantatallas/graphite_blue_design_system.md`**
 
 ## `US-023` — Instalación y acceso con la nueva base
 
-> **Estado: `[ ]` Pendiente.**
+> **Estado: `[x]` Implementada el 2026-12-20; pendiente de revisión y aprobación del revisor.** No se declara aprobada.
 >
 > **Como** persona que instala o accede a OpenChurch, **quiero** un wizard y formularios claros, con transiciones comprensibles y errores recuperables **para** completar la configuración o entrar sin fricción.
 
@@ -157,10 +157,12 @@ La referencia normativa es **`docs/pantatallas/graphite_blue_design_system.md`**
 
 ### Tareas
 
-- [ ] `T-112`: Rediseñar wizard/progreso con navegación direccional, foco, estados y serialización completa entre pasos.
-- [ ] `T-113`: Crear dropzone y resumen de errores accesibles reutilizando validación/contrato existentes.
-- [ ] `T-114`: Aplicar la base a login/invitación, `PasswordField` e iconos; conectar estados sin cambiar acciones.
-- [ ] `T-115`: Tests de pasos, foco, reduced motion, FormData/File, dropzone, errores, reveal y flujos; suite + gates + memoria.
+- [x] `T-112`: Rediseñar wizard/progreso con navegación direccional, foco, estados y serialización completa entre pasos.
+- [x] `T-113`: Crear dropzone y resumen de errores accesibles reutilizando validación/contrato existentes.
+- [x] `T-114`: Aplicar la base a login/invitación, `PasswordField` e iconos; conectar estados sin cambiar acciones.
+- [x] `T-115`: Tests de pasos, foco, reduced motion, FormData/File, dropzone, errores, reveal y flujos; suite + gates + memoria.
+
+**Evidencia de implementación (2026-12-20):** `AnimatePresence mode="wait"` con dirección y `useReducedMotion()`; montaje solo del paso activo con todos los valores y el `File` reconstruidos en `FormData` al enviar; dropzone con selección por teclado/arrastre y object URLs revocadas; resumen de errores con enlaces a campos y salto al primer error; `PasswordField` reutilizado en setup, login e invitación con `Eye`/`EyeOff`; marca con `Church` en lugar de letras. Sin cambios en dominio/datos/application/actions, `proxy.ts`, Prisma, storage ni APIs.
 
 ### Archivos permitidos/esperados
 
@@ -173,7 +175,7 @@ La referencia normativa es **`docs/pantatallas/graphite_blue_design_system.md`**
 
 ## `US-024` — Shell administrativo, nav bar y navegación adaptable
 
-> **Estado: `[ ]` Pendiente.**
+> **Estado: `[x]` Implementada el 2026-12-20; pendiente de revisión y aprobación del revisor.** No se declara aprobada: la aprueba el revisor en su turno.
 >
 > **Como** usuario administrativo, **quiero** una nav bar horizontal y un sidebar coherentes en escritorio y móvil **para** llegar a cada módulo y controlar mi cuenta sin perder contexto.
 
@@ -190,11 +192,13 @@ La referencia normativa es **`docs/pantatallas/graphite_blue_design_system.md`**
 
 ### Tareas
 
-- [ ] `T-116`: Recomponer AppShell/AppBar como nav bar horizontal y Sidebar compartiendo destinos, iconos, landmarks y estado activo.
-- [ ] `T-117`: Implementar drawer móvil con drag/dismiss, foco y reduced motion sobre el primitivo existente.
-- [ ] `T-118`: Crear menú de usuario con avatar, tema y logout; añadir breadcrumbs y skip link derivados de rutas reales.
-- [ ] `T-119`: Integrar continuidad visual solo con transform/opacity; evaluar y omitir `ViewTransition` si compromete foco o accesibilidad.
-- [ ] `T-120`: Tests de nav/sidebar/drawer/menú/teclado/breadcrumbs/scope/responsive y regresiones; suite + gates + memoria.
+- [x] `T-116`: Recomponer AppShell/AppBar como nav bar horizontal y Sidebar compartiendo destinos, iconos, landmarks y estado activo.
+- [x] `T-117`: Implementar drawer móvil con drag/dismiss, foco y reduced motion sobre el primitivo existente.
+- [x] `T-118`: Crear menú de usuario con avatar, tema y logout; añadir breadcrumbs y skip link derivados de rutas reales.
+- [x] `T-119`: Integrar continuidad visual solo con transform/opacity; evaluar y omitir `ViewTransition` si compromete foco o accesibilidad.
+- [x] `T-120`: Tests de nav/sidebar/drawer/menú/teclado/breadcrumbs/scope/responsive y regresiones; suite + gates + memoria.
+
+**Implementación (2026-12-20):** `nav-items.ts` es la única fuente de destinos y del cálculo de activo (`isNavItemActive`, con deep-links); la nueva `NavBar` horizontal, `Sidebar`, `MobileNav` y el drawer de `NavDrawer` la consumen sin listas divergentes. `NavDrawer` abre el `Drawer` compartido con `dragToClose` opcional (umbral puro `shouldCloseOnDrag`, desactivado con `useReducedMotion`), conservando botón, Escape, overlay, foco inicial y retorno al disparador. `UserMenu` muestra `UserRound` + nombre y expone tema y logout reutilizando `ThemeToggle` y `LogoutButton`; la barra conserva sus controles previos, por lo que no hay acciones duplicadas con lógica propia. `Breadcrumbs` deriva migas de `usePathname` + `NAV_ITEMS` + ámbito (nombre de sede en deep-links) y `AppShell` añade skip link a `<main id="contenido-principal" tabIndex=-1>`. `T-119`: se omite `ViewTransition` (`D-066`) y la continuidad se limita a `transition-[opacity,transform]` con `motion-reduce:transition-none` (`D-067` registra la extensión opcional del `Drawer`). Sin cambios en scope/permisos, rutas, Prisma, APIs ni `globals.css`.
 
 ### Archivos permitidos/esperados
 
@@ -264,7 +268,7 @@ La referencia normativa es **`docs/pantatallas/graphite_blue_design_system.md`**
 
 ## `US-026` — Sitio público fotográfico, nav bar y carruseles
 
-> **Estado: `[ ]` Pendiente.**
+> **Estado: `[x]` Implementada (2026-12-20), pendiente de revisión y aprobación del revisor.** No se declara aprobada: la aprueba el revisor en su turno.
 >
 > **Como** visitante, **quiero** navegar por una landing fotográfica y recorrer hero, eventos y prédicas con controles accesibles **para** descubrir la iglesia y usar sus contenidos con claridad.
 
@@ -283,16 +287,30 @@ La referencia normativa es **`docs/pantatallas/graphite_blue_design_system.md`**
 
 ### Tareas
 
-- [ ] `T-126`: Rediseñar layout/nav bar pública y landing global/sede con marcos, contenido real y placeholders; conservar toggle y rutas.
-- [ ] `T-127`: Crear carrusel accesible sin dependencia nueva y conectar hero/eventos/prédicas a las galerías ordenadas.
-- [ ] `T-128`: Migrar blog, eventos/calendario y proyectos públicos a la composición fotográfica, preservando portadas/datos existentes y estados.
-- [ ] `T-129`: Migrar prédicas/audio y ofrendar/copias/formulario, completando estados vacíos/error/404 sin cambios funcionales.
-- [ ] `T-130`: Tests de nav, carrusel/teclado/dirección/pausa/reduced motion, placeholders, datos, audio, calendario, progreso, donación y rutas; suite + gates + memoria.
+- [x] `T-126`: Rediseñar layout/nav bar pública y landing global/sede con marcos, contenido real y placeholders; conservar toggle y rutas.
+- [x] `T-127`: Crear carrusel accesible sin dependencia nueva y conectar hero/eventos/prédicas a las galerías ordenadas.
+- [x] `T-128`: Migrar blog, eventos/calendario y proyectos públicos a la composición fotográfica, preservando portadas/datos existentes y estados.
+- [x] `T-129`: Migrar prédicas/audio y ofrendar/copias/formulario, completando estados vacíos/error/404 sin cambios funcionales.
+- [x] `T-130`: Tests de nav, carrusel/teclado/dirección/pausa/reduced motion, placeholders, datos, audio, calendario, progreso, donación y rutas; suite + gates + memoria.
+
+## Evidencia de implementación (2026-12-20)
+
+- **Nav bar pública:** `PublicNavBar` en `src/features/site/presentation/public-nav-bar.tsx`, compuesta en `src/app/(public)/web/layout.tsx` y por tanto presente en todas las rutas públicas (`/web` y `/web/[sede]/*`). Enlaces reales, `aria-current="page"` por ruta real, `ThemeToggle` y menú móvil en `Drawer` con foco, Escape y retorno al disparador; sticky sobre superficie opaca + hairline, sin `backdrop-blur`, targets ≥44 px.
+- **Carrusel:** `src/components/ui/image-carousel.tsx` sin dependencia nueva (`motion` ya instalada). `AnimatePresence mode="wait"` direccional con solo transform/opacity, botones anterior/siguiente, indicadores, posición textual ("X de N"), teclado solo con foco dentro del componente, autoplay pausable solo sin `prefers-reduced-motion` y en hover/foco, control Pausa/Reanudar. Sin imágenes: placeholder grafito honesto; una imagen: estática sin controles innecesarios; varias: orden de admin sin imágenes inventadas.
+- **Páginas:** hero (global y por sede) usa el carrusel de la galería `hero`; eventos y prédicas (global y por sede) encabezan con el carrusel de `events` y `sermons`; blog, proyectos y ofrendar conservan el marco estático de `US-025`. Audio (`<audio controls preload="none">`, `Range`), calendario, progreso, copias y formulario de ofrenda sin cambios funcionales.
+
+## Verificación literal (2026-12-20)
+
+- `npm run test` → `Test Files 207 passed (207)` · `Tests 815 passed (815)` (baseline 204/789 antes de `US-026`: +3 archivos y +26 tests, ninguno omitido ni relajado).
+- `npm run lint` → exit 0. `npm run typecheck` → exit 0. `npm run build` → `✓ Compiled successfully`.
+- Archivos nuevos: `src/components/ui/image-carousel.tsx`, `src/components/ui/__tests__/image-carousel.test.tsx`, `src/components/ui/__tests__/image-carousel-reduced-motion.test.tsx`, `src/features/site/presentation/public-nav-bar.tsx`, `src/features/site/presentation/__tests__/public-nav-bar.test.tsx`.
+- Archivos modificados: `src/app/(public)/web/layout.tsx`, `src/app/(public)/web/page.tsx`, `src/app/(public)/web/[sede]/page.tsx`, `src/app/(public)/web/blog/page.tsx`, `src/app/(public)/web/eventos/page.tsx`, `src/app/(public)/web/predicas/page.tsx`, `src/app/(public)/web/proyectos/page.tsx`, `src/app/(public)/web/[sede]/blog/page.tsx`, `src/app/(public)/web/[sede]/eventos/page.tsx`, `src/app/(public)/web/[sede]/predicas/page.tsx`, `src/app/(public)/web/[sede]/proyectos/page.tsx`, `src/features/site/presentation/hero.tsx`, y sus tests asociados más `layout.test.tsx` (mock de `usePathname` requerido por el nuevo nav bar).
+- Declaración de alcance: se actualizaron ocho tests de páginas públicas para mockear `getSiteImageGalleries` (ahora llamado por esas rutas) y dos tests de `Hero` por el cambio de prop `image` → `slides`; ninguna aserción se eliminó ni relajó. Sin dependencias nuevas, sin cambios en dominio/datos/application/actions, admin, Prisma/RustFS, APIs, package/lock ni `globals.css`. Sin inspección visual real en 320/768/1440 px (pertenece a `US-028`). Historia no declarada aprobada: corresponde al revisor. Sin `git commit`.
 
 ### Archivos permitidos/esperados
 
 - `src/app/(public)/web/**`, `src/features/site/presentation/**`, nuevo `src/components/ui/image-carousel.tsx` y tests.
-- Componentes **públicos** de blog/prédicas/eventos/proyectos/donaciones y tests asociados; `audio-player.tsx` nuevo en prédicas si hace falta.
+- Componentes **públicos** de blog/prédicas/eventos/proyectos/donaciones y tests asociados; el reproductor `<audio>` de `US-014` (`preload="none"`, `Range` intacto) se conserva sin cambios, no fue necesario `audio-player.tsx` nuevo.
 - Documentación `010-rediseno-ui.md`, `memory.md`, design system solo precisiones verificadas.
 - **No tocar:** dominio/datos/application/actions, admin, Prisma/RustFS, APIs, package/lock ni nuevas operaciones.
 
@@ -300,7 +318,7 @@ La referencia normativa es **`docs/pantatallas/graphite_blue_design_system.md`**
 
 ## `US-027` — Panel y CRUDs coherentes con iconos de usuario
 
-> **Estado: `[ ]` Pendiente.**
+> **Estado: `[x]` Implementada el 2026-12-20, pendiente de revisión y aprobación del revisor.** No se declara aprobada.
 >
 > **Como** usuario con permisos administrativos, **quiero** panel y CRUDs con jerarquía, iconos, formularios y feedback coherentes **para** gestionar contenido y configuración sin errores evitables.
 
@@ -318,11 +336,11 @@ La referencia normativa es **`docs/pantatallas/graphite_blue_design_system.md`**
 
 ### Tareas
 
-- [ ] `T-131`: Crear patrones admin compartidos y migrar blog/prédicas conservando uploads/publicación.
-- [ ] `T-132`: Migrar eventos/calendario/proyectos/checklist con iconos y motion de listas sin cambiar reglas.
-- [ ] `T-133`: Migrar donaciones/cuentas/reportes con badges, montos y confirmaciones existentes.
-- [ ] `T-134`: Migrar panel, usuarios/roles/invitaciones, sedes y personalizar; completar `UserAvatar` e iconos de acciones.
-- [ ] `T-135`: Tests por módulo de estados, responsive, foco/diálogos/listas/iconos y regresiones; suite + gates + memoria.
+- [x] `T-131`: Crear patrones admin compartidos (`data-table`, `filter-bar`, `form-section`, `confirm-dialog`) y migrar blog/prédicas conservando uploads/publicación.
+- [x] `T-132`: Migrar eventos/calendario/proyectos/checklist con iconos y listas sin cambiar reglas.
+- [x] `T-133`: Migrar donaciones/cuentas/reportes con badges, montos y confirmaciones existentes.
+- [x] `T-134`: Migrar panel, usuarios/roles/invitaciones, sedes y personalizar; completar `UserAvatar` e iconos de acciones.
+- [x] `T-135`: Tests por módulo de estados, responsive, foco/diálogos/listas/iconos y regresiones; suite + gates + memoria.
 
 ### Archivos permitidos/esperados
 
@@ -330,6 +348,16 @@ La referencia normativa es **`docs/pantatallas/graphite_blue_design_system.md`**
 - Presentación admin de panel/blog/prédicas/eventos/proyectos/donaciones/users/sedes/site y tests; `src/app/(admin)/admin/**` solo composición/estados/tests.
 - Documentación `010-rediseno-ui.md`/`memory.md`.
 - **No tocar:** presentación pública salvo defecto declarado, dominio/datos/application/actions, matriz, `src/proxy.ts`, Prisma, APIs ni package/lock.
+
+### Correcciones menores aplicadas (H-01, H-02, H-03)
+
+Tras la entrega de `US-027`, el informe del revisor señaló 3 hallazgos Menores (no bloqueantes). Se aplicaron las 3 sin ampliar alcance y sin declarar aprobación (corresponde al revisor):
+
+- **H-01 — ConfirmDialog conectado a operación destructiva real:** `src/features/site/presentation/site-image-slot.tsx` sustituye el confirm inline (state `confirming` + div condicional sin `role="dialog"`) por `<ConfirmDialog open={confirming} onClose onConfirm title description>` con título "Retirar imagen", descripción de la consecuencia y `onConfirm` que invoca `deleteAction` con un `FormData` que lleva `imageId`. Se conserva `<Feedback state={deleteState} />` para el resultado del borrado. Test de retirada actualizado para validar el diálogo.
+- **H-02 — AdminUsuariosPage con PageHeader:** `src/app/(admin)/admin/usuarios/page.tsx` envuelto en `<PageHeader title="Usuarios e invitaciones" description actions={<button Invitar usuario form="invitar-usuario"/>}>`; el botón "Invitar usuario" se movió del formulario de `UsersPanel` a la cabecera (envía el form por su `id`). `src/features/users/presentation/users-panel.tsx` el formulario recibe `id="invitar-usuario"` y pierde el botón submit duplicado. Se actualizan `users-panel.test.tsx` y `page.test.tsx`. Se evaluó `FilterBar` sobre la lista de invitaciones y se dejó para otra historia: está diseñado para listas tipo `DataTable`, la de invitaciones es una lista de tarjetas y añadir estado de filtro ampliaría alcance de esta corrección menor.
+- **H-03 — FormSection con consumidor:** `src/features/site/presentation/site-settings-form.tsx` (personalizar) consume `FormSection` envolviendo el formulario con título y descripción, dando al primitivo su primer consumidor en producción (ya testeado, 0 consumidores antes). No se entrega primitivo sin consumidor.
+
+**Verificaciones tras correcciones:** `npm run test` → 211 archivos / 836 tests en verde; `npm run lint` → exit 0; `npm run typecheck` → exit 0; `npm run build` → `✓ Compiled successfully`. Sin `git commit`. La historia **no se declara aprobada**: corresponde al revisor.
 
 ---
 

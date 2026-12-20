@@ -1,8 +1,20 @@
-import { Badge } from '@/components/ui/badge';
-import { Card } from '@/components/ui/card';
-import { SectionHeader } from '@/components/ui/section-header';
-import { sermonAudioUrl, type Sermon } from '../domain/sermon';
+'use client';
+
+import { Edit } from 'lucide-react';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+
+import { PageHeader } from '@/components/ui/page-header';
+import { FilterBar } from '@/components/ui/filter-bar';
+import { DataTable } from '@/components/ui/data-table';
 import Link from 'next/link';
+import type { Sermon, SermonStatus } from '../domain/sermon';
+
+const STATUS_FILTERS: readonly { value: SermonStatus | ''; label: string }[] = [
+  { value: '', label: 'Todas' },
+  { value: 'published', label: 'Publicadas' },
+  { value: 'draft', label: 'Borradores' },
+];
 
 export function SermonsPanel({
   sermons,
@@ -13,67 +25,83 @@ export function SermonsPanel({
   scopeLabel: string;
   canEdit: boolean;
 }) {
+  const router = useRouter();
+  const [status, setStatus] = useState<SermonStatus | ''>('');
+
+  const filtered = sermons.filter(
+    (sermon) => status === '' || sermon.status === status,
+  ) as Sermon[];
+
+  const columns = [
+    { header: 'Título', accessorKey: 'title' },
+    {
+      header: 'Estado',
+      accessorKey: 'status',
+      render: (value: unknown) =>
+        (value as string) === 'published' ? (
+          <span className="text-body-sm text-ink">Publicada</span>
+        ) : (
+          <span className="text-body-sm text-ink-2">Borrador</span>
+        ),
+    },
+    {
+      header: 'Predicador',
+      accessorKey: 'speaker',
+    },
+    {
+      header: 'Pasaje',
+      accessorKey: 'passage',
+      className: 'break-all text-body-sm text-ink-2',
+    },
+  ];
+
+  const rowActions = canEdit
+    ? [
+        {
+          label: 'Editar',
+          icon: Edit,
+          onAction: (row: Sermon) => {
+            void router.push(`/admin/predicas/${row.id}/editar`);
+          },
+        },
+      ]
+    : [];
+
   return (
     <div className="flex min-w-0 flex-col gap-gutter-lg">
-      <section className="flex min-w-0 flex-col gap-gutter-md">
-        <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
-          <SectionHeader
-            title="Prédicas"
-            count={sermons.length}
-            description={`Ámbito: ${scopeLabel}. Los borradores no son públicos.`}
-          />
-          {canEdit ? (
+      <PageHeader
+        title="Prédicas"
+        description={`Ámbito: ${scopeLabel}. Los borradores no son públicos.`}
+        actions={
+          canEdit ? (
             <Link
               href="/admin/predicas/nuevo"
-              className="w-fit rounded bg-primary px-gutter-md py-2.5 text-label-lg text-on-primary transition-colors duration-state-change ease-state-change hover:bg-inverse focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="rounded bg-primary px-gutter-md py-2.5 text-label-lg text-on-primary transition-colors duration-state-change ease-state-change hover:bg-inverse focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               Nueva prédica
             </Link>
-          ) : null}
-        </div>
-
-        {sermons.length === 0 ? (
-          <Card className="p-gutter-md text-body-md text-ink-2">
-            Todavía no hay prédicas en este ámbito.
-          </Card>
-        ) : (
-          <ul className="flex min-w-0 flex-col gap-gutter-sm">
-            {sermons.map((sermon) => (
-              <li key={sermon.id} className="min-w-0">
-                <Card className="flex min-w-0 flex-wrap items-center justify-between gap-gutter-md overflow-hidden p-gutter-md">
-                  <div className="min-w-0 flex-1">
-                    <p className="min-w-0 break-words text-title-md text-ink">{sermon.title}</p>
-                    <p className="min-w-0 break-words text-body-sm text-ink-2">
-                      {sermon.speaker} · {sermon.passage}
-                    </p>
-                    <a
-                      href={sermonAudioUrl(sermon)}
-                      className="break-all text-body-sm text-primary hover:underline"
-                    >
-                      Escuchar audio
-                    </a>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-gutter-sm">
-                    {sermon.status === 'published' ? (
-                      <Badge tone="neutral" className="bg-success text-on-success">Publicada</Badge>
-                    ) : (
-                      <Badge tone="primary">Pendiente</Badge>
-                    )}
-                    {canEdit ? (
-                      <Link
-                        href={`/admin/predicas/${sermon.id}/editar`}
-                        className="rounded border border-line bg-surface px-3 py-2 text-label-md text-ink transition-colors duration-state-change ease-state-change hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                      >
-                        Editar
-                      </Link>
-                    ) : null}
-                  </div>
-                </Card>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+          ) : null
+        }
+      />
+      <FilterBar
+        items={STATUS_FILTERS.map((filter) => ({
+          value: filter.value,
+          label: filter.label,
+          count: filtered.length,
+        }))}
+        selectedValue={status}
+        onChange={(value) => setStatus(value as SermonStatus | '')}
+      />
+      <DataTable<Sermon>
+        columns={columns}
+        rows={filtered}
+        rowActions={rowActions}
+        emptyTitle="Sin prédicas en este ámbito"
+        emptyDescription="Publica la primera desde «Nueva prédica»."
+        emptyAction={
+          canEdit ? <Link href="/admin/predicas/nuevo">Crear prédica</Link> : null
+        }
+      />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SiteImage } from '../../domain/site-image';
 import { SITE_IMAGE_SLOT_CATALOG } from '../../domain/site-image';
@@ -135,20 +135,18 @@ describe('SiteImageSlot', () => {
   it('retira solo tras confirmación y permite cancelar', async () => {
     render(<SiteImageSlot slot={hero} images={[image('img-1', 0, 'Foto a retirar')]} />);
 
-    expect(screen.queryByText('¿Retirar esta imagen?')).toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Retirar Foto a retirar' }));
-    expect(screen.getByText('¿Retirar esta imagen?')).toBeVisible();
+    expect(screen.getByRole('dialog')).toBeVisible();
+    expect(screen.getByText(/Retirar imagen/)).toBeVisible();
+    expect(screen.getByText(/no se puede deshacer/)).toBeVisible();
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
-    expect(screen.queryByText('¿Retirar esta imagen?')).toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(actions.deleteSiteImageAction).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Retirar Foto a retirar' }));
-    const confirm = within(screen.getByText('¿Retirar esta imagen?').parentElement!).getByRole(
-      'button',
-      { name: 'Sí, retirar' },
-    );
-    submit(confirm);
+    fireEvent.click(screen.getByRole('button', { name: 'Sí, retirar' }));
 
     await waitFor(() => expect(actions.deleteSiteImageAction).toHaveBeenCalledTimes(1));
     const formData = actions.deleteSiteImageAction.mock.calls[0][1] as FormData;

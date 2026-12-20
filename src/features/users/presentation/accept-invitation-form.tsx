@@ -2,7 +2,7 @@
 
 import { useActionState } from 'react';
 import { Button } from '@/components/ui/button';
-import { InputField } from '@/components/ui/input-field';
+import { PasswordField } from '@/components/ui/password-field';
 import { acceptInvitationAction, INITIAL_ACCEPT_STATE } from '../actions/user-actions';
 
 interface AcceptInvitationFormProps {
@@ -20,27 +20,27 @@ export function AcceptInvitationForm({ token, name, email }: AcceptInvitationFor
       <p className="min-w-0 break-words text-body-sm text-ink-2">
         Activando la cuenta de {name} ({email}).
       </p>
-      <InputField
+      <PasswordField
         label="Contraseña"
         name="password"
-        type="password"
         autoComplete="new-password"
         hint="Al menos 8 caracteres."
         required
       />
-      <InputField
+      <PasswordField
         label="Confirmar contraseña"
         name="passwordConfirm"
-        type="password"
         autoComplete="new-password"
         required
+        revealLabel="Mostrar confirmación de contraseña"
+        hideLabel="Ocultar confirmación de contraseña"
       />
       {state.error ? (
         <p role="alert" className="text-body-sm text-danger">
           {state.error}
         </p>
       ) : null}
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" pending={pending}>
         {pending ? 'Activando…' : 'Activar mi cuenta'}
       </Button>
     </form>

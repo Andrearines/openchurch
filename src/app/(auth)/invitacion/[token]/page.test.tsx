@@ -33,10 +33,11 @@ describe('InvitationPage', () => {
       invitation: activeInvitation(),
     });
 
-    render(await InvitationPage(params('tok-valido')));
+    const { container } = render(await InvitationPage(params('tok-valido')));
 
     expect(screen.getByRole('heading', { level: 1, name: 'Te damos la bienvenida' })).toBeVisible();
     expect(screen.getByText(/Formulario María Ruiz tok-valido/)).toBeVisible();
+    expect(container.querySelector('span[aria-hidden="true"] svg')).not.toBeNull();
   });
 
   it('muestra el mensaje de no disponible para token expirado o usado', async () => {
