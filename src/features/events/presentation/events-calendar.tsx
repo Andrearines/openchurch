@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 import { PageHeader } from '@/components/ui/page-header';
-import { FilterBar } from '@/components/ui/filter-bar';
+import { countForFilter, FilterBar } from '@/components/ui/filter-bar';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import Link from 'next/link';
@@ -48,7 +48,7 @@ export function EventsCalendar({
           canManage ? (
             <Link
               href="/admin/eventos/nuevo"
-              className="rounded bg-primary px-gutter-md py-2.5 text-label-lg text-on-primary transition-colors duration-state-change ease-state-change hover:bg-inverse focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex min-h-11 items-center rounded bg-primary px-gutter-md py-2.5 text-label-lg text-on-primary transition-colors duration-state-change ease-state-change hover:bg-inverse focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               Nuevo evento
             </Link>
@@ -59,7 +59,7 @@ export function EventsCalendar({
         items={STATUS_FILTERS.map((filter) => ({
           value: filter.value,
           label: filter.label,
-          count: filtered.length,
+          count: countForFilter(events, filter.value, (event, value) => event.status === value),
         }))}
         selectedValue={status}
         onChange={setStatus}
@@ -70,7 +70,7 @@ export function EventsCalendar({
           <Link
             href={`/admin/eventos?month=${monthParam(previousMonth(month))}`}
             aria-label="Mes anterior"
-            className="rounded border border-line px-3 py-1.5 text-label-md text-ink transition-colors duration-state-change ease-state-change hover:border-primary"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded border border-line px-3 py-1.5 text-label-md text-ink transition-colors duration-state-change ease-state-change hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             ‹
           </Link>
@@ -80,7 +80,7 @@ export function EventsCalendar({
           <Link
             href={`/admin/eventos?month=${monthParam(nextMonth(month))}`}
             aria-label="Mes siguiente"
-            className="rounded border border-line px-3 py-1.5 text-label-md text-ink transition-colors duration-state-change ease-state-change hover:border-primary"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded border border-line px-3 py-1.5 text-label-md text-ink transition-colors duration-state-change ease-state-change hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             ›
           </Link>

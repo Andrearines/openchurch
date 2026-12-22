@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { ActiveScope } from '../../domain/active-scope';
 import { AppShell } from '../app-shell';
@@ -41,24 +41,33 @@ describe('AppShell', () => {
     expect(screen.getByText('Contenido de la sección')).toBeVisible();
   });
 
-  it('compone barra horizontal, sidebar, nav móvil, drawer y migas sin destinos divergentes', () => {
-    renderShell();
-    const top = screen.getByRole('navigation', { name: 'Navegación superior' });
-    const mobile = screen.getAllByRole('navigation', { name: 'Navegación principal' });
-    const [side] = mobile;
-    const crumbs = screen.getByRole('navigation', { name: 'Migas de pan' });
+  it('no renderiza NavBar en admin; sidebar y drawer son la única navegación', () => {
+    const { container } = renderShell();
+    const header = container.querySelector('header');
+    expect(header).not.toBeNull();
+    // D-068: la barra superior admin no duplica navegación horizontal (sin enlaces de nav).
+    expect(within(header as HTMLElement).queryByRole('navigation', { name: 'Navegación superior' })).toBeNull();
+    expect(within(header as HTMLElement).queryAllByRole('link')).toHaveLength(0);
 
+    const mobile = screen.getAllByRole('navigation', { name: 'Navegación principal' });
     expect(mobile.length).toBeGreaterThanOrEqual(2);
     expect(screen.getByRole('button', { name: 'Abrir menú de navegación' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Menú de usuario de Luis Gómez' })).toBeVisible();
-    within(crumbs).getByText('Panel');
+    within(screen.getByRole('navigation', { name: 'Migas de pan' })).getByText('Panel');
 
     const expected = NAV_ITEMS.map((item) => item.href);
-    for (const nav of [top, side]) {
-      expect(within(nav).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(
-        expected,
-      );
-    }
+    // Sidebar persistente (escritorio): misma fuente de destinos, sin divergencia.
+    const side = mobile[0];
+    expect(within(side).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(
+      expected,
+    );
+    // Drawer móvil: mismo inventario al abrirse, con cierre de sesión como acción aparte.
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir menú de navegación' }));
+    const drawer = screen.getByRole('dialog', { name: 'Menú de navegación' });
+    const drawerNav = within(drawer).getByRole('navigation', { name: 'Navegación del menú' });
+    const drawerLinks = within(drawerNav).getAllByRole('link');
+    expect(drawerLinks.map((link) => link.getAttribute('href'))).toEqual(expected);
+    expect(within(drawer).getByRole('button', { name: 'Cerrar sesión' })).toBeVisible();
   });
 
   it('conserva el selector de ámbito con los ámbitos permitidos', () => {

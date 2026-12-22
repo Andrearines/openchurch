@@ -27,7 +27,9 @@ export interface DataTableRowAction<T = unknown> {
 interface DataTableProps<T = unknown> {
   columns: readonly DataTableColumn<T>[];
   rows: readonly T[];
-  rowActions?: readonly DataTableRowAction<T>[];
+  rowActions?:
+    | readonly DataTableRowAction<T>[]
+    | ((row: T) => readonly DataTableRowAction<T>[]);
   emptyTitle?: string;
   emptyDescription?: string;
   emptyAction?: ReactNode;
@@ -67,7 +69,10 @@ export function DataTable<T = unknown>({
     );
   }
 
-  const hasActions = rowActions != null && rowActions.length > 0;
+  const actionsForRow = (row: T): readonly DataTableRowAction<T>[] =>
+    typeof rowActions === 'function' ? rowActions(row) : (rowActions ?? []);
+
+  const hasActions = rows.some((row) => actionsForRow(row).length > 0);
 
   if (loading) {
     return (
@@ -116,6 +121,7 @@ export function DataTable<T = unknown>({
         <tbody className="divide-y divide-line">
           {rows.map((row, rowIndex) => {
             const rowId = (row as { id?: string | number }).id ?? rowIndex;
+            const actions = actionsForRow(row);
             return (
               <tr
                 key={String(rowId)}
@@ -138,7 +144,7 @@ export function DataTable<T = unknown>({
                 {hasActions ? (
                   <td className="p-gutter-sm min-w-0">
                     <div className="flex flex-wrap items-center gap-gutter-xs">
-                      {rowActions.map((action) => (
+                      {actions.map((action) => (
                         <button
                           key={action.label}
                           type="button"

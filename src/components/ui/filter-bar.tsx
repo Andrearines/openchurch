@@ -24,6 +24,14 @@ interface FilterBarProps {
   'aria-label'?: string;
 }
 
+export function countForFilter<T>(
+  items: readonly T[],
+  value: string,
+  matches: (item: T, value: string) => boolean,
+): number {
+  return value === '' ? items.length : items.filter((item) => matches(item, value)).length;
+}
+
 export function FilterBar({
   items,
   selectedValue,
@@ -46,7 +54,7 @@ export function FilterBar({
                   onChange?.(item.value);
                 }}
                 aria-current={active ? 'page' : undefined}
-                className={`min-w-fit rounded-full border border-line px-3 py-1.5 text-label-sm transition-colors duration-state-change ease-state-change ${
+                className={`inline-flex min-h-11 min-w-fit items-center rounded-full border border-line px-3 py-1.5 text-label-sm transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   active
                     ? 'bg-primary text-on-primary border-primary'
                     : 'bg-surface-2 text-ink-2 hover:text-primary'

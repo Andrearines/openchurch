@@ -140,13 +140,12 @@ export function ImageCarousel({ images, label, className = '' }: ImageCarouselPr
     );
   }
 
-  const enterX = direction === 'next' ? 20 : -20;
-  const exitX = direction === 'next' ? -20 : 20;
+  const activeImage = images[Math.min(currentIndex, imagesCount - 1)];
 
   const slideVariants: Variants = {
     enter: (custom: Direction) => ({
       opacity: [0, 1],
-      ...(reduceMotion ? {} : { x: enterX }),
+      ...(reduceMotion ? {} : { x: custom === 'next' ? 20 : -20 }),
       transition: { duration: reduceMotion ? 0 : 0.3, ease: 'easeOut' },
     }),
     center: {
@@ -156,7 +155,7 @@ export function ImageCarousel({ images, label, className = '' }: ImageCarouselPr
     },
     exit: (custom: Direction) => ({
       opacity: 0,
-      ...(reduceMotion ? {} : { x: exitX }),
+      ...(reduceMotion ? {} : { x: custom === 'next' ? -20 : 20 }),
       transition: { duration: reduceMotion ? 0 : 0.3, ease: 'easeIn' },
     }),
   };
@@ -175,24 +174,27 @@ export function ImageCarousel({ images, label, className = '' }: ImageCarouselPr
       >
         <div className="absolute inset-0 min-w-0">
           <AnimatePresence initial={false} mode="wait" custom={direction}>
-            {images.map((image) => (
-              <motion.div
-                key={image.id}
-                variants={slideVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                className="absolute inset-0 min-w-0 flex flex-col items-center justify-center"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={image.url} alt={image.alt} className="block h-full w-full min-w-0 object-cover" />
-                {image.caption ? (
-                  <p className="mt-gutter-sm min-w-0 break-words text-center text-body-sm text-ink-2">
-                    {image.caption}
-                  </p>
-                ) : null}
-              </motion.div>
-            ))}
+            <motion.div
+              key={activeImage.id}
+              custom={direction}
+              variants={slideVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              className="absolute inset-0 min-w-0 flex flex-col items-center justify-center"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={activeImage.url}
+                alt={activeImage.alt}
+                className="block h-full w-full min-w-0 object-cover"
+              />
+              {activeImage.caption ? (
+                <p className="mt-gutter-sm min-w-0 break-words text-center text-body-sm text-ink-2">
+                  {activeImage.caption}
+                </p>
+              ) : null}
+            </motion.div>
           </AnimatePresence>
         </div>
 

@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { Edit } from 'lucide-react';
 import { DataTable } from '../data-table';
@@ -100,5 +100,38 @@ describe('DataTable', () => {
     expect(button.className).toContain('h-11 w-11');
     expect(button.className).toContain('bg-danger');
     expect(button.className).toContain('pressable');
+  });
+
+  it('permite acciones distintas por fila mediante función rowActions', () => {
+    const onConfirm = vi.fn();
+    render(
+      <DataTable
+        columns={columns}
+        rows={[makeRow(), makeRow({ id: 'row-2', status: 'Confirmado' })]}
+        rowActions={(row) =>
+          row.status === 'Publicado'
+            ? [{ label: `Confirmar ${row.title}`, onAction: onConfirm }]
+            : []
+        }
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Confirmar Título de ejemplo' })).toBeVisible();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+
+    const headerCells = screen.getAllByRole('columnheader');
+    expect(headerCells).toHaveLength(4);
+    expect(headerCells[3]).toHaveTextContent('Acciones');
+    const bodyRows = within(screen.getByRole('table')).getAllByRole('row').slice(1);
+    expect(bodyRows).toHaveLength(2);
+    for (const row of bodyRows) {
+      expect(within(row).getAllByRole('cell')).toHaveLength(headerCells.length);
+    }
+    const emptyActionsCell = within(bodyRows[1]).getAllByRole('cell')[3];
+    expect(emptyActionsCell.textContent).toBe('');
+    expect(within(emptyActionsCell).queryByRole('button')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar Título de ejemplo' }));
+    expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 });

@@ -78,11 +78,16 @@ describe('WebPredicasPage', () => {
 
     render(await WebPredicasPage());
 
+    expect(screen.queryAllByRole('img')).toHaveLength(1);
     expect(screen.getByAltText('Primera prédica')).toHaveAttribute('src', '/api/assets/site/s1.png');
     expect(screen.getByText('1 de 2')).toBeVisible();
 
     fireEvent.click(screen.getByRole('button', { name: 'Siguiente diapositiva' }));
-    expect(screen.getByAltText('Segunda prédica')).toHaveAttribute('src', '/api/assets/site/s2.png');
+    expect(screen.queryAllByRole('img')).toHaveLength(1);
+    expect(await screen.findByAltText('Segunda prédica')).toHaveAttribute(
+      'src',
+      '/api/assets/site/s2.png',
+    );
     expect(screen.getByText('2 de 2')).toBeVisible();
   });
 });

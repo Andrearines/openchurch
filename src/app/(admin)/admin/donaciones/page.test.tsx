@@ -42,8 +42,8 @@ vi.mock('@/features/donations/application/list-donations', () => ({
 vi.mock('@/features/donations/application/get-donation-reports', () => ({
   getDonationReports: useCases.getDonationReports,
 }));
-vi.mock('@/features/donations/presentation/donations-panel', () => ({
-  DonationsPanel: ({ donations }: { donations: unknown[] }) => <div>{`Panel ${donations.length}`}</div>,
+vi.mock('@/features/donations/actions/donation-actions', () => ({
+  confirmDonationAction: vi.fn(),
 }));
 vi.mock('@/features/donations/presentation/donation-report', () => ({
   DonationReport: () => <div>Reporte</div>,
@@ -77,7 +77,8 @@ describe('AdminDonacionesPage', () => {
     render(await AdminDonacionesPage(params('pending')));
 
     expect(useCases.listDonations).toHaveBeenCalledWith(sedeAdmin, 'sede-1', 'pending');
-    expect(screen.getByText('Panel 0')).toBeVisible();
+    expect(screen.getByRole('heading', { level: 1, name: 'Donaciones' })).toBeVisible();
+    expect(screen.getByText(/Sin pasarelas ni cobro online/)).toBeVisible();
     expect(screen.getByText('Reporte')).toBeVisible();
   });
 
@@ -107,6 +108,7 @@ describe('AdminDonacionesPage', () => {
 
     render(await AdminDonacionesPage(params()));
 
-    expect(screen.getByText('Panel 0')).toBeVisible();
+    expect(screen.getByRole('heading', { level: 1, name: 'Donaciones' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: /Confirmar donación/ })).toBeNull();
   });
 });

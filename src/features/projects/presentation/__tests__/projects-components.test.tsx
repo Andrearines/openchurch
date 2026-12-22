@@ -44,8 +44,12 @@ describe('componentes de proyectos', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Proyectos' })).toBeVisible();
     expect(screen.getByText(project.title)).toBeVisible();
-    expect(screen.getByText(/25/)).toBeVisible();
-    expect(screen.getByText(/Nuevo proyecto/)).toBeVisible();
+    expect(screen.getByText(/^Meta: 1000\s+US\$$/)).toBeVisible();
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '25');
+    expect(screen.getByRole('link', { name: /Nuevo proyecto/ })).toHaveAttribute(
+      'href',
+      '/admin/proyectos/nuevo',
+    );
     expect(screen.getByText(/Ámbito: Sede A/)).toBeVisible();
     expect(screen.getByRole('button', { name: 'Editar' })).toBeVisible();
   });

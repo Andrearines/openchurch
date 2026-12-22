@@ -53,20 +53,22 @@ export function PublicNavBar({ name, logoUrl }: PublicNavBarProps) {
           >
             <BrandMark name={name} logoUrl={logoUrl} />
           </Link>
-          <div className="min-w-0 flex flex-wrap items-center gap-gutter-xs">
-            {PUBLIC_NAV_ITEMS.map((item) => {
-              const active = isPublicNavItemActive(pathname, item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={active ? 'page' : undefined}
-                  className={`inline-flex min-h-11 min-w-0 items-center rounded px-2 text-body-md text-ink-2 transition-colors duration-state-change ease-state-change hover:text-primary ${active ? 'text-primary font-medium' : ''} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
+          <div className="flex min-w-0 flex-wrap items-center gap-gutter-xs">
+            <div className="hidden md:flex flex-wrap items-center gap-gutter-xs">
+              {PUBLIC_NAV_ITEMS.map((item) => {
+                const active = isPublicNavItemActive(pathname, item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={`inline-flex min-h-11 min-w-0 items-center rounded px-2 text-body-md text-ink-2 transition-colors duration-state-change ease-state-change hover:text-primary ${active ? 'text-primary font-medium' : ''} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
             <ThemeToggle />
             <button
               type="button"

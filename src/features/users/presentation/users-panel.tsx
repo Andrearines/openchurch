@@ -4,8 +4,6 @@ import { useActionState, useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { UserAvatar } from '@/components/ui/user-avatar';
-import { FilterBar } from '@/components/ui/filter-bar';
-import { DataTable } from '@/components/ui/data-table';
 import { Button } from '@/components/ui/button';
 import { SectionHeader } from '@/components/ui/section-header';
 import { Card } from '@/components/ui/card';
@@ -90,7 +88,7 @@ export function UsersPanel({ sedes, invitations, canInvite }: UsersPanelProps) {
                   <select
                     name="role"
                     defaultValue="ADMIN"
-                    className="min-w-0 rounded border border-line bg-surface-2 px-3.5 py-2.5 text-body-md text-ink transition-colors duration-state-change ease-state-change focus:border-primary focus:bg-surface focus:outline-none focus-ring-1 focus:ring-primary"
+                    className="min-w-0 rounded border border-line bg-surface-2 px-3.5 py-2.5 text-body-md text-ink transition-colors duration-state-change ease-state-change focus:border-primary focus:bg-surface focus:outline-none focus:ring-1 focus:ring-primary"
                   >
                     {ROLES.map((role) => (
                       <option key={role.value} value={role.value}>
@@ -100,6 +98,9 @@ export function UsersPanel({ sedes, invitations, canInvite }: UsersPanelProps) {
                   </select>
                 </label>
               </div>
+              <Button type="submit" pending={pending} disabled={pending}>
+                {pending ? 'Enviando invitación…' : 'Invitar usuario'}
+              </Button>
             </form>
 
             {state.error ? (

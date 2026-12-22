@@ -118,7 +118,7 @@ describe('AdminUsuariosPage', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Usuarios e invitaciones' })).toBeVisible();
     expect(screen.getByText('Panel con 2 sede, 1 invitación, invitar=true')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Invitar usuario' })).toBeVisible();
+    expect(document.querySelector('button[form="invitar-usuario"]')).toBeNull();
     expect(screen.getByText('Roles con 2 usuarios, gestionar=true')).toBeVisible();
   });
 

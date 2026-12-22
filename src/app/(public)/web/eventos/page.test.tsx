@@ -85,11 +85,16 @@ describe('WebEventosPage', () => {
 
     render(await WebEventosPage(params('2026-12')));
 
+    expect(screen.queryAllByRole('img')).toHaveLength(1);
     expect(screen.getByAltText('Primer evento')).toHaveAttribute('src', '/api/assets/site/e1.png');
     expect(screen.getByText('1 de 2')).toBeVisible();
 
     fireEvent.click(screen.getByRole('button', { name: 'Siguiente diapositiva' }));
-    expect(screen.getByAltText('Segundo evento')).toHaveAttribute('src', '/api/assets/site/e2.png');
+    expect(screen.queryAllByRole('img')).toHaveLength(1);
+    expect(await screen.findByAltText('Segundo evento')).toHaveAttribute(
+      'src',
+      '/api/assets/site/e2.png',
+    );
     expect(screen.getByText('2 de 2')).toBeVisible();
   });
 });

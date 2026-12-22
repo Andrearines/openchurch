@@ -9,13 +9,15 @@ import { IconButton } from '@/components/ui/icon-button';
 import type { ActiveScope } from '../domain/active-scope';
 import { isNavItemActive, NAV_ITEMS } from './nav-items';
 import { ScopePicker } from './scope-picker';
+import { LogoutButton } from '@/features/auth/presentation/logout-button';
 
 interface NavDrawerProps {
   scope: ActiveScope;
   allowedScopes: readonly ActiveScope[];
 }
 
-/** Disparador y drawer móvil: mismo inventario de destinos que barra y sidebar. */
+/** Disparador y drawer móvil: mismo inventario de destinos que barra y sidebar,
+ *  más la acción de cierre de sesión (no es un destino de navegación). */
 export function NavDrawer({ scope, allowedScopes }: NavDrawerProps) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -61,6 +63,12 @@ export function NavDrawer({ scope, allowedScopes }: NavDrawerProps) {
               );
             })}
           </nav>
+          <section aria-label="Cuenta" className="flex min-w-0 flex-col gap-1 pt-gutter-sm border-t border-line">
+            <LogoutButton
+              className="min-h-11 w-full justify-start text-label-sm"
+              onClose={() => setOpen(false)}
+            />
+          </section>
         </div>
       </Drawer>
     </>

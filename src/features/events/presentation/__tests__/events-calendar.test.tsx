@@ -23,8 +23,34 @@ describe('EventsCalendar', () => {
       'href',
       '/admin/eventos/event-1/editar',
     );
-    expect(screen.getByRole('link', { name: 'Mes anterior' })).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Mes siguiente' })).toBeVisible();
+    const previous = screen.getByRole('link', { name: 'Mes anterior' });
+    const next = screen.getByRole('link', { name: 'Mes siguiente' });
+    expect(previous).toBeVisible();
+    expect(next).toBeVisible();
+    for (const arrow of [previous, next]) {
+      expect(arrow.className).toContain('min-h-11');
+      expect(arrow.className).toContain('min-w-11');
+      expect(arrow.className).toContain('focus-visible:ring-2');
+    }
+    expect(screen.getByRole('link', { name: 'Nuevo evento' }).className).toContain('min-h-11');
+  });
+
+  it('muestra conteos distintos por estado sobre todos los eventos del mes', () => {
+    render(
+      <EventsCalendar
+        events={[
+          makeEvent({ id: 'e1', status: 'scheduled' }),
+          makeEvent({ id: 'e2', status: 'scheduled' }),
+          makeEvent({ id: 'e3', status: 'cancelled' }),
+        ]}
+        month={MONTH}
+        canManage
+      />,
+    );
+
+    expect(screen.getByText('Todos')).toHaveTextContent('3');
+    expect(screen.getByText('Programados')).toHaveTextContent('2');
+    expect(screen.getByText('Cancelados')).toHaveTextContent('1');
   });
 
   it('marca cancelados y estado vacío sin sombras', () => {

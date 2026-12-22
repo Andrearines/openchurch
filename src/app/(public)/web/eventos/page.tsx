@@ -1,4 +1,3 @@
-import { SectionHeader } from '@/components/ui/section-header';
 import { getUpcomingEvents } from '@/features/events/application/get-upcoming-events';
 import { getSiteImageGalleries } from '@/features/site/application/get-public-site';
 import { type CarouselImage } from '@/components/ui/image-carousel';

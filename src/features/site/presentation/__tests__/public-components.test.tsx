@@ -1,7 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { makeSite, sedeFixture } from '../../__tests__/fixtures';
-import type { PublicSiteImage } from '../../domain/site-image';
 import type { CarouselImage } from '@/components/ui/image-carousel';
 import { ContactFooter } from '../contact-footer';
 import { Hero } from '../hero';
@@ -66,12 +65,17 @@ describe('componentes del sitio público', () => {
     ];
     render(<Hero name="Iglesia Gracia" sedeCount={1} slides={slides} />);
 
-    expect(screen.getByAltText('Primera imagen del inicio')).toBeVisible();
+    expect(screen.queryAllByRole('img')).toHaveLength(1);
+    expect(screen.getByAltText('Primera imagen del inicio')).toHaveAttribute(
+      'src',
+      '/api/assets/site/h1.png',
+    );
     expect(screen.getByText('1 de 2')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Siguiente diapositiva' })).toBeVisible();
 
     fireEvent.click(screen.getByRole('button', { name: 'Siguiente diapositiva' }));
-    expect(screen.getByAltText('Segunda imagen del inicio')).toHaveAttribute(
+    expect(screen.queryAllByRole('img')).toHaveLength(1);
+    expect(await screen.findByAltText('Segunda imagen del inicio')).toHaveAttribute(
       'src',
       '/api/assets/site/h2.png',
     );

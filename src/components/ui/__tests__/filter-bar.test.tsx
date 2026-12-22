@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { FilterBar } from '../filter-bar';
+import { countForFilter, FilterBar } from '../filter-bar';
 
 describe('FilterBar', () => {
   it('renderiza filtros como pills con estado activo accesible y conta resultados', () => {
@@ -50,5 +50,30 @@ describe('FilterBar', () => {
     expect(input.parentElement?.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
     fireEvent.change(input, { target: { value: 'predica' } });
     expect(onChange).toHaveBeenCalledWith('predica');
+  });
+
+  it('calcula conteos distintos por opción sobre el dataset completo y targets ≥44 px con foco visible', () => {
+    const donations = [
+      { status: 'pending' },
+      { status: 'pending' },
+      { status: 'confirmed' },
+      { status: 'confirmed' },
+      { status: 'confirmed' },
+    ];
+    const items = [
+      { value: '', label: 'Todas', count: countForFilter(donations, '', (row, value) => row.status === value) },
+      { value: 'pending', label: 'Pendientes', count: countForFilter(donations, 'pending', (row, value) => row.status === value) },
+      { value: 'confirmed', label: 'Confirmadas', count: countForFilter(donations, 'confirmed', (row, value) => row.status === value) },
+    ];
+    render(<FilterBar items={items} selectedValue="pending" onChange={vi.fn()} />);
+
+    expect(screen.getByText('Todas')).toHaveTextContent('5');
+    expect(screen.getByText('Pendientes')).toHaveTextContent('2');
+    expect(screen.getByText('Confirmadas')).toHaveTextContent('3');
+    for (const link of screen.getAllByRole('link')) {
+      expect(link.className).toContain('min-h-11');
+      expect(link.className).toContain('focus-visible:ring-2');
+      expect(link.className).toContain('focus-visible:ring-primary');
+    }
   });
 });

@@ -48,7 +48,7 @@ export default async function AdminCuentasPage({
               key={sede.id}
               href={`/admin/cuentas?sedeId=${sede.id}`}
               aria-current={sede.id === selectedSedeId ? 'page' : undefined}
-              className={`rounded-full border border-line px-3 py-1.5 text-label-sm transition-colors duration-state-change ease-state-change ${
+              className={`inline-flex min-h-11 items-center rounded-full border border-line px-3 py-1.5 text-label-sm transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 sede.id === selectedSedeId
                   ? 'bg-primary text-on-primary border-primary'
                   : 'bg-surface-2 text-ink-2 hover:text-primary'

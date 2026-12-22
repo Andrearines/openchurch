@@ -32,7 +32,23 @@ describe('ConfirmDialog', () => {
     expect(dialog).toBeVisible();
     expect(dialog).toHaveAttribute('aria-modal', 'true');
     expect(screen.getByText(/Se retirará la cuenta/)).toBeVisible();
-    expect(screen.getByText(/no se puede deshacer/)).toBeVisible();
+    expect(screen.queryByText(/no se puede deshacer/)).toBeNull();
+  });
+
+  it('muestra solo el aviso opcional cuando el llamador lo aporta, sin duplicar la descripción', () => {
+    render(
+      <ConfirmDialog
+        open
+        onClose={vi.fn()}
+        onConfirm={vi.fn()}
+        title="Retirar imagen"
+        description="La imagen dejará de mostrarse en el sitio."
+        warning="Esta acción no se puede deshacer."
+      />,
+    );
+
+    expect(screen.getByText('La imagen dejará de mostrarse en el sitio.')).toBeVisible();
+    expect(screen.getByText('Esta acción no se puede deshacer.')).toBeVisible();
   });
 
   it('confirma con botón peligroso, cancela con botón fantasma y cierra con Escape', () => {
@@ -78,5 +94,31 @@ describe('ConfirmDialog', () => {
     expect(confirm).toHaveAttribute('aria-busy', 'true');
     fireEvent.click(confirm);
     expect(onConfirm).not.toHaveBeenCalled();
+  });
+
+  it('con pending bloquea overlay, botón de cierre, Escape y Cancelar, y recupera el cierre al resolver', () => {
+    const onClose = vi.fn();
+    const onConfirm = vi.fn();
+    const props = {
+      open: true,
+      onClose,
+      onConfirm,
+      title: 'Eliminar',
+      description: 'Consecuencia.',
+    };
+    const { rerender } = render(<ConfirmDialog {...props} pending />);
+
+    const overlay = screen.getByRole('dialog').parentElement?.querySelector('[aria-hidden="true"]');
+    expect(overlay).not.toBeNull();
+    fireEvent.click(overlay as Element);
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar diálogo' }));
+    fireEvent.keyDown(document, { key: 'Escape' });
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(screen.getByRole('dialog')).toBeVisible();
+    expect(onClose).not.toHaveBeenCalled();
+
+    rerender(<ConfirmDialog {...props} />);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

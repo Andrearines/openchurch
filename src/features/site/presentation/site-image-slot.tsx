@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { InputField } from '@/components/ui/input-field';
 import { ArrowDown, ArrowUp, ImagePlus, Trash2 } from 'lucide-react';
-import { useActionState, useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { startTransition, useActionState, useEffect, useRef, useState, type ChangeEvent } from 'react';
 import {
   INITIAL_SITE_IMAGE_STATE,
   deleteSiteImageAction,
@@ -63,7 +63,8 @@ function SiteImageItem({
     deleteSiteImageAction,
     INITIAL_SITE_IMAGE_STATE,
   );
-  const [confirming, setConfirming] = useState(false);
+  const [confirmBaseState, setConfirmBaseState] = useState<typeof deleteState | null>(null);
+  const dialogOpen = confirmBaseState !== null && deleteState === confirmBaseState;
 
   return (
     <li className="flex min-w-0 flex-col gap-gutter-md rounded border border-line bg-surface p-gutter-md sm:flex-row">
@@ -111,27 +112,27 @@ function SiteImageItem({
             <ArrowDown aria-hidden="true" size={18} />
             Bajar
           </Button>
-          {confirming ? (
+          {dialogOpen ? (
             <ConfirmDialog
-              open={confirming}
-              onClose={() => setConfirming(false)}
+              open
+              onClose={() => setConfirmBaseState(null)}
               onConfirm={() => {
                 const formData = new FormData();
                 formData.append('imageId', image.id);
-                deleteAction(formData);
-                setConfirming(false);
+                startTransition(() => deleteAction(formData));
               }}
               title="Retirar imagen"
-              description="Esta imagen se retirará del sitio y no se podrá deshacer. ¿Confirma que desea retirarla?"
+              description="Esta imagen se retirará del sitio y no se puede deshacer. ¿Confirma que desea retirarla?"
               confirmLabel="Sí, retirar"
               cancelLabel="Cancelar"
+              pending={deletePending}
             />
           ) : (
             <Button
               type="button"
               variant="danger"
               aria-label={`Retirar ${image.alt}`}
-              onClick={() => setConfirming(true)}
+              onClick={() => setConfirmBaseState(deleteState)}
             >
               <Trash2 aria-hidden="true" size={18} />
               Retirar

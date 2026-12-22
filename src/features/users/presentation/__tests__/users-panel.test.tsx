@@ -58,6 +58,24 @@ describe('UsersPanel', () => {
     expect(await screen.findByRole('button', { name: 'Copiado' })).toBeVisible();
   });
 
+  it('muestra pending honesto en el envío de la invitación', async () => {
+    let resolveAction: ((value: unknown) => void) | undefined;
+    action.inviteUserAction.mockImplementation(
+      () => new Promise((resolve) => { resolveAction = resolve; }),
+    );
+    render(<UsersPanel sedes={sedes} invitations={[]} canInvite />);
+
+    fireEvent.submit(document.querySelector('form#invitar-usuario')!);
+
+    const submit = await screen.findByRole('button', { name: 'Enviando invitación…' });
+    expect(submit).toBeDisabled();
+    expect(submit).toHaveAttribute('aria-busy', 'true');
+    expect(submit.closest('form')).toHaveAttribute('id', 'invitar-usuario');
+
+    resolveAction?.({ error: null, link: null, emailSent: false, emailStatus: null });
+    expect(await screen.findByRole('button', { name: 'Invitar usuario' })).toBeEnabled();
+  });
+
   it('oculta el formulario de invitación a quien no tiene permiso', () => {
     action.inviteUserAction.mockResolvedValue({
       error: null,

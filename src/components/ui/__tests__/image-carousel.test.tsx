@@ -1,5 +1,5 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ImageCarousel, type CarouselImage } from '../image-carousel';
 
 const images: readonly CarouselImage[] = [
@@ -12,7 +12,24 @@ function carousel() {
   return screen.getByRole('region', { name: 'Carrusel de pruebas' });
 }
 
+async function expectActiveImage(alt: string, src: string) {
+  await waitFor(() => {
+    const rendered = screen.queryAllByRole('img');
+    expect(rendered).toHaveLength(1);
+    expect(rendered[0]).toHaveAttribute('alt', alt);
+    expect(rendered[0]).toHaveAttribute('src', src);
+  });
+}
+
+function expectPosition(position: number, total: number) {
+  expect(screen.getByText(`${position} de ${total}`)).toBeVisible();
+}
+
 beforeEach(() => {
+  vi.useRealTimers();
+});
+
+afterEach(() => {
   vi.useRealTimers();
 });
 
@@ -42,174 +59,132 @@ describe('ImageCarousel sin imágenes ni con una', () => {
 });
 
 describe('ImageCarousel con varias imágenes', () => {
-  it('muestra la primera diapositiva, su alt y la posición', () => {
+  it('muestra la primera diapositiva, su alt y la posición', async () => {
     render(<ImageCarousel images={images} label="Carrusel de pruebas" />);
 
     expect(carousel()).toHaveAttribute('aria-roledescription', 'carrusel');
-    expect(screen.getByAltText('Primera diapositiva')).toHaveAttribute(
-      'src',
-      '/api/assets/site/a.png',
-    );
-    expect(screen.getByText('1 de 3')).toBeVisible();
+    await expectActiveImage('Primera diapositiva', '/api/assets/site/a.png');
+    expectPosition(1, 3);
     expect(screen.getByText('Diapositiva 1 de 3', { exact: false })).toBeInTheDocument();
   });
 
-  it('avanza con el botón siguiente, retrocede con el anterior y envuelve', () => {
+  it('avanza con el botón siguiente, retrocede con el anterior y envuelve', async () => {
     render(<ImageCarousel images={images} label="Carrusel de pruebas" />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Siguiente diapositiva' }));
-    expect(screen.getByAltText('Segunda diapositiva')).toHaveAttribute(
-      'src',
-      '/api/assets/site/b.png',
-    );
-    expect(screen.getByText('2 de 3')).toBeVisible();
+    await expectActiveImage('Segunda diapositiva', '/api/assets/site/b.png');
+    expectPosition(2, 3);
 
     fireEvent.click(screen.getByRole('button', { name: 'Siguiente diapositiva' }));
-    expect(screen.getByAltText('Tercera diapositiva')).toHaveAttribute(
-      'src',
-      '/api/assets/site/c.png',
-    );
-    expect(screen.getByText('3 de 3')).toBeVisible();
+    await expectActiveImage('Tercera diapositiva', '/api/assets/site/c.png');
+    expectPosition(3, 3);
 
     fireEvent.click(screen.getByRole('button', { name: 'Siguiente diapositiva' }));
-    expect(screen.getByAltText('Primera diapositiva')).toHaveAttribute(
-      'src',
-      '/api/assets/site/a.png',
-    );
-    expect(screen.getByText('1 de 3')).toBeVisible();
+    await expectActiveImage('Primera diapositiva', '/api/assets/site/a.png');
+    expectPosition(1, 3);
 
     fireEvent.click(screen.getByRole('button', { name: 'Diapositiva anterior' }));
-    expect(screen.getByAltText('Tercera diapositiva')).toHaveAttribute(
-      'src',
-      '/api/assets/site/c.png',
-    );
-    expect(screen.getByText('3 de 3')).toBeVisible();
+    await expectActiveImage('Tercera diapositiva', '/api/assets/site/c.png');
+    expectPosition(3, 3);
   });
 
-  it('salta a la diapositiva indicada por cada indicador', () => {
+  it('salta a la diapositiva indicada por cada indicador', async () => {
     render(<ImageCarousel images={images} label="Carrusel de pruebas" />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Ir a la diapositiva 3' }));
-    expect(screen.getByAltText('Tercera diapositiva')).toHaveAttribute(
-      'src',
-      '/api/assets/site/c.png',
-    );
-    expect(screen.getByText('3 de 3')).toBeVisible();
+    await expectActiveImage('Tercera diapositiva', '/api/assets/site/c.png');
+    expectPosition(3, 3);
     expect(screen.getAllByRole('button', { name: 'Ir a la diapositiva 3' })).toHaveLength(1);
 
     fireEvent.click(screen.getByRole('button', { name: 'Ir a la diapositiva 1' }));
-    expect(screen.getByAltText('Primera diapositiva')).toHaveAttribute(
-      'src',
-      '/api/assets/site/a.png',
-    );
+    await expectActiveImage('Primera diapositiva', '/api/assets/site/a.png');
+    expectPosition(1, 3);
   });
 
-  it('anuncia solo los cambios manuales, no el autoplay', () => {
-    vi.useFakeTimers();
+  it('anuncia solo los cambios manuales, no el autoplay', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     render(<ImageCarousel images={images} label="Carrusel de pruebas" />);
 
     expect(screen.getByText('Diapositiva 1 de 3', { exact: false })).toBeInTheDocument();
 
     act(() => vi.advanceTimersByTime(5000));
-    expect(screen.getByAltText('Segunda diapositiva')).toBeInTheDocument();
+    vi.useRealTimers();
+    await expectActiveImage('Segunda diapositiva', '/api/assets/site/b.png');
+    expectPosition(2, 3);
     expect(screen.getByText('Diapositiva 1 de 3', { exact: false })).toBeInTheDocument();
     expect(screen.queryByText('Diapositiva 2 de 3', { exact: false })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Siguiente diapositiva' }));
+    await expectActiveImage('Tercera diapositiva', '/api/assets/site/c.png');
     expect(screen.getByText('Diapositiva 3 de 3', { exact: false })).toBeInTheDocument();
-
-    vi.useRealTimers();
   });
 
-  it('navega con las flechas del teclado solo cuando el foco está dentro', () => {
+  it('navega con las flechas del teclado solo cuando el foco está dentro', async () => {
     render(<ImageCarousel images={images} label="Carrusel de pruebas" />);
 
     fireEvent.keyDown(carousel(), { key: 'ArrowRight' });
-    expect(screen.getByAltText('Segunda diapositiva')).toHaveAttribute(
-      'src',
-      '/api/assets/site/b.png',
-    );
+    await expectActiveImage('Segunda diapositiva', '/api/assets/site/b.png');
 
     fireEvent.keyDown(carousel(), { key: 'ArrowLeft' });
-    expect(screen.getByAltText('Primera diapositiva')).toHaveAttribute(
-      'src',
-      '/api/assets/site/a.png',
-    );
+    await expectActiveImage('Primera diapositiva', '/api/assets/site/a.png');
 
     fireEvent.keyDown(document.body, { key: 'ArrowRight' });
-    expect(screen.getByAltText('Primera diapositiva')).toHaveAttribute(
-      'src',
-      '/api/assets/site/a.png',
-    );
+    await expectActiveImage('Primera diapositiva', '/api/assets/site/a.png');
   });
 
-  it('pausa el autoplay al entrar el ratón o el foco y lo reanuda al salir', () => {
-    vi.useFakeTimers();
+  it('pausa el autoplay al entrar el ratón o el foco y lo reanuda al salir', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     render(<ImageCarousel images={images} label="Carrusel de pruebas" />);
 
     fireEvent.mouseEnter(carousel());
     act(() => vi.advanceTimersByTime(5000));
-    expect(screen.getByAltText('Primera diapositiva')).toHaveAttribute(
-      'src',
-      '/api/assets/site/a.png',
-    );
+    expectPosition(1, 3);
 
     fireEvent.mouseLeave(carousel());
     act(() => vi.advanceTimersByTime(5000));
-    expect(screen.getByAltText('Segunda diapositiva')).toHaveAttribute(
-      'src',
-      '/api/assets/site/b.png',
-    );
+    expectPosition(2, 3);
 
     fireEvent.focusIn(screen.getByRole('button', { name: 'Siguiente diapositiva' }));
     act(() => vi.advanceTimersByTime(5000));
-    expect(screen.getByAltText('Segunda diapositiva')).toHaveAttribute(
-      'src',
-      '/api/assets/site/b.png',
-    );
+    expectPosition(2, 3);
 
     fireEvent.focusOut(screen.getByRole('button', { name: 'Siguiente diapositiva' }));
     act(() => vi.advanceTimersByTime(5000));
-    expect(screen.getByAltText('Tercera diapositiva')).toHaveAttribute(
-      'src',
-      '/api/assets/site/c.png',
-    );
+    expectPosition(3, 3);
 
     vi.useRealTimers();
+    await expectActiveImage('Tercera diapositiva', '/api/assets/site/c.png');
   });
 
-  it('el control Pausa/Reanudar detiene y arranca el autoplay', () => {
-    vi.useFakeTimers();
+  it('el control Pausa/Reanudar detiene y arranca el autoplay', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     render(<ImageCarousel images={images} label="Carrusel de pruebas" />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Pausar carrusel' }));
     act(() => vi.advanceTimersByTime(10000));
-    expect(screen.getByAltText('Primera diapositiva')).toHaveAttribute(
-      'src',
-      '/api/assets/site/a.png',
-    );
+    expectPosition(1, 3);
     expect(screen.getByRole('button', { name: 'Reproducir carrusel' })).toBeVisible();
 
     fireEvent.click(screen.getByRole('button', { name: 'Reproducir carrusel' }));
     act(() => vi.advanceTimersByTime(5000));
-    expect(screen.getByAltText('Segunda diapositiva')).toHaveAttribute(
-      'src',
-      '/api/assets/site/b.png',
-    );
+    expectPosition(2, 3);
 
     vi.useRealTimers();
+    await expectActiveImage('Segunda diapositiva', '/api/assets/site/b.png');
   });
 });
 
 describe('ImageCarousel teclado y anuncios', () => {
-  it('cambia el anuncio de posición al navegar manualmente', () => {
+  it('cambia el anuncio de posición al navegar manualmente', async () => {
     render(<ImageCarousel images={images} label="Carrusel de pruebas" />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Siguiente diapositiva' }));
+    await expectActiveImage('Segunda diapositiva', '/api/assets/site/b.png');
     expect(screen.getByText('Diapositiva 2 de 3', { exact: false })).toBeInTheDocument();
-    expect(screen.getByText('2 de 3')).toBeVisible();
+    expectPosition(2, 3);
 
     fireEvent.keyDown(carousel(), { key: 'ArrowRight' });
+    await expectActiveImage('Tercera diapositiva', '/api/assets/site/c.png');
     expect(screen.getByText('Diapositiva 3 de 3', { exact: false })).toBeInTheDocument();
   });
 
