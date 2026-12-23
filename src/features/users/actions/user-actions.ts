@@ -4,6 +4,8 @@ import { PrismaUserRepository } from '@/features/auth/data/user-repository';
 import { getCurrentUser } from '@/features/auth/application/get-current-user';
 import { SESSION_COOKIE_NAME } from '@/features/auth/domain/session';
 import { getChurchBrand } from '@/features/setup/data/site-read-repository';
+import { isNextRedirectError } from '@/features/shell/domain/navigation-error';
+import { revalidateAdminLayout } from '@/lib/cache/revalidate-cms';
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { acceptInvitation } from '../application/accept-invitation';
@@ -32,6 +34,9 @@ export const INITIAL_INVITE_STATE: InviteActionState = {
 
 export const INITIAL_ACCEPT_STATE: AcceptActionState = { error: null };
 
+const INVITE_ERROR = 'No se pudo crear la invitación. Inténtalo de nuevo.';
+const ACCEPT_ERROR = 'No se pudo activar la invitación. Inténtalo de nuevo.';
+
 function text(formData: FormData, name: string): string {
   const value = formData.get(name);
   return typeof value === 'string' ? value : '';
@@ -48,12 +53,12 @@ export async function inviteUserAction(
   _previous: InviteActionState,
   formData: FormData,
 ): Promise<InviteActionState> {
-  const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
-  const user = await getCurrentUser(token);
-  const church = await getChurchBrand();
-
+  let result: Awaited<ReturnType<typeof inviteUser>>;
   try {
-    const result = await inviteUser(
+    const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
+    const user = await getCurrentUser(token);
+    const church = await getChurchBrand();
+    result = await inviteUser(
       user,
       {
         name: text(formData, 'name'),
@@ -69,37 +74,48 @@ export async function inviteUserAction(
         origin: await requestOrigin(),
       },
     );
-
-    if (result.status !== 'ok') {
-      return { ...INITIAL_INVITE_STATE, error: result.error };
-    }
-    return {
-      error: result.emailError,
-      link: result.link,
-      emailSent: result.emailSent,
-      emailStatus: result.emailSent
-        ? 'Invitación enviada por correo.'
-        : 'Correo no configurado: comparte este enlace manualmente.',
-    };
   } catch (error) {
+    if (isNextRedirectError(error)) throw error;
     if (error instanceof ForbiddenError) {
       return { ...INITIAL_INVITE_STATE, error: 'No tienes permiso para invitar usuarios.' };
     }
-    return { ...INITIAL_INVITE_STATE, error: 'No se pudo crear la invitación. Inténtalo de nuevo.' };
+    return { ...INITIAL_INVITE_STATE, error: INVITE_ERROR };
   }
+
+  if (result.status !== 'ok') {
+    return { ...INITIAL_INVITE_STATE, error: result.error };
+  }
+
+  revalidateAdminLayout();
+  return {
+    error: result.emailError,
+    link: result.link,
+    emailSent: result.emailSent,
+    emailStatus: result.emailSent
+      ? 'Invitación enviada por correo.'
+      : 'Correo no configurado: comparte este enlace manualmente.',
+  };
 }
 
 export async function acceptInvitationAction(
   _previous: AcceptActionState,
   formData: FormData,
 ): Promise<AcceptActionState> {
-  const result = await acceptInvitation(
-    text(formData, 'token'),
-    text(formData, 'password'),
-    text(formData, 'passwordConfirm'),
-    { invitations: new PrismaInvitationRepository() },
-  );
+  let result: Awaited<ReturnType<typeof acceptInvitation>>;
+  try {
+    result = await acceptInvitation(
+      text(formData, 'token'),
+      text(formData, 'password'),
+      text(formData, 'passwordConfirm'),
+      { invitations: new PrismaInvitationRepository() },
+    );
+  } catch (error) {
+    if (isNextRedirectError(error)) throw error;
+    return { error: ACCEPT_ERROR };
+  }
 
   if (result.status !== 'ok') return { error: result.error };
+
+  revalidateAdminLayout();
   redirect('/login');
 }
