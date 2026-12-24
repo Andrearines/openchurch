@@ -2,7 +2,8 @@
 
 import { getCurrentUser } from '@/features/auth/application/get-current-user';
 import { SESSION_COOKIE_NAME } from '@/features/auth/domain/session';
-import { revalidatePath } from 'next/cache';
+import { isNextRedirectError } from '@/features/shell/domain/navigation-error';
+import { revalidateCmsLayouts } from '@/lib/cache/revalidate-cms';
 import { cookies } from 'next/headers';
 import { createAccount } from '../application/create-account';
 import { deactivateAccount } from '../application/deactivate-account';
@@ -15,6 +16,10 @@ export interface AccountActionState {
   error: string | null;
   success: string | null;
 }
+
+const SAVE_ERROR = 'No se pudo guardar la cuenta. Inténtalo de nuevo.';
+
+type AccountOutcome = { ok: true } | { ok: false; state: AccountActionState };
 
 function text(formData: FormData, name: string): string {
   const value = formData.get(name);
@@ -44,67 +49,91 @@ function toState(result: { status: string; error?: string }): AccountActionState
     : { error: result.error ?? 'No se pudo guardar.', success: null };
 }
 
-function revalidateAccountViews(): void {
-  revalidatePath('/admin/cuentas');
-  revalidatePath('/(public)/web/[sede]/ofrendar', 'page');
+async function mutate(
+  operation: () => Promise<{ status: string; error?: string }>,
+): Promise<AccountOutcome> {
+  try {
+    const result = await operation();
+    if (result.status !== 'ok') return { ok: false, state: toState(result) };
+    return { ok: true };
+  } catch (error) {
+    if (isNextRedirectError(error)) throw error;
+    return { ok: false, state: { error: SAVE_ERROR, success: null } };
+  }
 }
 
 export async function createAccountAction(
   _previous: AccountActionState,
   formData: FormData,
 ): Promise<AccountActionState> {
-  const user = await userFromCookie();
-  const input = inputFrom(formData);
-  const result = await createAccount(user, input, new PrismaBankAccountRepository());
-  if (result.status === 'ok') revalidateAccountViews();
-  return toState(result);
+  const outcome = await mutate(async () => {
+    const user = await userFromCookie();
+    const input = inputFrom(formData);
+    return createAccount(user, input, new PrismaBankAccountRepository());
+  });
+  if (!outcome.ok) return outcome.state;
+
+  revalidateCmsLayouts();
+  return toState({ status: 'ok' });
 }
 
 export async function updateAccountAction(
   _previous: AccountActionState,
   formData: FormData,
 ): Promise<AccountActionState> {
-  const user = await userFromCookie();
-  const input = inputFrom(formData);
-  const result = await updateAccount(
-    user,
-    text(formData, 'accountId'),
-    input,
-    new PrismaBankAccountRepository(),
-  );
-  if (result.status === 'ok') revalidateAccountViews();
-  return toState(result);
+  const outcome = await mutate(async () => {
+    const user = await userFromCookie();
+    const input = inputFrom(formData);
+    return updateAccount(
+      user,
+      text(formData, 'accountId'),
+      input,
+      new PrismaBankAccountRepository(),
+    );
+  });
+  if (!outcome.ok) return outcome.state;
+
+  revalidateCmsLayouts();
+  return toState({ status: 'ok' });
 }
 
 export async function setPrimaryAccountAction(
   _previous: AccountActionState,
   formData: FormData,
 ): Promise<AccountActionState> {
-  const user = await userFromCookie();
-  const sedeId = text(formData, 'sedeId');
-  const result = await setPrimaryAccount(
-    user,
-    text(formData, 'accountId'),
-    sedeId,
-    new PrismaBankAccountRepository(),
-  );
-  if (result.status === 'ok') revalidateAccountViews();
-  return toState(result);
+  const outcome = await mutate(async () => {
+    const user = await userFromCookie();
+    const sedeId = text(formData, 'sedeId');
+    return setPrimaryAccount(
+      user,
+      text(formData, 'accountId'),
+      sedeId,
+      new PrismaBankAccountRepository(),
+    );
+  });
+  if (!outcome.ok) return outcome.state;
+
+  revalidateCmsLayouts();
+  return toState({ status: 'ok' });
 }
 
 export async function toggleAccountActiveAction(
   _previous: AccountActionState,
   formData: FormData,
 ): Promise<AccountActionState> {
-  const user = await userFromCookie();
-  const sedeId = text(formData, 'sedeId');
-  const result = await deactivateAccount(
-    user,
-    text(formData, 'accountId'),
-    sedeId,
-    text(formData, 'active') === 'on',
-    new PrismaBankAccountRepository(),
-  );
-  if (result.status === 'ok') revalidateAccountViews();
-  return toState(result);
+  const outcome = await mutate(async () => {
+    const user = await userFromCookie();
+    const sedeId = text(formData, 'sedeId');
+    return deactivateAccount(
+      user,
+      text(formData, 'accountId'),
+      sedeId,
+      text(formData, 'active') === 'on',
+      new PrismaBankAccountRepository(),
+    );
+  });
+  if (!outcome.ok) return outcome.state;
+
+  revalidateCmsLayouts();
+  return toState({ status: 'ok' });
 }

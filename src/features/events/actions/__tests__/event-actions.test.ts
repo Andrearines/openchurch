@@ -44,6 +44,12 @@ function form(): FormData {
   return data;
 }
 
+function expectLayoutsRevalidated() {
+  expect(revalidatePath).toHaveBeenCalledTimes(2);
+  expect(revalidatePath).toHaveBeenNthCalledWith(1, '/(admin)/admin', 'layout');
+  expect(revalidatePath).toHaveBeenNthCalledWith(2, '/(public)/web', 'layout');
+}
+
 describe('createEventAction', () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -62,7 +68,7 @@ describe('createEventAction', () => {
     expect(revalidatePath).not.toHaveBeenCalled();
   });
 
-  it('el superadmin crea compartido y revalida el calendario', async () => {
+  it('el superadmin crea compartido y revalida admin y público layouts', async () => {
     state.user = superadmin;
     vi.mocked(state.create).mockResolvedValue({ status: 'ok', event: {} });
 
@@ -73,7 +79,8 @@ describe('createEventAction', () => {
       null,
       expect.any(Object),
     );
-    expect(revalidatePath).toHaveBeenCalledWith('/admin/eventos');
+    expectLayoutsRevalidated();
+    expect(revalidatePath).not.toHaveBeenCalledWith('/admin/eventos');
   });
 
   it('propaga el Forbidden del caso de uso sin revalidar', async () => {
@@ -83,6 +90,33 @@ describe('createEventAction', () => {
     await expect(createEventAction(INITIAL, form())).resolves.toMatchObject({
       error: 'Sin permiso',
     });
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it('propaga el invalid del caso de uso sin revalidar ni mostrar éxito', async () => {
+    state.user = superadmin;
+    vi.mocked(state.create).mockResolvedValue({
+      status: 'invalid',
+      error: 'Ya existe un evento con ese identificador.',
+    });
+
+    const result = await createEventAction(INITIAL, form());
+
+    expect(result).toEqual({ error: 'Ya existe un evento con ese identificador.', success: null });
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it('una excepción inesperada devuelve error genérico sin revalidar ni mostrar éxito', async () => {
+    state.user = superadmin;
+    vi.mocked(state.create).mockRejectedValue(new Error('BD no disponible'));
+
+    const result = await createEventAction(INITIAL, form());
+
+    expect(result).toEqual({
+      error: 'No se pudo guardar el evento. Inténtalo de nuevo.',
+      success: null,
+    });
+    expect(result.error).not.toMatch(/BD no disponible/);
     expect(revalidatePath).not.toHaveBeenCalled();
   });
 });

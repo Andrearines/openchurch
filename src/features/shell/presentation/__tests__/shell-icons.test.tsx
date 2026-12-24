@@ -19,7 +19,7 @@ const sede: ActiveScope = { kind: 'sede', slug: 'sede-a', sedeId: 'sede-1', name
 
 beforeEach(() => {
   vi.resetAllMocks();
-  action.setActiveScopeAction.mockResolvedValue(undefined);
+  action.setActiveScopeAction.mockResolvedValue({ ok: true });
 });
 
 describe('marca sin logo', () => {
@@ -76,7 +76,7 @@ describe('MobileNav con iconos', () => {
     expect(screen.getByRole('option', { name: 'Sede A' })).toBeVisible();
 
     fireEvent.change(select, { target: { value: 'sede-a' } });
-    expect(action.setActiveScopeAction).toHaveBeenCalledWith('sede-a');
+    expect(action.setActiveScopeAction).toHaveBeenCalledWith('sede-a', '/admin/sedes');
   });
 });
 

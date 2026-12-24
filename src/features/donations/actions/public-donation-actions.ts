@@ -1,7 +1,8 @@
 'use server';
 
 import { getPublicSiteForSede } from '@/features/site/application/get-public-site';
-import { revalidatePath } from 'next/cache';
+import { isNextRedirectError } from '@/features/shell/domain/navigation-error';
+import { revalidateAdminLayout } from '@/lib/cache/revalidate-cms';
 import { checkRecentDonation } from '../application/check-recent-donation';
 import { createDonation } from '../application/create-donation';
 import { getActiveAccounts } from '../application/get-active-accounts';
@@ -12,14 +13,13 @@ export interface PublicDonationActionState {
   message: string;
 }
 
+const SUBMIT_ERROR = 'No se pudo registrar la ofrenda. Inténtalo de nuevo.';
+
 function text(value: FormDataEntryValue | null): string {
   return typeof value === 'string' ? value : '';
 }
 
-export async function submitDonationAction(
-  _previous: PublicDonationActionState,
-  formData: FormData,
-): Promise<PublicDonationActionState> {
+async function submit(formData: FormData): Promise<PublicDonationActionState> {
   const slug = text(formData.get('sedeSlug'));
   const site = await getPublicSiteForSede(slug);
   if (!site) {
@@ -57,10 +57,27 @@ export async function submitDonationAction(
   const result = await createDonation(input);
   if (result.status !== 'ok') return { status: 'error', message: result.error };
 
-  revalidatePath('/admin/donaciones');
   return {
     status: 'success',
     message:
       'Gracias, tu ofrenda quedó registrada y será confirmada por un administrador de la sede.',
   };
+}
+
+export async function submitDonationAction(
+  _previous: PublicDonationActionState,
+  formData: FormData,
+): Promise<PublicDonationActionState> {
+  let result: PublicDonationActionState;
+  try {
+    result = await submit(formData);
+  } catch (error) {
+    if (isNextRedirectError(error)) throw error;
+    return { status: 'error', message: SUBMIT_ERROR };
+  }
+
+  if (result.status !== 'success') return result;
+
+  revalidateAdminLayout();
+  return result;
 }

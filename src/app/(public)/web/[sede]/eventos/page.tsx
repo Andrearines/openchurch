@@ -1,9 +1,13 @@
 import { getUpcomingEventsForSedeSlug } from '@/features/events/application/get-upcoming-events';
 import { getSiteImageGalleries } from '@/features/site/application/get-public-site';
+import { PrismaPublicSiteRepository } from '@/features/site/data/public-site-repository';
 import { type CarouselImage } from '@/components/ui/image-carousel';
 import { ImageCarousel } from '@/components/ui/image-carousel';
 import { PublicEventsCalendar } from '@/features/events/presentation/public-events-calendar';
-import { monthStart, nextMonth } from '@/features/events/domain/event';
+import {
+  calendarQueryRange,
+  resolveCalendarState,
+} from '@/features/events/presentation/calendar-range';
 import { notFound } from 'next/navigation';
 
 export const dynamic = 'force-dynamic';
@@ -13,17 +17,17 @@ export default async function WebSedeEventosPage({
   searchParams,
 }: {
   params: Promise<{ sede: string }>;
-  searchParams: Promise<{ month?: string }>;
+  searchParams: Promise<{ view?: string; date?: string; month?: string }>;
 }) {
   const { sede: sedeSlug } = await params;
-  const { month: rawMonth } = await searchParams;
-  const month =
-    rawMonth && /^\d{4}-\d{2}$/.test(rawMonth)
-      ? new Date(`${rawMonth}-01T00:00:00.000Z`)
-      : monthStart(new Date());
+  const search = await searchParams;
+  const church = await new PrismaPublicSiteRepository().findChurch();
+  const timezone = church?.timezone ?? 'UTC';
+  const { view, anchor } = resolveCalendarState(search, timezone);
+  const { from, to } = calendarQueryRange(view, anchor);
 
   const [result, galleries] = await Promise.all([
-    getUpcomingEventsForSedeSlug(sedeSlug, month, nextMonth(month)),
+    getUpcomingEventsForSedeSlug(sedeSlug, from, to),
     getSiteImageGalleries(),
   ]);
   if (!result) notFound();
@@ -47,8 +51,9 @@ export default async function WebSedeEventosPage({
       </header>
       <PublicEventsCalendar
         events={result.events}
-        month={month}
-        timezone={result.timezone}
+        view={view}
+        anchorDate={anchor}
+        timezone={timezone}
         baseHref={`/web/${result.sede.slug}/eventos`}
       />
     </div>

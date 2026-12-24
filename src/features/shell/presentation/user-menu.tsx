@@ -59,7 +59,10 @@ export function UserMenu({ userName }: UserMenuProps) {
             <span>Tema</span>
             <ThemeToggle />
           </div>
-          <LogoutButton className="min-h-11 w-full justify-start text-label-sm" />
+          <LogoutButton
+            className="min-h-11 w-full justify-start text-label-sm"
+            onClose={() => setOpen(false)}
+          />
         </div>
       ) : null}
     </div>

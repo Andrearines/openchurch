@@ -6,6 +6,7 @@ import { emptySiteImageGalleries } from '@/features/site/domain/site-image';
 const useCase = vi.hoisted(() => ({ getUpcomingEventsForSedeSlug: vi.fn() }));
 const galleries = vi.hoisted(() => ({ getSiteImageGalleries: vi.fn() }));
 const navigation = vi.hoisted(() => ({ notFound: vi.fn() }));
+const church = vi.hoisted(() => ({ findChurch: vi.fn() }));
 
 vi.mock('@/features/events/application/get-upcoming-events', () => ({
   getUpcomingEventsForSedeSlug: useCase.getUpcomingEventsForSedeSlug,
@@ -13,14 +14,19 @@ vi.mock('@/features/events/application/get-upcoming-events', () => ({
 vi.mock('@/features/site/application/get-public-site', () => ({
   getSiteImageGalleries: galleries.getSiteImageGalleries,
 }));
+vi.mock('@/features/site/data/public-site-repository', () => ({
+  PrismaPublicSiteRepository: class {
+    findChurch = church.findChurch;
+  },
+}));
 vi.mock('next/navigation', () => ({ notFound: navigation.notFound }));
 
 import WebSedeEventosPage from './page';
 
-function context(sede: string, month?: string) {
+function context(sede: string, query: Record<string, string> = {}) {
   return {
     params: Promise.resolve({ sede }),
-    searchParams: Promise.resolve(month ? { month } : {}),
+    searchParams: Promise.resolve(query),
   };
 }
 
@@ -39,6 +45,7 @@ const sede = {
 describe('WebSedeEventosPage', () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    church.findChurch.mockResolvedValue({ timezone: 'UTC' });
     galleries.getSiteImageGalleries.mockResolvedValue(emptySiteImageGalleries());
     useCase.getUpcomingEventsForSedeSlug.mockResolvedValue({
       sede,
@@ -50,16 +57,50 @@ describe('WebSedeEventosPage', () => {
     });
   });
 
-  it('muestra solo los eventos de la sede del slug', async () => {
-    render(await WebSedeEventosPage(context('templo', '2026-12')));
+  it('muestra solo los eventos de la sede del slug con ventana mensual ampliada', async () => {
+    render(await WebSedeEventosPage(context('templo', { month: '2026-12' })));
 
     expect(useCase.getUpcomingEventsForSedeSlug).toHaveBeenCalledWith(
       'templo',
-      new Date('2026-12-01T00:00:00.000Z'),
-      new Date('2027-01-01T00:00:00.000Z'),
+      new Date('2026-11-29T00:00:00.000Z'),
+      new Date('2027-01-12T00:00:00.000Z'),
     );
     expect(screen.getByRole('heading', { level: 1, name: 'Eventos de Templo' })).toBeVisible();
-    expect(screen.getByRole('link', { name: /Evento uno/ })).toHaveAttribute(
+    const detailLinks = screen.getAllByRole('link', { name: /Evento uno/ });
+    expect(detailLinks.length).toBeGreaterThan(0);
+    for (const link of detailLinks) {
+      expect(link).toHaveAttribute('href', '/web/templo/eventos/evento-uno');
+    }
+  });
+
+  it('interpreta view y date conservando el baseHref de la sede y la zona horaria', async () => {
+    church.findChurch.mockResolvedValue({ timezone: 'America/Bogota' });
+    useCase.getUpcomingEventsForSedeSlug.mockResolvedValue({
+      sede,
+      events: [makePublicEvent({ sedeIds: ['sede-1'] })],
+      timezone: 'America/Bogota',
+    });
+
+    render(
+      await WebSedeEventosPage(
+        context('templo', { view: 'tres-dias', date: '2026-12-20' }),
+      ),
+    );
+
+    expect(useCase.getUpcomingEventsForSedeSlug).toHaveBeenCalledWith(
+      'templo',
+      new Date('2026-12-19T00:00:00.000Z'),
+      new Date('2026-12-24T00:00:00.000Z'),
+    );
+    expect(screen.getByRole('link', { name: '3 días' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(screen.getByRole('link', { name: '3 días anteriores' })).toHaveAttribute(
+      'href',
+      '/web/templo/eventos?view=tres-dias&date=2026-12-17',
+    );
+    expect(screen.getAllByRole('link', { name: /Evento uno/ })[0]).toHaveAttribute(
       'href',
       '/web/templo/eventos/evento-uno',
     );

@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { PageHeader } from '@/components/ui/page-header';
-import { FilterBar } from '@/components/ui/filter-bar';
+import { countForFilter, FilterBar } from '@/components/ui/filter-bar';
 import { DataTable } from '@/components/ui/data-table';
 import Link from 'next/link';
 import { calculateProgress } from '../domain/progress';
@@ -31,12 +31,14 @@ export function ProjectsPanel({
   const router = useRouter();
   const [status, setStatus] = useState<string>('');
 
-  const filtered = projects.filter((project) => {
+  const matchesStatus = (project: Project, value: string): boolean => {
     const progress = calculateProgress(project.checklistItems);
-    if (status === 'active') return progress < 100;
-    if (status === 'completed') return progress === 100 && project.checklistItems.length > 0;
+    if (value === 'active') return progress < 100;
+    if (value === 'completed') return progress === 100 && project.checklistItems.length > 0;
     return true;
-  });
+  };
+
+  const filtered = projects.filter((project) => matchesStatus(project, status));
 
   const columns = [
     { header: 'Título', accessorKey: 'title' },
@@ -44,19 +46,32 @@ export function ProjectsPanel({
       header: 'Meta',
       accessorKey: 'goalAmount',
       className: 'tabular-nums text-ink',
-      render: (value: unknown) => formatGoal(value as number, currency),
+      render: (value: unknown) => `Meta: ${formatGoal(value as number, currency)}`,
     },
     {
       header: 'Avance',
       accessorKey: 'checklistItems',
       className: 'tabular-nums',
-      render: (value: unknown) => {
-        const progress = calculateProgress(value as unknown as readonly { done: boolean }[]);
+      render: (value: unknown, row: Project) => {
+        const items = value as unknown as readonly { done: boolean }[];
+        const progress = calculateProgress(items);
         return (
-          <span className="text-body-sm text-ink">
-            {progress}%{' '}
-            <span className="text-ink-2">({(value as unknown as readonly { done: boolean }[]).length} ítem{(value as unknown as readonly { done: boolean }[]).length !== 1 ? 's' : ''})</span>
-          </span>
+          <div
+            role="progressbar"
+            aria-valuenow={progress}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label={`Avance de ${row.title}`}
+            className="flex min-w-0 flex-col gap-1"
+          >
+            <span className="text-body-sm text-ink">
+              {progress}%{' '}
+              <span className="text-ink-2">({items.length} ítem{items.length !== 1 ? 's' : ''})</span>
+            </span>
+            <div className="h-2 w-full overflow-hidden rounded-full bg-surface-2">
+              <div className="h-full rounded-full bg-primary" style={{ width: `${progress}%` }} />
+            </div>
+          </div>
         );
       },
     },
@@ -96,7 +111,7 @@ export function ProjectsPanel({
           canManage ? (
             <Link
               href="/admin/proyectos/nuevo"
-              className="rounded bg-primary px-gutter-md py-2.5 text-label-lg text-on-primary transition-colors duration-state-change ease-state-change hover:bg-inverse focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex min-h-11 items-center rounded bg-primary px-gutter-md py-2.5 text-label-lg text-on-primary transition-colors duration-state-change ease-state-change hover:bg-inverse focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               Nuevo proyecto
             </Link>
@@ -107,7 +122,7 @@ export function ProjectsPanel({
         items={STATUS_FILTERS.map((filter) => ({
           value: filter.value,
           label: filter.label,
-          count: filtered.length,
+          count: countForFilter(projects, filter.value, matchesStatus),
         }))}
         selectedValue={status}
         onChange={setStatus}

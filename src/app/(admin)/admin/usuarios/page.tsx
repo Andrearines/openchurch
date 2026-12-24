@@ -1,7 +1,6 @@
 import { AuthorizationService } from '@/features/auth/application/authorization-service';
 import { getCurrentUser } from '@/features/auth/application/get-current-user';
 import { SESSION_COOKIE_NAME } from '@/features/auth/domain/session';
-import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/ui/page-header';
 import { getSedesIndex, toPanelScope } from '@/features/panel/application/get-panel-summary';
 import { resolveScopeFromRequest } from '@/features/shell/application/scope-resolver';
@@ -41,13 +40,6 @@ export default async function AdminUsuariosPage() {
       <PageHeader
         title="Usuarios e invitaciones"
         description="Invita a tu comunidad sin registro público. Cada enlace es de un solo uso."
-        actions={
-          canInvite ? (
-            <Button type="submit" form="invitar-usuario">
-              Invitar usuario
-            </Button>
-          ) : null
-        }
       />
       <UsersPanel
         sedes={sedes.map((sede) => ({ id: sede.id, name: sede.name }))}

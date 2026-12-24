@@ -132,7 +132,11 @@ describe('SiteImageSlot', () => {
     expect(screen.getByRole('button', { name: 'Bajar Primera' })).toBeDisabled();
   });
 
-  it('retira solo tras confirmación y permite cancelar', async () => {
+  it('retira solo tras confirmación, mantiene el diálogo abierto hasta resolver y permite cancelar', async () => {
+    let resolveDelete: ((value: unknown) => void) | undefined;
+    actions.deleteSiteImageAction.mockImplementation(
+      () => new Promise((resolve) => { resolveDelete = resolve; }),
+    );
     render(<SiteImageSlot slot={hero} images={[image('img-1', 0, 'Foto a retirar')]} />);
 
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -151,6 +155,32 @@ describe('SiteImageSlot', () => {
     await waitFor(() => expect(actions.deleteSiteImageAction).toHaveBeenCalledTimes(1));
     const formData = actions.deleteSiteImageAction.mock.calls[0][1] as FormData;
     expect(formData.get('imageId')).toBe('img-1');
+
+    expect(screen.getByRole('dialog')).toBeVisible();
+    const processing = await screen.findByRole('button', { name: 'Procesando…' });
+    expect(processing).toBeDisabled();
+    expect(processing).toHaveAttribute('aria-busy', 'true');
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.getByRole('dialog')).toBeVisible();
+
+    const overlay = screen.getByRole('dialog').parentElement?.querySelector('[aria-hidden="true"]');
+    expect(overlay).not.toBeNull();
+    fireEvent.click(overlay as Element);
+    expect(screen.getByRole('dialog')).toBeVisible();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar diálogo' }));
+    expect(screen.getByRole('dialog')).toBeVisible();
+
+    const cancel = screen.getByRole('button', { name: 'Cancelar' });
+    expect(cancel).toBeDisabled();
+    fireEvent.click(cancel);
+    expect(screen.getByRole('dialog')).toBeVisible();
+    expect(actions.deleteSiteImageAction).toHaveBeenCalledTimes(1);
+
+    resolveDelete?.({ error: null, success: 'Imagen retirada.' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(screen.getByRole('status')).toHaveTextContent('Imagen retirada.');
   });
 
   it('muestra el estado vacío sin controles de orden', () => {

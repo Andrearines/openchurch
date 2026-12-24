@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { PageHeader } from '@/components/ui/page-header';
-import { FilterBar } from '@/components/ui/filter-bar';
+import { countForFilter, FilterBar } from '@/components/ui/filter-bar';
 import { DataTable } from '@/components/ui/data-table';
 import Link from 'next/link';
 import type { Post, PostStatus } from '../domain/post';
@@ -78,7 +78,7 @@ export function PostsPanel({
           canEdit ? (
             <Link
               href="/admin/blog/nuevo"
-              className="rounded bg-primary px-gutter-md py-2.5 text-label-lg text-on-primary transition-colors duration-state-change ease-state-change hover:bg-inverse focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex min-h-11 items-center rounded bg-primary px-gutter-md py-2.5 text-label-lg text-on-primary transition-colors duration-state-change ease-state-change hover:bg-inverse focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               Nuevo artículo
             </Link>
@@ -89,7 +89,7 @@ export function PostsPanel({
         items={STATUS_FILTERS.map((filter) => ({
           value: filter.value,
           label: filter.label,
-          count: filtered.length,
+          count: countForFilter(posts, filter.value, (post, value) => post.status === value),
         }))}
         selectedValue={status}
         onChange={(value) => setStatus(value as PostStatus | '')}

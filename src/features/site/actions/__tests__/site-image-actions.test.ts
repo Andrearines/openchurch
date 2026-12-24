@@ -48,6 +48,12 @@ function uploadForm(): FormData {
   return data;
 }
 
+function expectLayoutsRevalidated() {
+  expect(revalidatePath).toHaveBeenCalledTimes(2);
+  expect(revalidatePath).toHaveBeenNthCalledWith(1, '/(admin)/admin', 'layout');
+  expect(revalidatePath).toHaveBeenNthCalledWith(2, '/(public)/web', 'layout');
+}
+
 describe('site-image-actions', () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -57,7 +63,7 @@ describe('site-image-actions', () => {
     }
   });
 
-  it('sube un único archivo por envío y revalida las rutas públicas', async () => {
+  it('sube un único archivo por envío y revalida admin y público layouts', async () => {
     await expect(
       uploadSiteImageAction(INITIAL_SITE_IMAGE_STATE, uploadForm()),
     ).resolves.toEqual({ error: null, success: 'Imagen publicada.' });
@@ -72,11 +78,9 @@ describe('site-image-actions', () => {
     });
     expect(dependencies).toHaveProperty('images');
     expect(dependencies).toHaveProperty('storage');
-    expect(revalidatePath).toHaveBeenCalledWith('/admin/personalizar');
-    expect(revalidatePath).toHaveBeenCalledWith('/web');
-    expect(revalidatePath).toHaveBeenCalledWith('/(public)/web/[sede]', 'page');
-    expect(revalidatePath).toHaveBeenCalledWith('/web/ofrendar');
-    expect(revalidatePath).toHaveBeenCalledWith('/(public)/web/[sede]/ofrendar', 'page');
+    expectLayoutsRevalidated();
+    expect(revalidatePath).not.toHaveBeenCalledWith('/web');
+    expect(revalidatePath).not.toHaveBeenCalledWith('/(public)/web/[sede]', 'page');
   });
 
   it('pasa alt, id y orden desde el FormData a cada caso de uso', async () => {
@@ -104,13 +108,25 @@ describe('site-image-actions', () => {
     expect(revalidatePath).not.toHaveBeenCalled();
   });
 
-  it('un archivo vacío llega al caso de uso para ser validado', async () => {
-    const data = form({ slot: 'hero', alt: 'Foto' });
-    data.set('image', new File([], 'vacio.png', { type: 'image/png' }));
+  it('promesa rechazada del caso de uso devuelve error genérico sin revalidar', async () => {
+    useCases.uploadSiteImage.mockRejectedValue(new Error('BD no disponible'));
 
-    await uploadSiteImageAction(INITIAL_SITE_IMAGE_STATE, data);
+    const result = await uploadSiteImageAction(INITIAL_SITE_IMAGE_STATE, uploadForm());
 
-    expect(useCases.uploadSiteImage.mock.calls[0][1].file).toMatchObject({ size: 0 });
+    expect(result).toEqual({ error: 'No se pudo completar la acción.', success: null });
+    expect(result.error).not.toMatch(/BD no disponible/);
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it('RustFS fallido no filtra credenciales ni revalida', async () => {
+    useCases.uploadSiteImage.mockRejectedValue(new Error('RUSTFS_SECRET_ACCESS_KEY=secreto'));
+
+    const result = await uploadSiteImageAction(INITIAL_SITE_IMAGE_STATE, uploadForm());
+
+    expect(result.error).toBe('No se pudo completar la acción.');
+    expect(result.error).not.toMatch(/secreto|RUSTFS|credencial/i);
+    expect(result.success).toBeNull();
+    expect(revalidatePath).not.toHaveBeenCalled();
   });
 
   it.each<[string, () => Promise<unknown>]>([

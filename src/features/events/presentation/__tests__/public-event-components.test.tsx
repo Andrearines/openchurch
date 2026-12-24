@@ -27,28 +27,39 @@ describe('componentes públicos de eventos', () => {
     expect(screen.getByText(/20 de diciembre de 2026/).className).toContain('tabular-nums');
   });
 
-  it('la rejilla enlaza al detalle y navega entre meses', () => {
+  it('la rejilla enlaza al detalle y navega entre periodos con view y date', () => {
     render(
       <PublicEventsCalendar
         events={[makePublicEvent()]}
-        month={MONTH}
+        view="mes"
+        anchorDate={MONTH}
         timezone={TZ}
         baseHref="/web/eventos"
       />,
     );
 
     expect(screen.getByRole('grid')).toBeVisible();
-    expect(screen.getByRole('link', { name: /Evento uno/ })).toHaveAttribute(
-      'href',
-      '/web/eventos/evento-uno',
-    );
+    const detailLinks = screen.getAllByRole('link', { name: /Evento uno/ });
+    expect(detailLinks.length).toBeGreaterThan(0);
+    for (const link of detailLinks) {
+      expect(link).toHaveAttribute('href', '/web/eventos/evento-uno');
+    }
     expect(screen.getByRole('link', { name: 'Mes anterior' })).toHaveAttribute(
       'href',
-      '/web/eventos?month=2026-11',
+      '/web/eventos?view=mes&date=2026-11-01',
     );
     expect(screen.getByRole('link', { name: 'Mes siguiente' })).toHaveAttribute(
       'href',
-      '/web/eventos?month=2027-01',
+      '/web/eventos?view=mes&date=2027-01-01',
+    );
+    expect(screen.getByRole('link', { name: 'Mes' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Semana' })).toHaveAttribute(
+      'href',
+      '/web/eventos?view=semana&date=2026-12-01',
+    );
+    expect(screen.getByRole('link', { name: '3 días' })).toHaveAttribute(
+      'href',
+      '/web/eventos?view=tres-dias&date=2026-12-01',
     );
   });
 

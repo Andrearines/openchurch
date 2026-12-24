@@ -1,13 +1,13 @@
 'use client';
 
+import { Check } from 'lucide-react';
 import { useState } from 'react';
 
 import { PageHeader } from '@/components/ui/page-header';
-import { FilterBar } from '@/components/ui/filter-bar';
+import { countForFilter, FilterBar } from '@/components/ui/filter-bar';
 import { DataTable } from '@/components/ui/data-table';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { useActionState } from 'react';
+import { startTransition, useActionState } from 'react';
 import { confirmDonationAction, type DonationActionState } from '../actions/donation-actions';
 import { formatAmount, type Donation } from '../domain/donation';
 
@@ -65,17 +65,33 @@ export function DonationsPanel({
     },
   ];
 
+  const rowActions = (donation: Donation) =>
+    canConfirm && donation.status === 'pending'
+      ? [
+          {
+            label: `Confirmar donación de ${donation.donorName} por ${formatAmount(donation.amount, currency)}`,
+            variant: 'primary' as const,
+            icon: Check,
+            onAction: (row: Donation) => {
+              const formData = new FormData();
+              formData.append('donationId', row.id);
+              startTransition(() => action(formData));
+            },
+          },
+        ]
+      : [];
+
   return (
     <section className="flex min-w-0 flex-col gap-gutter-lg">
       <PageHeader
         title="Donaciones"
-        description={`Ámbito de la sede seleccionada. Las ofrendas se autodeclaran y se confirman desde la sede correspondiente.`}
+        description="Ámbito de la sede seleccionada. Sin pasarelas ni cobro online: las ofrendas se autodeclaran y se confirman desde la sede correspondiente."
       />
       <FilterBar
         items={STATUS_FILTERS.map((filter) => ({
           value: filter.value,
           label: filter.label,
-          count: filtered.length,
+          count: countForFilter(donations, filter.value, (donation, value) => donation.status === value),
         }))}
         selectedValue={status}
         onChange={setStatus}
@@ -83,29 +99,12 @@ export function DonationsPanel({
       <DataTable<Donation>
         columns={columns}
         rows={filtered}
+        rowActions={rowActions}
         emptyTitle="No hay donaciones en este ámbito"
         emptyDescription="Las ofrendas se declaran públicamente y aparecen aquí pendientes de confirmación."
       />
 
-      {donations.length > 0 && canConfirm && (
-        <div className="flex min-w-0 flex-wrap gap-gutter-sm">
-          {filtered
-            .filter((donation) => donation.status === 'pending')
-            .map((donation) => (
-              <form
-                key={donation.id}
-                action={action}
-                className="flex min-w-0 items-center gap-gutter-sm"
-              >
-                <input type="hidden" name="donationId" value={donation.id} />
-                <Button type="submit" disabled={pending} pending={pending}>
-                  {pending ? 'Procesando…' : 'Confirmar'}
-                </Button>
-              </form>
-            ))}
-        </div>
-      )}
-
+      {pending ? <p role="status" className="text-body-sm text-ink-2">Confirmando donación…</p> : null}
       {state.error ? <p role="alert" className="text-body-sm text-danger">{state.error}</p> : null}
       {state.success ? (
         <p role="status" className="text-body-sm text-success">{state.success}</p>

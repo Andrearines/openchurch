@@ -9,6 +9,7 @@ vi.mock('@/features/auth/actions/auth-actions', () => ({ signOutAction: action.s
 vi.mock('../../actions/set-active-scope-action', () => ({
   setActiveScopeAction: action.setActiveScopeAction,
 }));
+vi.mock('next/navigation', () => ({ usePathname: () => '/admin/panel' }));
 
 const globalScope: ActiveScope = { kind: 'global' };
 const sede: ActiveScope = { kind: 'sede', slug: 'sede-a', sedeId: 'sede-1', name: 'Sede A' };
@@ -25,7 +26,13 @@ function renderAppBar() {
   );
 }
 
+function openUserMenu() {
+  fireEvent.click(screen.getByRole('button', { name: 'Menú de usuario de Luis Gómez' }));
+}
+
 beforeEach(() => {
+  action.setActiveScopeAction.mockReset();
+  action.setActiveScopeAction.mockResolvedValue({ ok: true });
   localStorage.clear();
   const root = document.documentElement;
   root.removeAttribute('data-theme');
@@ -38,7 +45,7 @@ afterEach(() => {
 });
 
 describe('AppBar con ThemeToggle', () => {
-  it('conserva marca, usuario, ámbito y logout', () => {
+  it('conserva marca, usuario, ámbito y logout (vía menú de usuario)', () => {
     renderAppBar();
 
     expect(screen.getByText('Iglesia Gracia')).toBeVisible();
@@ -47,7 +54,9 @@ describe('AppBar con ThemeToggle', () => {
     expect(scopeSelect).toHaveValue('');
     expect(screen.getByRole('option', { name: 'Sede A' })).toBeVisible();
     fireEvent.change(scopeSelect, { target: { value: 'sede-a' } });
-    expect(action.setActiveScopeAction).toHaveBeenCalledWith('sede-a');
+    expect(action.setActiveScopeAction).toHaveBeenCalledWith('sede-a', '/admin/panel');
+
+    openUserMenu();
     expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeVisible();
   });
 
@@ -60,6 +69,7 @@ describe('AppBar con ThemeToggle', () => {
     expect(container.querySelector('svg.lucide-church')).not.toBeNull();
     expect(container.querySelector('svg.lucide-user-round')).toHaveAttribute('aria-hidden', 'true');
     expect(container.querySelector('svg.lucide-moon')).not.toBeNull();
+    openUserMenu();
     const logout = screen.getByRole('button', { name: 'Cerrar sesión' });
     expect(logout.querySelector('svg.lucide-log-out')).toHaveAttribute('aria-hidden', 'true');
     expect(logout).toHaveTextContent('Cerrar sesión');
@@ -90,17 +100,22 @@ describe('AppBar con ThemeToggle', () => {
     expect(header?.className).not.toContain('overflow-hidden');
     expect(screen.getByLabelText('Ámbito activo').className).toContain('min-h-11');
     expect(screen.getByRole('button', { name: 'Tema claro activo. Cambiar a tema oscuro' }).className).toContain('h-11 w-11');
+    openUserMenu();
     expect(screen.getByRole('button', { name: 'Cerrar sesión' }).className).toContain('min-h-11');
   });
 
-  it('integra la nav bar horizontal y los disparadores de menú sin cambiar los controles previos', () => {
+  it('no renderiza la NavBar horizontal: solo marca, ámbito, tema y menú de usuario', () => {
     renderAppBar();
 
-    expect(screen.getByRole('navigation', { name: 'Navegación superior' })).toBeVisible();
+    // D-068: cero enlaces de navegación en la barra superior de admin.
+    expect(screen.queryByRole('navigation', { name: 'Navegación superior' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Panel' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Sedes' })).toBeNull();
+
+    // Controles que sí permanecen en el AppBar.
     expect(screen.getByRole('button', { name: 'Abrir menú de navegación' })).toBeVisible();
-    expect(
-      screen.getByRole('button', { name: 'Menú de usuario de Luis Gómez' }),
-    ).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeVisible();
+    expect(screen.getByLabelText('Ámbito activo')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Tema claro activo. Cambiar a tema oscuro' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Menú de usuario de Luis Gómez' })).toBeVisible();
   });
 });

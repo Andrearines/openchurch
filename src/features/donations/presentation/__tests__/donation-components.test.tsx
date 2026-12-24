@@ -29,9 +29,15 @@ describe('DonationsPanel', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Donaciones' })).toBeVisible();
     expect(screen.getByText('Pendiente')).toBeVisible();
     expect(screen.getByText('Confirmada')).toBeVisible();
-    expect(screen.getByText(/25/)).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Confirmar' })).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }));
+    const amountCell = screen.getByText(/25/).closest('td');
+    expect(amountCell?.className).toContain('tabular-nums');
+    const confirmButton = screen.getByRole('button', {
+      name: /Confirmar donación de .* por .*25/,
+    });
+    expect(confirmButton).toBeVisible();
+    expect(confirmButton).toHaveAttribute('title', confirmButton.getAttribute('aria-label')!);
+    expect(confirmButton.closest('tr')).toHaveTextContent('25');
+    fireEvent.click(confirmButton);
     expect(confirm.action).toHaveBeenCalled();
   });
 
@@ -56,7 +62,7 @@ describe('DonationsPanel', () => {
 
   it('sin permiso no muestra confirmación', () => {
     render(<DonationsPanel donations={[makeDonation()]} currency="USD" canConfirm={false} />);
-    expect(screen.queryByRole('button', { name: 'Confirmar' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Confirmar donación/ })).toBeNull();
   });
 
   it('estado vacío cálido', () => {

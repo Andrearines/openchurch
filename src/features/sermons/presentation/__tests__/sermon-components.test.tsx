@@ -45,6 +45,10 @@ describe('componentes de prédicas', () => {
     expect(screen.getByText('Prédica uno')).toBeVisible();
     expect(screen.getByText(/Ana Pérez/)).toBeVisible();
     expect(screen.getByText(/Juan 3:16/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Escuchar audio' })).toHaveAttribute(
+      'href',
+      '/api/assets/sermons/audio.mp3',
+    );
     expect(screen.getByRole('button', { name: 'Editar' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Nueva prédica' })).toHaveAttribute(
       'href',

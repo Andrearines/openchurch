@@ -1,8 +1,6 @@
 import { ThemeToggle } from '@/components/ui/theme-toggle';
-import { LogoutButton } from '@/features/auth/presentation/logout-button';
 import { scopeLabel, type ActiveScope } from '../domain/active-scope';
 import { BrandMark } from './brand-mark';
-import { NavBar } from './nav-bar';
 import { NavDrawer } from './nav-drawer';
 import { ScopePicker } from './scope-picker';
 import { UserMenu } from './user-menu';
@@ -15,6 +13,13 @@ interface AppBarProps {
   allowedScopes: readonly ActiveScope[];
 }
 
+/** Cabecera de administración sin barra horizontal de navegación.
+ *
+ * D-068: en rutas /admin/* el sidebar persistente y el drawer móvil son la
+ * única navegación. El AppBar conserva únicamente marca, ámbito,
+ * selector de ámbito, tema y menú de usuario. El cierre de sesión vive en
+ * el menú de usuario (y en el drawer móvil), nunca duplicado en la barra.
+ */
 export function AppBar({ churchName, logoUrl, userName, scope, allowedScopes }: AppBarProps) {
   return (
     <header className="flex min-w-0 flex-wrap items-center justify-between gap-gutter-sm border-b border-line bg-surface px-gutter-lg py-gutter-sm">
@@ -29,13 +34,11 @@ export function AppBar({ churchName, logoUrl, userName, scope, allowedScopes }: 
           <p className="text-body-sm text-ink">Bienvenida de nuevo</p>
         </div>
       </div>
-      <NavBar />
       <div className="flex min-w-0 shrink-0 flex-wrap items-center justify-end gap-gutter-sm">
         <NavDrawer scope={scope} allowedScopes={allowedScopes} />
         <ScopePicker scope={scope} allowedScopes={allowedScopes} className="min-h-11" />
         <UserMenu userName={userName} />
         <ThemeToggle />
-        <LogoutButton />
       </div>
     </header>
   );

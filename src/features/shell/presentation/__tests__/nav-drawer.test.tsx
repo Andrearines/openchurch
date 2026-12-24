@@ -5,10 +5,14 @@ import { NAV_ITEMS } from '../nav-items';
 import { NavDrawer } from '../nav-drawer';
 
 const pathname = vi.hoisted(() => ({ value: '/admin/eventos/nuevo' as string | null }));
-const action = vi.hoisted(() => ({ setActiveScopeAction: vi.fn() }));
+const scopeAction = vi.hoisted(() => ({ setActiveScopeAction: vi.fn() }));
+const logoutAction = vi.hoisted(() => ({ signOutAction: vi.fn() }));
 vi.mock('next/navigation', () => ({ usePathname: () => pathname.value }));
 vi.mock('../../actions/set-active-scope-action', () => ({
-  setActiveScopeAction: action.setActiveScopeAction,
+  setActiveScopeAction: scopeAction.setActiveScopeAction,
+}));
+vi.mock('@/features/auth/actions/auth-actions', () => ({
+  signOutAction: logoutAction.signOutAction,
 }));
 
 const globalScope: ActiveScope = { kind: 'global' };
@@ -17,6 +21,7 @@ const sede: ActiveScope = { kind: 'sede', slug: 'sede-a', sedeId: 'sede-1', name
 beforeEach(() => {
   pathname.value = '/admin/eventos/nuevo';
   vi.clearAllMocks();
+  scopeAction.setActiveScopeAction.mockResolvedValue({ ok: true });
 });
 
 function openDrawer() {
@@ -57,7 +62,7 @@ describe('NavDrawer móvil', () => {
     expect(panel.querySelectorAll('nav svg[class*="lucide-"]')).toHaveLength(NAV_ITEMS.length);
     expect(within(panel).getByLabelText('Ámbito activo').className).toContain('min-h-11');
     fireEvent.change(within(panel).getByLabelText('Ámbito activo'), { target: { value: 'sede-a' } });
-    expect(action.setActiveScopeAction).toHaveBeenCalledWith('sede-a');
+    expect(scopeAction.setActiveScopeAction).toHaveBeenCalledWith('sede-a', '/admin/eventos/nuevo');
   });
 
   it('cierra con botón, con Escape y con el overlay, devolviendo el foco al disparador', () => {
@@ -88,5 +93,34 @@ describe('NavDrawer móvil', () => {
 
     fireEvent.click(within(panel).getByRole('link', { name: 'Panel' }));
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  describe('Cierre de sesión en el drawer (D-069)', () => {
+    it('renderiza LogOut con etiqueta visible, target 44 px, sin estado activo y fuera del nav de destinos', () => {
+      render(<NavDrawer scope={globalScope} allowedScopes={[globalScope, sede]} />);
+      const panel = openDrawer().panel;
+
+      const nav = within(panel).getByRole('navigation', { name: 'Navegación del menú' });
+      const logout = within(panel).getByRole('button', { name: 'Cerrar sesión' });
+      // Es una acción aparte, no un destino dentro del nav de navegación.
+      expect(nav.contains(logout)).toBe(false);
+      expect(logout.querySelector('svg.lucide-log-out')).toHaveAttribute('aria-hidden', 'true');
+      expect(logout).toHaveTextContent('Cerrar sesión');
+      expect(logout.className).toContain('min-h-11');
+      expect(logout).not.toHaveAttribute('aria-current');
+      // icono + etiqueta, sin hueco vacío ni solo-icono
+      expect(logout.querySelectorAll('svg')).toHaveLength(1);
+    });
+
+    it('al pulsar cierra sesión, invoca la acción existente y cierra el drawer', () => {
+      render(<NavDrawer scope={globalScope} allowedScopes={[globalScope, sede]} />);
+      const { panel } = openDrawer();
+
+      const logout = within(panel).getByRole('button', { name: 'Cerrar sesión' });
+      fireEvent.click(logout);
+
+      expect(logoutAction.signOutAction).toHaveBeenCalled();
+      expect(screen.queryByRole('dialog', { name: 'Menú de navegación' })).toBeNull();
+    });
   });
 });

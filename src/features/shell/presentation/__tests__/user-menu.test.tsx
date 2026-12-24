@@ -69,7 +69,7 @@ describe('UserMenu', () => {
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
   });
 
-  it('cierra sesión con la acción existente y targets de 44 px', async () => {
+  it('cierra sesión con la acción existente, cierra el menú, sin estado activo y target 44 px', async () => {
     render(<UserMenu userName="Luis Gómez" />);
     const { panel } = openMenu();
 
@@ -79,8 +79,12 @@ describe('UserMenu', () => {
 
     const logout = within(panel).getByRole('button', { name: 'Cerrar sesión' });
     expect(logout.className).toContain('min-h-11');
+    expect(logout).not.toHaveAttribute('aria-current');
+    expect(logout.querySelector('svg.lucide-log-out')).toHaveAttribute('aria-hidden', 'true');
+    expect(logout).toHaveTextContent('Cerrar sesión');
     expect(within(panel).getByRole('button', { name: /Tema/ }).className).toContain('h-11 w-11');
     fireEvent.click(logout);
     await waitFor(() => expect(action.signOutAction).toHaveBeenCalled());
+    expect(screen.queryByRole('dialog', { name: 'Menú de usuario' })).toBeNull();
   });
 });

@@ -2,9 +2,10 @@
 
 import { getCurrentUser } from '@/features/auth/application/get-current-user';
 import { SESSION_COOKIE_NAME } from '@/features/auth/domain/session';
+import { isNextRedirectError } from '@/features/shell/domain/navigation-error';
 import type { LogoFile } from '@/features/setup/domain/logo';
 import { RustfsFileStorageRepository, rustfsConfigFromEnv } from '@/features/storage/data/rustfs-file-storage-repository';
-import { revalidatePath } from 'next/cache';
+import { revalidateCmsLayouts } from '@/lib/cache/revalidate-cms';
 import { cookies } from 'next/headers';
 import { cancelEvent } from '../application/cancel-event';
 import { createEvent } from '../application/create-event';
@@ -16,6 +17,8 @@ export interface EventActionState {
   error: string | null;
   success: string | null;
 }
+
+const SAVE_ERROR = 'No se pudo guardar el evento. Inténtalo de nuevo.';
 
 function text(formData: FormData, name: string): string {
   const value = formData.get(name);
@@ -63,38 +66,63 @@ function toState(result: { status: string; error?: string }): EventActionState {
     : { error: result.error ?? 'No se pudo guardar.', success: null };
 }
 
+async function mutate(
+  operation: () => Promise<{ status: string; error?: string }>,
+): Promise<{ ok: true } | { ok: false; state: EventActionState }> {
+  try {
+    const result = await operation();
+    if (result.status !== 'ok') return { ok: false, state: toState(result) };
+    return { ok: true };
+  } catch (error) {
+    if (isNextRedirectError(error)) throw error;
+    return { ok: false, state: { error: SAVE_ERROR, success: null } };
+  }
+}
+
 export async function createEventAction(
   _previous: EventActionState,
   formData: FormData,
 ): Promise<EventActionState> {
-  const user = await currentUser();
-  const result = await createEvent(user, inputFrom(formData), await readCover(formData), dependencies());
-  if (result.status === 'ok') revalidatePath('/admin/eventos');
-  return toState(result);
+  const outcome = await mutate(async () => {
+    const user = await currentUser();
+    return createEvent(user, inputFrom(formData), await readCover(formData), dependencies());
+  });
+  if (!outcome.ok) return outcome.state;
+
+  revalidateCmsLayouts();
+  return toState({ status: 'ok' });
 }
 
 export async function updateEventAction(
   _previous: EventActionState,
   formData: FormData,
 ): Promise<EventActionState> {
-  const user = await currentUser();
-  const result = await updateEvent(
-    user,
-    text(formData, 'eventId'),
-    inputFrom(formData),
-    await readCover(formData),
-    dependencies(),
-  );
-  if (result.status === 'ok') revalidatePath('/admin/eventos');
-  return toState(result);
+  const outcome = await mutate(async () => {
+    const user = await currentUser();
+    return updateEvent(
+      user,
+      text(formData, 'eventId'),
+      inputFrom(formData),
+      await readCover(formData),
+      dependencies(),
+    );
+  });
+  if (!outcome.ok) return outcome.state;
+
+  revalidateCmsLayouts();
+  return toState({ status: 'ok' });
 }
 
 export async function cancelEventAction(
   _previous: EventActionState,
   formData: FormData,
 ): Promise<EventActionState> {
-  const user = await currentUser();
-  const result = await cancelEvent(user, text(formData, 'eventId'), new PrismaEventRepository());
-  if (result.status === 'ok') revalidatePath('/admin/eventos');
-  return toState(result);
+  const outcome = await mutate(async () => {
+    const user = await currentUser();
+    return cancelEvent(user, text(formData, 'eventId'), new PrismaEventRepository());
+  });
+  if (!outcome.ok) return outcome.state;
+
+  revalidateCmsLayouts();
+  return toState({ status: 'ok' });
 }
