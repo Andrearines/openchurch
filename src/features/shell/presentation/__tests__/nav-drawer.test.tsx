@@ -21,6 +21,7 @@ const sede: ActiveScope = { kind: 'sede', slug: 'sede-a', sedeId: 'sede-1', name
 beforeEach(() => {
   pathname.value = '/admin/eventos/nuevo';
   vi.clearAllMocks();
+  scopeAction.setActiveScopeAction.mockResolvedValue({ ok: true });
 });
 
 function openDrawer() {
@@ -61,7 +62,7 @@ describe('NavDrawer móvil', () => {
     expect(panel.querySelectorAll('nav svg[class*="lucide-"]')).toHaveLength(NAV_ITEMS.length);
     expect(within(panel).getByLabelText('Ámbito activo').className).toContain('min-h-11');
     fireEvent.change(within(panel).getByLabelText('Ámbito activo'), { target: { value: 'sede-a' } });
-    expect(scopeAction.setActiveScopeAction).toHaveBeenCalledWith('sede-a');
+    expect(scopeAction.setActiveScopeAction).toHaveBeenCalledWith('sede-a', '/admin/eventos/nuevo');
   });
 
   it('cierra con botón, con Escape y con el overlay, devolviendo el foco al disparador', () => {

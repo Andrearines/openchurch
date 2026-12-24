@@ -4,8 +4,9 @@ import { AuthorizationService } from '@/features/auth/application/authorization-
 import { getCurrentUser } from '@/features/auth/application/get-current-user';
 import type { SessionUser } from '@/features/auth/domain/session';
 import { SESSION_COOKIE_NAME } from '@/features/auth/domain/session';
+import { isNextRedirectError } from '@/features/shell/domain/navigation-error';
 import { RustfsFileStorageRepository, rustfsConfigFromEnv } from '@/features/storage/data/rustfs-file-storage-repository';
-import { revalidatePath } from 'next/cache';
+import { revalidateCmsLayouts } from '@/lib/cache/revalidate-cms';
 import { cookies } from 'next/headers';
 import { deleteSiteImage } from '../application/delete-site-image';
 import { reorderSiteImages } from '../application/reorder-site-images';
@@ -22,6 +23,7 @@ export interface SiteImageActionState {
 export const INITIAL_SITE_IMAGE_STATE: SiteImageActionState = { error: null, success: null };
 
 const FORBIDDEN = 'No tienes permiso para personalizar el sitio.';
+const SAVE_ERROR = 'No se pudo completar la acción.';
 
 function text(formData: FormData, name: string): string {
   const value = formData.get(name);
@@ -56,18 +58,23 @@ function dependencies(): SiteImageDependencies {
   };
 }
 
-function revalidateSiteImagePaths(): void {
-  revalidatePath('/admin/personalizar');
-  revalidatePath('/web');
-  revalidatePath('/(public)/web/[sede]', 'page');
-  revalidatePath('/web/ofrendar');
-  revalidatePath('/(public)/web/[sede]/ofrendar', 'page');
-}
-
 function toState(result: { status: string; error?: string }, success: string): SiteImageActionState {
   return result.status === 'ok'
     ? { error: null, success }
-    : { error: result.error ?? 'No se pudo completar la acción.', success: null };
+    : { error: result.error ?? SAVE_ERROR, success: null };
+}
+
+async function mutate(
+  operation: () => Promise<{ status: string; error?: string }>,
+): Promise<{ ok: true } | { ok: false; state: SiteImageActionState }> {
+  try {
+    const result = await operation();
+    if (result.status !== 'ok') return { ok: false, state: { error: result.error ?? SAVE_ERROR, success: null } };
+    return { ok: true };
+  } catch (error) {
+    if (isNextRedirectError(error)) throw error;
+    return { ok: false, state: { error: SAVE_ERROR, success: null } };
+  }
 }
 
 export async function uploadSiteImageAction(
@@ -77,13 +84,17 @@ export async function uploadSiteImageAction(
   const user = await authorizedUser();
   if (!user) return { error: FORBIDDEN, success: null };
 
-  const result = await uploadSiteImage(
-    user,
-    { file: await readImage(formData), slot: text(formData, 'slot'), alt: text(formData, 'alt') },
-    dependencies(),
+  const outcome = await mutate(async () =>
+    uploadSiteImage(
+      user,
+      { file: await readImage(formData), slot: text(formData, 'slot'), alt: text(formData, 'alt') },
+      dependencies(),
+    ),
   );
-  if (result.status === 'ok') revalidateSiteImagePaths();
-  return toState(result, 'Imagen publicada.');
+  if (!outcome.ok) return outcome.state;
+
+  revalidateCmsLayouts();
+  return toState({ status: 'ok' }, 'Imagen publicada.');
 }
 
 export async function updateSiteImageAction(
@@ -93,9 +104,13 @@ export async function updateSiteImageAction(
   const user = await authorizedUser();
   if (!user) return { error: FORBIDDEN, success: null };
 
-  const result = await updateSiteImage(user, text(formData, 'imageId'), text(formData, 'alt'), dependencies());
-  if (result.status === 'ok') revalidateSiteImagePaths();
-  return toState(result, 'Descripción actualizada.');
+  const outcome = await mutate(async () =>
+    updateSiteImage(user, text(formData, 'imageId'), text(formData, 'alt'), dependencies()),
+  );
+  if (!outcome.ok) return outcome.state;
+
+  revalidateCmsLayouts();
+  return toState({ status: 'ok' }, 'Descripción actualizada.');
 }
 
 export async function reorderSiteImagesAction(
@@ -105,9 +120,13 @@ export async function reorderSiteImagesAction(
   const user = await authorizedUser();
   if (!user) return { error: FORBIDDEN, success: null };
 
-  const result = await reorderSiteImages(user, text(formData, 'slot'), imageIds(formData), dependencies());
-  if (result.status === 'ok') revalidateSiteImagePaths();
-  return toState(result, 'Orden guardado.');
+  const outcome = await mutate(async () =>
+    reorderSiteImages(user, text(formData, 'slot'), imageIds(formData), dependencies()),
+  );
+  if (!outcome.ok) return outcome.state;
+
+  revalidateCmsLayouts();
+  return toState({ status: 'ok' }, 'Orden guardado.');
 }
 
 export async function deleteSiteImageAction(
@@ -117,7 +136,11 @@ export async function deleteSiteImageAction(
   const user = await authorizedUser();
   if (!user) return { error: FORBIDDEN, success: null };
 
-  const result = await deleteSiteImage(user, text(formData, 'imageId'), dependencies());
-  if (result.status === 'ok') revalidateSiteImagePaths();
-  return toState(result, 'Imagen retirada.');
+  const outcome = await mutate(async () =>
+    deleteSiteImage(user, text(formData, 'imageId'), dependencies()),
+  );
+  if (!outcome.ok) return outcome.state;
+
+  revalidateCmsLayouts();
+  return toState({ status: 'ok' }, 'Imagen retirada.');
 }

@@ -1,25 +1,29 @@
 import { getUpcomingEvents } from '@/features/events/application/get-upcoming-events';
 import { getSiteImageGalleries } from '@/features/site/application/get-public-site';
+import { PrismaPublicSiteRepository } from '@/features/site/data/public-site-repository';
 import { type CarouselImage } from '@/components/ui/image-carousel';
 import { ImageCarousel } from '@/components/ui/image-carousel';
 import { PublicEventsCalendar } from '@/features/events/presentation/public-events-calendar';
-import { monthStart, nextMonth } from '@/features/events/domain/event';
+import {
+  calendarQueryRange,
+  resolveCalendarState,
+} from '@/features/events/presentation/calendar-range';
 
 export const dynamic = 'force-dynamic';
 
 export default async function WebEventosPage({
   searchParams,
 }: {
-  searchParams: Promise<{ month?: string }>;
+  searchParams: Promise<{ view?: string; date?: string; month?: string }>;
 }) {
-  const { month: rawMonth } = await searchParams;
-  const month =
-    rawMonth && /^\d{4}-\d{2}$/.test(rawMonth)
-      ? new Date(`${rawMonth}-01T00:00:00.000Z`)
-      : monthStart(new Date());
+  const params = await searchParams;
+  const church = await new PrismaPublicSiteRepository().findChurch();
+  const timezone = church?.timezone ?? 'UTC';
+  const { view: calendarView, anchor } = resolveCalendarState(params, timezone);
+  const { from, to } = calendarQueryRange(calendarView, anchor);
 
   const [view, galleries] = await Promise.all([
-    getUpcomingEvents(null, month, nextMonth(month)),
+    getUpcomingEvents(null, from, to),
     getSiteImageGalleries(),
   ]);
 
@@ -40,8 +44,9 @@ export default async function WebEventosPage({
       </header>
       <PublicEventsCalendar
         events={view.events}
-        month={month}
-        timezone={view.timezone}
+        view={calendarView}
+        anchorDate={anchor}
+        timezone={timezone}
         baseHref="/web/eventos"
       />
     </div>

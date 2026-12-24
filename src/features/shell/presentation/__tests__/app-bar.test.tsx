@@ -9,6 +9,7 @@ vi.mock('@/features/auth/actions/auth-actions', () => ({ signOutAction: action.s
 vi.mock('../../actions/set-active-scope-action', () => ({
   setActiveScopeAction: action.setActiveScopeAction,
 }));
+vi.mock('next/navigation', () => ({ usePathname: () => '/admin/panel' }));
 
 const globalScope: ActiveScope = { kind: 'global' };
 const sede: ActiveScope = { kind: 'sede', slug: 'sede-a', sedeId: 'sede-1', name: 'Sede A' };
@@ -30,6 +31,8 @@ function openUserMenu() {
 }
 
 beforeEach(() => {
+  action.setActiveScopeAction.mockReset();
+  action.setActiveScopeAction.mockResolvedValue({ ok: true });
   localStorage.clear();
   const root = document.documentElement;
   root.removeAttribute('data-theme');
@@ -51,7 +54,7 @@ describe('AppBar con ThemeToggle', () => {
     expect(scopeSelect).toHaveValue('');
     expect(screen.getByRole('option', { name: 'Sede A' })).toBeVisible();
     fireEvent.change(scopeSelect, { target: { value: 'sede-a' } });
-    expect(action.setActiveScopeAction).toHaveBeenCalledWith('sede-a');
+    expect(action.setActiveScopeAction).toHaveBeenCalledWith('sede-a', '/admin/panel');
 
     openUserMenu();
     expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeVisible();

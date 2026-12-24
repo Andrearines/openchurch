@@ -34,6 +34,12 @@ function form(): FormData {
   return data;
 }
 
+function expectLayoutsRevalidated() {
+  expect(revalidatePath).toHaveBeenCalledTimes(2);
+  expect(revalidatePath).toHaveBeenNthCalledWith(1, '/(admin)/admin', 'layout');
+  expect(revalidatePath).toHaveBeenNthCalledWith(2, '/(public)/web', 'layout');
+}
+
 describe('updateSiteSettingsAction', () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -51,7 +57,7 @@ describe('updateSiteSettingsAction', () => {
     expect(revalidatePath).not.toHaveBeenCalled();
   });
 
-  it('el superadmin guarda y revalida /web y /web/[sede]', async () => {
+  it('el superadmin guarda y revalida admin y público layouts', async () => {
     state.user = superadmin;
 
     await expect(updateSiteSettingsAction(INITIAL_SETTINGS_STATE, form())).resolves.toMatchObject({
@@ -59,7 +65,60 @@ describe('updateSiteSettingsAction', () => {
       success: /publicados/,
     });
     expect(state.update).toHaveBeenCalledTimes(1);
-    expect(revalidatePath).toHaveBeenCalledWith('/web');
-    expect(revalidatePath).toHaveBeenCalledWith('/(public)/web/[sede]', 'page');
+    expectLayoutsRevalidated();
+    expect(revalidatePath).not.toHaveBeenCalledWith('/web');
+    expect(revalidatePath).not.toHaveBeenCalledWith('/(public)/web/[sede]', 'page');
+  });
+
+  it('resultado invalid del caso de uso no revalida ni muestra éxito', async () => {
+    state.user = superadmin;
+    state.update.mockResolvedValue({
+      status: 'invalid',
+      error: 'Escribe un correo de contacto válido.',
+    });
+
+    const result = await updateSiteSettingsAction(INITIAL_SETTINGS_STATE, form());
+
+    expect(result).toEqual({ error: 'Escribe un correo de contacto válido.', success: null });
+    expect(state.update).toHaveBeenCalledTimes(1);
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it('resultado forbidden del caso de uso no revalida ni muestra éxito', async () => {
+    state.user = superadmin;
+    state.update.mockResolvedValue({
+      status: 'forbidden',
+      error: 'No tienes permiso para personalizar el sitio.',
+    });
+
+    const result = await updateSiteSettingsAction(INITIAL_SETTINGS_STATE, form());
+
+    expect(result).toEqual({
+      error: 'No tienes permiso para personalizar el sitio.',
+      success: null,
+    });
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it('promesa rechazada devuelve error genérico sin revalidar ni mostrar éxito', async () => {
+    state.user = superadmin;
+    state.update.mockRejectedValue(new Error('BD no disponible'));
+
+    const result = await updateSiteSettingsAction(INITIAL_SETTINGS_STATE, form());
+
+    expect(result).toEqual({ error: 'No se pudo guardar. Inténtalo de nuevo.', success: null });
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it('RustFS fallido no filtra credenciales ni revalida', async () => {
+    state.user = superadmin;
+    state.update.mockRejectedValue(new Error('RUSTFS_SECRET_ACCESS_KEY=secreto'));
+
+    const result = await updateSiteSettingsAction(INITIAL_SETTINGS_STATE, form());
+
+    expect(result.error).toBe('No se pudo guardar. Inténtalo de nuevo.');
+    expect(result.error).not.toMatch(/secreto|RUSTFS|credencial/i);
+    expect(result.success).toBeNull();
+    expect(revalidatePath).not.toHaveBeenCalled();
   });
 });
