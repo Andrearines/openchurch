@@ -1,4 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SessionUser } from '@/features/auth/domain/session';
 import { makeSede } from '@/features/sedes/__tests__/fixtures';
 import type { Sede } from '@/features/sedes/domain/sede';
@@ -20,6 +22,7 @@ const state = vi.hoisted(() => ({
   revalidateError: null as Error | null,
   sedes: null as Sede[] | null,
   events: [] as string[],
+  headerEntries: [] as [string, string][],
   get: vi.fn(),
   set: vi.fn(),
   delete: vi.fn(),
@@ -27,6 +30,7 @@ const state = vi.hoisted(() => ({
 
 vi.mock('next/headers', () => ({
   cookies: vi.fn(async () => ({ get: state.get, set: state.set, delete: state.delete })),
+  headers: vi.fn(async () => new Headers(state.headerEntries)),
 }));
 vi.mock('next/cache', () => ({
   revalidatePath: vi.fn((path: string, type?: string) => {
@@ -83,6 +87,7 @@ describe('setActiveScopeAction', () => {
       makeSede({ id: 'sede-2', slug: 'sede-b', name: 'Sede B', isMain: false }),
     ];
     state.events = [];
+    state.headerEntries = [];
 
     state.get.mockImplementation((name: string) => {
       if (state.cookieReadError) throw state.cookieReadError;
@@ -107,6 +112,10 @@ describe('setActiveScopeAction', () => {
     });
   });
 
+  afterEach(() => {
+    delete process.env.OPENCHURCH_COOKIE_SECURE;
+  });
+
   it('el superadmin elige una sede en un módulo: escribe cookie, revalida layout admin y no redirige', async () => {
     const result = await setActiveScopeAction('sede-b', '/admin/proyectos');
 
@@ -124,6 +133,75 @@ describe('setActiveScopeAction', () => {
       `cookie:set:${SCOPE_COOKIE_NAME}`,
       'revalidate:/(admin)/admin:layout',
     ]);
+  });
+
+  it('con X-Forwarded-Proto https fija la cookie de ámbito con secure true', async () => {
+    state.headerEntries = [['x-forwarded-proto', 'https']];
+
+    const result = await setActiveScopeAction('sede-b', '/admin/proyectos');
+
+    expect(result).toEqual({ ok: true });
+    expect(state.set).toHaveBeenCalledWith(SCOPE_COOKIE_NAME, 'sede-b', {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: true,
+      path: '/',
+    });
+    expect(revalidatePath).toHaveBeenCalledWith('/(admin)/admin', 'layout');
+    expect(redirect).not.toHaveBeenCalled();
+  });
+
+  it('respeta OPENCHURCH_COOKIE_SECURE=false aunque llegue https', async () => {
+    state.headerEntries = [['x-forwarded-proto', 'https']];
+    process.env.OPENCHURCH_COOKIE_SECURE = 'false';
+
+    const result = await setActiveScopeAction('sede-b', '/admin/proyectos');
+
+    expect(result).toEqual({ ok: true });
+    expect(state.set).toHaveBeenCalledWith(SCOPE_COOKIE_NAME, 'sede-b', {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: false,
+      path: '/',
+    });
+  });
+
+  it('respeta OPENCHURCH_COOKIE_SECURE=true sin cabeceras de protocolo', async () => {
+    process.env.OPENCHURCH_COOKIE_SECURE = 'true';
+
+    const result = await setActiveScopeAction('sede-b', '/admin/proyectos');
+
+    expect(result).toEqual({ ok: true });
+    expect(state.set).toHaveBeenCalledWith(SCOPE_COOKIE_NAME, 'sede-b', {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: true,
+      path: '/',
+    });
+  });
+
+  it('al restaurar la cookie tras fallo de revalidación conserva el secure resuelto', async () => {
+    state.scopeCookie = 'sede-a';
+    state.headerEntries = [['x-forwarded-proto', 'https']];
+    state.revalidateError = new Error('revalidación caída');
+
+    const result = await setActiveScopeAction('sede-b', '/admin/sedes/sede-a');
+
+    expect(result).toEqual({ ok: false, error: SCOPE_ERROR });
+    expect(state.scopeCookie).toBe('sede-a');
+    expect(state.set).toHaveBeenNthCalledWith(1, SCOPE_COOKIE_NAME, 'sede-b', {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: true,
+      path: '/',
+    });
+    expect(state.set).toHaveBeenNthCalledWith(2, SCOPE_COOKIE_NAME, 'sede-a', {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: true,
+      path: '/',
+    });
+    expect(redirect).not.toHaveBeenCalled();
   });
 
   it('el superadmin vuelve a Global: borra la cookie, revalida y no redirige en un módulo', async () => {
@@ -394,5 +472,13 @@ describe('setActiveScopeAction', () => {
       `cookie:delete:${SCOPE_COOKIE_NAME}`,
     ]);
     expect(redirect).not.toHaveBeenCalled();
+  });
+
+  it('no lee NODE_ENV para decidir Secure', () => {
+    const source = readFileSync(
+      resolve(process.cwd(), 'src/features/shell/actions/set-active-scope-action.ts'),
+      'utf8',
+    );
+    expect(source).not.toContain('NODE_ENV');
   });
 });

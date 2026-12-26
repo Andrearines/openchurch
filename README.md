@@ -93,6 +93,14 @@ Después ejecuta `docker compose up -d --build`, muestra `docker compose ps` y l
 
 Los puertos del compose se mantienen **sin cambios**: `8000` (app, mapeado al `3000` interno), `9000` (S3 de RustFS) y `9001` (consola de RustFS) quedan publicados en la VM para que los consumas a través de la red NAT/proxy del host. El script no toca el proxy del host, el firewall ni la VM, y no bindea a `127.0.0.1`.
 
+**Cookies de sesión y proxy TLS:** si accedes directamente por **HTTP** a `http://<IP-de-la-VM>:8000`, la sesión y el ámbito funcionan: las cookies se emiten sin `Secure`. Si publicas OpenChurch detrás de un **proxy con TLS**, haz que reenvíe el protocolo real para que las cookies salgan con `Secure`:
+
+- **Nginx:** añade `proxy_set_header X-Forwarded-Proto $scheme;` (junto a `Host` y `X-Forwarded-For`).
+- **Caddy:** lo envía automáticamente.
+- **HAProxy:** configura la cabecera `X-Forwarded-Proto` con el esquema real.
+
+Si tu proxy no puede enviar esa cabecera, fuerza el atributo con la variable opcional `OPENCHURCH_COOKIE_SECURE` (`true`/`1` o `false`/`0`) en el entorno del servidor: prevalece sobre las cabeceras y se aplica a la cookie de sesión y a la de ámbito.
+
 ### 4. Copias de seguridad manuales recomendadas
 
 El script no automatiza backups (el destino y la retención son del servidor). Antes de actualizar puedes guardar una copia manual:
@@ -221,7 +229,7 @@ scripts/deploy.sh   Despliegue en la VM: entorno del servidor y credenciales ocu
 
 Antes de publicar en producción:
 
-- Configura **HTTPS** en tu VPS (por ejemplo, con un reverse proxy y certificados).
+- Configura **HTTPS** en tu VPS (por ejemplo, con un reverse proxy y certificados). Si el proxy termina TLS, reenvía `X-Forwarded-Proto` (Nginx: `proxy_set_header X-Forwarded-Proto $scheme;`; Caddy lo hace automáticamente) para que la cookie de sesión y la de ámbito salgan `Secure`; en acceso HTTP directo la sesión funciona con cookies sin `Secure` (ver «Puertos, proxy y accesos»).
 - Revisa y completa lo relativo a **privacidad y términos** cuando se cierre `F-LEGAL`.
 - La aplicación actual **no pide datos fiscales**: solo muestra el número de cuenta bancaria, que se trata como dato público por decisión de diseño.
 
