@@ -6,7 +6,6 @@ const action = vi.hoisted(() => ({ acceptInvitationAction: vi.fn() }));
 
 vi.mock('../../actions/user-actions', () => ({
   acceptInvitationAction: action.acceptInvitationAction,
-  INITIAL_ACCEPT_STATE: { error: null },
 }));
 
 describe('AcceptInvitationForm', () => {

@@ -52,7 +52,13 @@ describe('WebSedeOfrendarPage', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     const site = makeSite();
-    state.site = { sede: site.sedes[0], churchName: site.name, contactEmail: site.contactEmail, phone: site.phone };
+    state.site = {
+      sede: site.sedes[0],
+      churchName: site.name,
+      siteName: site.sedes[0].name,
+      contactEmail: site.contactEmail,
+      phone: site.phone,
+    };
     state.accounts = [];
     useCase.getPublicSiteForSede.mockImplementation(async () => state.site);
     useCase.getSiteImageGalleries.mockImplementation(async () => emptySiteImageGalleries());
@@ -84,12 +90,13 @@ describe('WebSedeOfrendarPage', () => {
     expect(screen.queryByText(/será confirmada por un administrador de la sede/)).toBeNull();
   });
 
-  it('muestra el marco global de ofrendas junto al formulario de la sede', async () => {
+  it('muestra el marco de ofrendas del ámbito de la sede junto al formulario', async () => {
     state.accounts = [makeAccount({ id: 'a1', accountNumber: '1234' })];
 
     render(await WebSedeOfrendarPage(params(sedeFixture.slug)));
 
     expect(useCase.getSiteImageGalleries).toHaveBeenCalledTimes(1);
+    expect(useCase.getSiteImageGalleries).toHaveBeenCalledWith(sedeFixture.id);
     expect(screen.getByText('Sin imagen todavía')).toBeVisible();
     expect(screen.getByRole('form', { name: 'Ya aporté' })).toBeVisible();
   });
@@ -100,9 +107,11 @@ describe('WebSedeOfrendarPage', () => {
     expect(screen.queryByRole('form')).toBeNull();
   });
 
-  it('da 404 para una sede inexistente', async () => {
+  it('da 404 para una sede inexistente sin consultar galerías ni cuentas', async () => {
     state.site = null;
 
     await expect(WebSedeOfrendarPage(params('no-existe'))).rejects.toThrow('NOT_FOUND');
+    expect(useCase.getSiteImageGalleries).not.toHaveBeenCalled();
+    expect(useCase.getActiveAccounts).not.toHaveBeenCalled();
   });
 });

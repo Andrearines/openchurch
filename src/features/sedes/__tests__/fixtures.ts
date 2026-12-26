@@ -20,8 +20,12 @@ export function makeSede(overrides: Partial<Sede> = {}): Sede {
   };
 }
 
-export function makeRepository(initial: Sede[] = []) {
+export function makeRepository(
+  initial: Sede[] = [],
+  options: { blocked?: Iterable<string> } = {},
+) {
   const rows: Sede[] = initial.map((row) => ({ ...row }));
+  const blocked = new Set(options.blocked ?? []);
   const repo: SedeRepository = {
     list: async () => rows.map((row) => ({ ...row })),
     findBySlug: async (slug) => rows.find((row) => row.slug === slug) ?? null,
@@ -42,6 +46,16 @@ export function makeRepository(initial: Sede[] = []) {
         row.isMain = false;
       });
     },
+    deleteEligible: async (id) => {
+      const index = rows.findIndex((row) => row.id === id);
+      if (index < 0) return 'notfound';
+      if (blocked.has(id)) return 'hasDependencies';
+      const [removed] = rows.splice(index, 1);
+      if (removed.isMain && rows.length > 0) {
+        rows[0].isMain = true;
+      }
+      return 'deleted';
+    },
     transaction: async (callback) => {
       const snapshot = rows.map((row) => ({ ...row }));
       try {
@@ -53,7 +67,7 @@ export function makeRepository(initial: Sede[] = []) {
       }
     },
   };
-  return { rows, repo };
+  return { rows, repo, blocked };
 }
 
 export function makeLogo(mime = 'image/png', size = 1024) {

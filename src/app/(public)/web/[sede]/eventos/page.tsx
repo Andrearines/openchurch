@@ -26,11 +26,10 @@ export default async function WebSedeEventosPage({
   const { view, anchor } = resolveCalendarState(search, timezone);
   const { from, to } = calendarQueryRange(view, anchor);
 
-  const [result, galleries] = await Promise.all([
-    getUpcomingEventsForSedeSlug(sedeSlug, from, to),
-    getSiteImageGalleries(),
-  ]);
+  const result = await getUpcomingEventsForSedeSlug(sedeSlug, from, to);
   if (!result) notFound();
+
+  const galleries = await getSiteImageGalleries(result.sede.id);
 
   const eventSlides: readonly CarouselImage[] = galleries.events.map((image) => ({
     id: image.id,

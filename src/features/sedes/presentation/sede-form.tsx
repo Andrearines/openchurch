@@ -4,11 +4,8 @@ import { useActionState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { InputField } from '@/components/ui/input-field';
-import {
-  createSedeAction,
-  INITIAL_SEDE_STATE,
-  updateSedeAction,
-} from '../actions/sede-actions';
+import { INITIAL_SEDE_STATE } from '../actions/sede-action-state';
+import { createSedeAction, updateSedeAction } from '../actions/sede-actions';
 import type { Sede } from '../domain/sede';
 
 interface SedeFormProps {

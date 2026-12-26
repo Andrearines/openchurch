@@ -7,6 +7,7 @@ const projectDb = vi.hoisted(() => ({
   findFirst: vi.fn(),
   create: vi.fn(),
   update: vi.fn(),
+  deleteMany: vi.fn(),
 }));
 const itemDb = vi.hoisted(() => ({
   findMany: vi.fn(),
@@ -38,6 +39,7 @@ describe('PrismaProjectRepository', () => {
     projectDb.findFirst.mockResolvedValue(project);
     projectDb.create.mockResolvedValue(project);
     projectDb.update.mockResolvedValue(project);
+    projectDb.deleteMany.mockResolvedValue({ count: 1 });
   });
 
   it('filtra por sedeId (null = global)', async () => {
@@ -64,6 +66,32 @@ describe('PrismaProjectRepository', () => {
         data: expect.objectContaining({ authorId: project.authorId, coverKey: 'projects/a.png' }),
       }),
     );
+  });
+
+  it('elimina solo proyectos del ámbito y devuelve la fila previa con checklist', async () => {
+    const deleted = await repository.delete('project-1', 'sede-1');
+
+    expect(deleted).toEqual(project);
+    expect(projectDb.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: 'project-1', sedeId: 'sede-1' } }),
+    );
+    expect(projectDb.deleteMany).toHaveBeenCalledWith({
+      where: { id: 'project-1', sedeId: 'sede-1' },
+    });
+
+    await repository.delete('project-global', null);
+    expect(projectDb.deleteMany).toHaveBeenLastCalledWith({
+      where: { id: 'project-global', sedeId: null },
+    });
+  });
+
+  it('no elimina si la fila no está en el ámbito o desaparece antes', async () => {
+    projectDb.findFirst.mockResolvedValueOnce(null);
+    await expect(repository.delete('project-ajeno', 'sede-1')).resolves.toBeNull();
+    expect(projectDb.deleteMany).not.toHaveBeenCalled();
+
+    projectDb.deleteMany.mockResolvedValueOnce({ count: 0 });
+    await expect(repository.delete('project-1', 'sede-1')).resolves.toBeNull();
   });
 });
 

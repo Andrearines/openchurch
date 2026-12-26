@@ -64,6 +64,12 @@ export function makeRepository(initial: Event[] = []) {
       event.status = 'cancelled';
       return { ...event };
     },
+    delete: async (id) => {
+      const index = rows.findIndex((event) => event.id === id);
+      if (index < 0) return null;
+      const [removed] = rows.splice(index, 1);
+      return { ...removed };
+    },
   };
   return { rows, repository };
 }

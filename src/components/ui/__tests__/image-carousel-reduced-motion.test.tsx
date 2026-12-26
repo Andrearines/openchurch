@@ -39,6 +39,12 @@ function region() {
   return screen.getByRole('region', { name: 'Carrusel reducido' });
 }
 
+function expectPosition(position: number, total: number) {
+  const positionLabel = screen.getByText(`${position} de ${total}`);
+  expect(positionLabel).toBeInTheDocument();
+  expect(positionLabel).toHaveClass('sr-only');
+}
+
 beforeEach(() => {
   captured.reduce = true;
   vi.useRealTimers();
@@ -57,30 +63,36 @@ describe('ImageCarousel con prefers-reduced-motion', () => {
       'src',
       '/api/assets/site/a.png',
     );
-    expect(screen.getByText('1 de 3')).toBeVisible();
+    expectPosition(1, 3);
+    expect(region().querySelector('.bottom-0')).toBeNull();
+    expect(screen.queryAllByRole('button', { name: /Ir a la diapositiva/ })).toHaveLength(0);
     expect(screen.queryByRole('button', { name: 'Pausar carrusel' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Reproducir carrusel' })).toBeNull();
 
     act(() => vi.advanceTimersByTime(15000));
+    expectPosition(1, 3);
+    act(() => vi.advanceTimersByTime(45000));
     vi.useRealTimers();
     await expectActiveSlide('Primera diapositiva', '/api/assets/site/a.png');
-    expect(screen.getByText('1 de 3')).toBeVisible();
+    expectPosition(1, 3);
   });
 
-  it('permite navegar manualmente con botones, indicadores y teclado', async () => {
+  it('permite navegar manualmente con flechas y teclado', async () => {
     render(<ImageCarousel images={images} label="Carrusel reducido" />);
+
+    expect(screen.queryAllByRole('button', { name: /Ir a la diapositiva/ })).toHaveLength(0);
 
     fireEvent.click(screen.getByRole('button', { name: 'Siguiente diapositiva' }));
     await expectActiveSlide('Segunda diapositiva', '/api/assets/site/b.png');
-    expect(screen.getByText('2 de 3')).toBeVisible();
+    expectPosition(2, 3);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ir a la diapositiva 3' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Siguiente diapositiva' }));
     await expectActiveSlide('Tercera diapositiva', '/api/assets/site/c.png');
-    expect(screen.getByText('3 de 3')).toBeVisible();
+    expectPosition(3, 3);
 
     fireEvent.keyDown(region(), { key: 'ArrowLeft' });
     await expectActiveSlide('Segunda diapositiva', '/api/assets/site/b.png');
-    expect(screen.getByText('2 de 3')).toBeVisible();
+    expectPosition(2, 3);
   });
 
   it('no aplica desplazamiento direccional (transform) a la diapositiva activa tras cada navegación', async () => {

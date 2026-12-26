@@ -7,11 +7,7 @@ import { checkRecentDonation } from '../application/check-recent-donation';
 import { createDonation } from '../application/create-donation';
 import { getActiveAccounts } from '../application/get-active-accounts';
 import { validateDonationInput, type DonationInput } from '../domain/donation';
-
-export interface PublicDonationActionState {
-  status: 'idle' | 'success' | 'error';
-  message: string;
-}
+import type { PublicDonationActionState } from './donation-action-states';
 
 const SUBMIT_ERROR = 'No se pudo registrar la ofrenda. Inténtalo de nuevo.';
 

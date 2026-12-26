@@ -30,7 +30,13 @@ describe('WebSedePage', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     const site = makeSite();
-    state.site = { sede: site.sedes[0], churchName: site.name, contactEmail: site.contactEmail, phone: site.phone };
+    state.site = {
+      sede: site.sedes[0],
+      churchName: site.name,
+      siteName: site.sedes[0].name,
+      contactEmail: site.contactEmail,
+      phone: site.phone,
+    };
     useCase.getPublicSiteForSede.mockImplementation(async () => state.site);
     useCase.getSiteImageGalleries.mockImplementation(async () => emptySiteImageGalleries());
     navigation.notFound.mockImplementation(() => {
@@ -79,13 +85,13 @@ describe('WebSedePage', () => {
     expect(container.textContent).not.toMatch(/Capilla Norte|Administradores y roles|Datos de ejemplo/);
   });
 
-  it('usa la galería global compartida, sin imágenes por sede', async () => {
+  it('usa la galería del ámbito de la sede (con respaldo global ya resuelto por el caso de uso)', async () => {
     const image: PublicSiteImage = {
       id: 'sermon-1',
       slot: 'sermons',
       objectKey: 'site/sermon.png',
       mime: 'image/png',
-      alt: 'Prédica destacada global',
+      alt: 'Prédica destacada de la sede',
       position: 0,
       url: '/api/assets/site/sermon.png',
     };
@@ -95,17 +101,31 @@ describe('WebSedePage', () => {
     render(await WebSedePage(params(sedeFixture.slug)));
 
     expect(useCase.getSiteImageGalleries).toHaveBeenCalledTimes(1);
-    expect(screen.getByAltText('Prédica destacada global')).toHaveAttribute(
+    expect(useCase.getSiteImageGalleries).toHaveBeenCalledWith(sedeFixture.id);
+    expect(screen.getByAltText('Prédica destacada de la sede')).toHaveAttribute(
       'src',
       '/api/assets/site/sermon.png',
     );
     expect(useCase.getPublicSiteForSede).toHaveBeenCalledWith(sedeFixture.slug);
   });
 
-  it('llama a notFound() para un slug inexistente', async () => {
+  it('muestra el nombre visible efectivo de la sede en el Hero', async () => {
+    state.site = {
+      ...state.site!,
+      sede: { ...state.site!.sede, siteTitle: 'Comunidad del Norte' },
+      siteName: 'Comunidad del Norte',
+    };
+
+    render(await WebSedePage(params(sedeFixture.slug)));
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Comunidad del Norte');
+  });
+
+  it('llama a notFound() para un slug inexistente sin consultar galerías', async () => {
     state.site = null;
 
     await expect(WebSedePage(params('no-existe'))).rejects.toThrow('NOT_FOUND');
     expect(navigation.notFound).toHaveBeenCalledTimes(1);
+    expect(useCase.getSiteImageGalleries).not.toHaveBeenCalled();
   });
 });

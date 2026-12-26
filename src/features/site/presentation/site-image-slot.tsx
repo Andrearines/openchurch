@@ -5,8 +5,8 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { InputField } from '@/components/ui/input-field';
 import { ArrowDown, ArrowUp, ImagePlus, Trash2 } from 'lucide-react';
 import { startTransition, useActionState, useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { INITIAL_SITE_IMAGE_STATE } from '../actions/site-action-states';
 import {
-  INITIAL_SITE_IMAGE_STATE,
   deleteSiteImageAction,
   reorderSiteImagesAction,
   updateSiteImageAction,
@@ -17,6 +17,7 @@ import { siteImageUrl, type SiteImage, type SiteImageSlotInfo } from '../domain/
 interface SiteImageSlotProps {
   slot: SiteImageSlotInfo;
   images: readonly SiteImage[];
+  emptyNote?: string;
 }
 
 interface SiteImageItemProps {
@@ -145,7 +146,7 @@ function SiteImageItem({
   );
 }
 
-export function SiteImageSlot({ slot, images }: SiteImageSlotProps) {
+export function SiteImageSlot({ slot, images, emptyNote }: SiteImageSlotProps) {
   const [uploadState, uploadAction, uploadPending] = useActionState(
     uploadSiteImageAction,
     INITIAL_SITE_IMAGE_STATE,
@@ -269,7 +270,10 @@ export function SiteImageSlot({ slot, images }: SiteImageSlotProps) {
           </form>
         </>
       ) : (
-        <p className="text-body-sm text-ink-2">Todavía no hay imágenes en esta galería.</p>
+        <div className="flex min-w-0 flex-col gap-gutter-xs">
+          <p className="text-body-sm text-ink-2">Todavía no hay imágenes en esta galería.</p>
+          {emptyNote ? <p className="text-body-sm text-ink-2">{emptyNote}</p> : null}
+        </div>
       )}
     </section>
   );

@@ -12,6 +12,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { createItem } from '../application/create-item';
 import { createProject } from '../application/create-project';
+import { deleteProject } from '../application/delete-project';
 import { toggleItem } from '../application/toggle-item';
 import { updateItem } from '../application/update-item';
 import { updateProject } from '../application/update-project';
@@ -26,6 +27,7 @@ export interface ProjectActionState {
 
 const PROJECTS_PATH = '/admin/proyectos';
 const SAVE_ERROR = 'No se pudo guardar. Inténtalo de nuevo.';
+const DELETE_ERROR = 'No se pudo eliminar el proyecto. Inténtalo de nuevo.';
 
 function text(formData: FormData, name: string): string {
   const value = formData.get(name);
@@ -191,4 +193,36 @@ export async function toggleItemAction(
 
   revalidateCmsLayouts();
   return toState({ status: 'ok' });
+}
+
+async function mutateDelete(
+  operation: () => Promise<{ status: string; error?: string }>,
+): Promise<{ ok: true } | { ok: false; state: ProjectActionState }> {
+  try {
+    const result = await operation();
+    if (result.status !== 'ok') {
+      return {
+        ok: false,
+        state: { error: result.error ?? DELETE_ERROR, success: null },
+      };
+    }
+    return { ok: true };
+  } catch (error) {
+    if (isNextRedirectError(error)) throw error;
+    return { ok: false, state: { error: DELETE_ERROR, success: null } };
+  }
+}
+
+export async function deleteProjectAction(
+  _previous: ProjectActionState,
+  formData: FormData,
+): Promise<ProjectActionState> {
+  const outcome = await mutateDelete(async () => {
+    const { user, scope } = await context();
+    return deleteProject(user, scope, text(formData, 'projectId'), projectDependencies());
+  });
+  if (!outcome.ok) return outcome.state;
+
+  revalidateCmsLayouts();
+  return { error: null, success: 'Proyecto eliminado.' };
 }

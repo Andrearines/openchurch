@@ -9,11 +9,12 @@ export type UpdateSiteImageResult =
 
 export async function updateSiteImage(
   user: SessionUser | null,
+  scope: string | null,
   id: string,
   alt: string,
   dependencies: SiteImageDependencies,
 ): Promise<UpdateSiteImageResult> {
-  if (!AuthorizationService.can(user, 'manageSettings', null)) {
+  if (!AuthorizationService.can(user, 'manageSettings', scope)) {
     return { status: 'forbidden', error: 'No tienes permiso para personalizar el sitio.' };
   }
 
@@ -21,7 +22,7 @@ export async function updateSiteImage(
   if ('error' in parsed) return { status: 'invalid', error: parsed.error };
 
   try {
-    const image = await dependencies.images.updateAlt(id, parsed.alt);
+    const image = await dependencies.images.updateAlt(id, parsed.alt, scope);
     if (!image) return { status: 'notfound', error: 'No encontramos esa imagen.' };
     return { status: 'ok', image };
   } catch {

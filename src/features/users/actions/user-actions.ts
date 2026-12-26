@@ -9,37 +9,47 @@ import { revalidateAdminLayout } from '@/lib/cache/revalidate-cms';
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { acceptInvitation } from '../application/accept-invitation';
+import { deleteInvitation } from '../application/delete-invitation';
 import { inviteUser } from '../application/invite-user';
 import { PrismaInvitationRepository } from '../data/invitation-repository';
 import { mailerFromEnv } from '../data/mailer';
 import { ForbiddenError } from '../domain/authorize-invite';
-
-export interface InviteActionState {
-  error: string | null;
-  link: string | null;
-  emailSent: boolean;
-  emailStatus: string | null;
-}
-
-export interface AcceptActionState {
-  error: string | null;
-}
-
-export const INITIAL_INVITE_STATE: InviteActionState = {
-  error: null,
-  link: null,
-  emailSent: false,
-  emailStatus: null,
-};
-
-export const INITIAL_ACCEPT_STATE: AcceptActionState = { error: null };
+import {
+  INITIAL_INVITE_STATE,
+  type AcceptActionState,
+  type InvitationDeleteActionState,
+  type InviteActionState,
+} from './user-action-states';
 
 const INVITE_ERROR = 'No se pudo crear la invitación. Inténtalo de nuevo.';
 const ACCEPT_ERROR = 'No se pudo activar la invitación. Inténtalo de nuevo.';
+const DELETE_INVITATION_ERROR = 'No se pudo eliminar la invitación. Inténtalo de nuevo.';
+
+type InvitationDeleteOutcome =
+  | { ok: true }
+  | { ok: false; state: InvitationDeleteActionState };
 
 function text(formData: FormData, name: string): string {
   const value = formData.get(name);
   return typeof value === 'string' ? value : '';
+}
+
+async function mutateDelete(
+  operation: () => Promise<{ status: string; error?: string }>,
+): Promise<InvitationDeleteOutcome> {
+  try {
+    const result = await operation();
+    if (result.status !== 'ok') {
+      return {
+        ok: false,
+        state: { error: result.error ?? DELETE_INVITATION_ERROR, success: null },
+      };
+    }
+    return { ok: true };
+  } catch (error) {
+    if (isNextRedirectError(error)) throw error;
+    return { ok: false, state: { error: DELETE_INVITATION_ERROR, success: null } };
+  }
 }
 
 async function requestOrigin(): Promise<string> {
@@ -118,4 +128,21 @@ export async function acceptInvitationAction(
 
   revalidateAdminLayout();
   redirect('/login');
+}
+
+export async function deleteInvitationAction(
+  _previous: InvitationDeleteActionState,
+  formData: FormData,
+): Promise<InvitationDeleteActionState> {
+  const outcome = await mutateDelete(async () => {
+    const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
+    const user = await getCurrentUser(token);
+    return deleteInvitation(user, text(formData, 'invitationId'), {
+      invitations: new PrismaInvitationRepository(),
+    });
+  });
+  if (!outcome.ok) return outcome.state;
+
+  revalidateAdminLayout();
+  return { error: null, success: 'Invitación eliminada.' };
 }

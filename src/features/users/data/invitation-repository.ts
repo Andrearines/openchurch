@@ -32,8 +32,10 @@ export interface InvitationRepository {
   create(data: InvitationCreate): Promise<Invitation>;
   findPendingByEmail(email: string, now: Date): Promise<Invitation | null>;
   findByTokenHash(tokenHash: string): Promise<Invitation | null>;
+  findById(id: string): Promise<Invitation | null>;
   list(scope: ActionScope): Promise<Invitation[]>;
   acceptWithUser(input: AcceptWithUserInput): Promise<AcceptedUser | null>;
+  delete(id: string, sedeId: string): Promise<boolean>;
 }
 
 interface InvitationRow {
@@ -98,6 +100,19 @@ export class PrismaInvitationRepository implements InvitationRepository {
       include: includeSede,
     });
     return row ? toInvitation(row) : null;
+  }
+
+  async findById(id: string): Promise<Invitation | null> {
+    const row = await prisma.invitation.findUnique({
+      where: { id },
+      include: includeSede,
+    });
+    return row ? toInvitation(row) : null;
+  }
+
+  async delete(id: string, sedeId: string): Promise<boolean> {
+    const result = await prisma.invitation.deleteMany({ where: { id, sedeId } });
+    return result.count === 1;
   }
 
   async list(scope: ActionScope): Promise<Invitation[]> {

@@ -116,6 +116,7 @@ describe('createDonation (sin formulario público)', () => {
       update: vi.fn(),
       setPrimary: vi.fn(),
       setActive: vi.fn(),
+      deleteEligible: vi.fn(),
     };
 
     const result = await createDonation(donationInput, { donations: donations.repository, accounts });
@@ -139,6 +140,7 @@ describe('createDonation (sin formulario público)', () => {
       update: vi.fn(),
       setPrimary: vi.fn(),
       setActive: vi.fn(),
+      deleteEligible: vi.fn(),
     };
 
     await expect(

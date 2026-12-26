@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { BrevoApiMailer } from '../../data/mailer';
 import {
   activeInvitation,
   makeInvitationRepository,
@@ -21,6 +22,10 @@ const input = {
 };
 
 describe('inviteUser', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it('crea una invitación pendiente con hash y devuelve el enlace copiable', async () => {
     const { store, repository } = makeInvitationRepository();
 
@@ -101,6 +106,74 @@ describe('inviteUser', () => {
     });
 
     expect(result).toMatchObject({ status: 'ok', emailSent: false, emailError: null });
+  });
+
+  it('con BrevoApiMailer real y 201 marca emailSent y envía el enlace en textContent', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 201 });
+    vi.stubGlobal('fetch', fetchMock);
+    const { store, repository } = makeInvitationRepository();
+    const mailer = new BrevoApiMailer({
+      apiKey: 'xkeysib-clave-prueba',
+      from: 'hola@gracia.org',
+    });
+
+    const result = await inviteUser(superadmin, input, {
+      invitations: repository,
+      users: makeUserRepository(),
+      mailer,
+      origin: 'http://localhost:8000',
+      now: NOW,
+    });
+
+    expect(result.status).toBe('ok');
+    if (result.status !== 'ok') return;
+    expect(result.emailSent).toBe(true);
+    expect(result.emailError).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('https://api.brevo.com/v3/smtp/email');
+    expect(init.headers).toMatchObject({
+      'api-key': 'xkeysib-clave-prueba',
+      'content-type': 'application/json',
+    });
+    const body = JSON.parse(init.body as string);
+    expect(body.to).toEqual([{ email: 'maria@gracia.org' }]);
+    expect(body.sender).toEqual({ email: 'hola@gracia.org' });
+    expect(body.textContent).toContain(result.link);
+    expect(body.textContent).toContain('OpenChurch');
+    expect(store).toHaveLength(1);
+    expect(store[0]).toMatchObject({ status: 'pending', email: 'maria@gracia.org' });
+  });
+
+  it('con BrevoApiMailer real y fallo de fetch conserva invitación y enlace sin filtrar la API key', async () => {
+    const fetchMock = vi.fn().mockRejectedValue(
+      new TypeError('fetch failed con xkeysib-clave-prueba'),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const { store, repository } = makeInvitationRepository();
+    const mailer = new BrevoApiMailer({
+      apiKey: 'xkeysib-clave-prueba',
+      from: 'hola@gracia.org',
+    });
+
+    const result = await inviteUser(superadmin, input, {
+      invitations: repository,
+      users: makeUserRepository(),
+      mailer,
+      origin: 'http://localhost:8000',
+      now: NOW,
+    });
+
+    expect(result.status).toBe('ok');
+    if (result.status !== 'ok') return;
+    expect(result.link).toMatch(/^http:\/\/localhost:8000\/invitacion\/.+/);
+    expect(result.emailSent).toBe(false);
+    expect(result.emailError).toMatch(/Comparte el enlace manualmente/);
+    expect(result.emailError).not.toContain('xkeysib-clave-prueba');
+    expect(result.emailError).not.toContain('BREVO_API_KEY');
+    expect(result.emailError).not.toContain('fetch failed');
+    expect(store).toHaveLength(1);
+    expect(store[0]).toMatchObject({ status: 'pending', email: 'maria@gracia.org' });
   });
 
   it('rechaza correo ya existente y duplicados pendientes sin escribir', async () => {

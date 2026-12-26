@@ -1,15 +1,16 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeSermon } from '../../__tests__/fixtures';
 import { SermonForm } from '../sermon-form';
 import { SermonsPanel } from '../sermons-panel';
 
-const actions = vi.hoisted(() => ({ create: vi.fn(), update: vi.fn() }));
+const actions = vi.hoisted(() => ({ create: vi.fn(), update: vi.fn(), delete: vi.fn() }));
 const pushMock = vi.fn();
 
 vi.mock('../../actions/sermon-actions', () => ({
   createSermonAction: actions.create,
   updateSermonAction: actions.update,
+  deleteSermonAction: actions.delete,
 }));
 
 vi.mock('next/navigation', () => ({
@@ -26,6 +27,7 @@ describe('componentes de prédicas', () => {
     pushMock.mockClear();
     actions.create.mockResolvedValue({ error: null, success: null });
     actions.update.mockResolvedValue({ error: null, success: null });
+    actions.delete.mockResolvedValue({ error: null, success: 'Prédica eliminada.' });
     fetchMock.mockResolvedValue({
       ok: true,
       json: async () => ({ key: 'sermons/nuevo.mp3', mime: 'audio/mpeg', size: 2048 }),
@@ -82,6 +84,119 @@ describe('componentes de prédicas', () => {
     expect(screen.getByRole('heading', { name: 'Sin prédicas en este ámbito' })).toBeVisible();
     expect(screen.queryByRole('link', { name: 'Nueva prédica' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Editar' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Eliminar' })).toBeNull();
+  });
+
+  it('ofrece Eliminar por fila con el nombre en la confirmación y cancelar no muta', () => {
+    render(
+      <SermonsPanel
+        sermons={[
+          makeSermon({ id: 'sermon-1', title: 'Prédica de portada' }),
+          makeSermon({ id: 'sermon-2', title: 'Prédica secundaria' }),
+        ]}
+        scopeLabel="Sede A"
+        canEdit
+      />,
+    );
+
+    expect(screen.getAllByRole('button', { name: 'Eliminar' })).toHaveLength(2);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Eliminar' })[0]);
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveTextContent('Eliminar prédica');
+    expect(dialog).toHaveTextContent('«Prédica de portada»');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(actions.delete).not.toHaveBeenCalled();
+    expect(screen.getByText('Prédica de portada')).toBeVisible();
+    expect(screen.getByText('Prédica secundaria')).toBeVisible();
+  });
+
+  it('muestra pending, no borra de forma optimista y retira la fila al confirmar el éxito', async () => {
+    let resolveAction!: (value: { error: string | null; success: string | null }) => void;
+    actions.delete.mockReturnValue(
+      new Promise((resolve) => {
+        resolveAction = resolve;
+      }),
+    );
+
+    render(
+      <SermonsPanel
+        sermons={[
+          makeSermon({ id: 'sermon-1', title: 'Prédica a eliminar' }),
+          makeSermon({ id: 'sermon-2', title: 'Prédica que perdura' }),
+        ]}
+        scopeLabel="Sede A"
+        canEdit
+      />,
+    );
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Eliminar' })[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar prédica' }));
+
+    expect(await screen.findByRole('button', { name: 'Procesando…' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Cancelar' })).toBeDisabled();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByText('Prédica a eliminar')).toBeVisible();
+
+    await act(async () => {
+      resolveAction({ error: null, success: 'Prédica eliminada.' });
+    });
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Prédica eliminada.');
+    expect(screen.queryByText('Prédica a eliminar')).toBeNull();
+    expect(screen.getByText('Prédica que perdura')).toBeVisible();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(actions.delete).toHaveBeenCalledTimes(1);
+    const [, formData] = actions.delete.mock.calls[0] as [unknown, FormData];
+    expect(formData.get('sermonId')).toBe('sermon-1');
+  });
+
+  it('muestra el error en línea con foco, cierra el diálogo y conserva las filas', async () => {
+    actions.delete.mockResolvedValue({
+      error: 'No se pudo eliminar la prédica. Inténtalo de nuevo.',
+      success: null,
+    });
+
+    render(
+      <SermonsPanel
+        sermons={[makeSermon({ id: 'sermon-1', title: 'Prédica persistente' })]}
+        scopeLabel="Sede A"
+        canEdit
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar prédica' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('No se pudo eliminar la prédica. Inténtalo de nuevo.');
+    await waitFor(() => expect(alert).toHaveFocus());
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByText('Prédica persistente')).toBeVisible();
+  });
+
+  it('un rechazo de la acción muestra error genérico sin retirar la fila', async () => {
+    actions.delete.mockRejectedValue(new Error('fallo de red'));
+
+    render(
+      <SermonsPanel
+        sermons={[makeSermon({ id: 'sermon-1', title: 'Prédica persistente' })]}
+        scopeLabel="Sede A"
+        canEdit
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar prédica' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('No se pudo eliminar la prédica. Inténtalo de nuevo.');
+    expect(alert).not.toHaveTextContent('fallo de red');
+    expect(screen.getByText('Prédica persistente')).toBeVisible();
   });
 
   it('el formulario sube el audio por la API y guarda la clave', async () => {

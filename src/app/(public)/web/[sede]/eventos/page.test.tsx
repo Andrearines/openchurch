@@ -40,6 +40,9 @@ const sede = {
   pastorName: 'Ana',
   pastorEmail: 'ana@gracia.org',
   logoKey: null,
+  siteTitle: null,
+  contactEmail: null,
+  phone: null,
 };
 
 describe('WebSedeEventosPage', () => {
@@ -65,6 +68,7 @@ describe('WebSedeEventosPage', () => {
       new Date('2026-11-29T00:00:00.000Z'),
       new Date('2027-01-12T00:00:00.000Z'),
     );
+    expect(galleries.getSiteImageGalleries).toHaveBeenCalledWith('sede-1');
     expect(screen.getByRole('heading', { level: 1, name: 'Eventos de Templo' })).toBeVisible();
     const detailLinks = screen.getAllByRole('link', { name: /Evento uno/ });
     expect(detailLinks.length).toBeGreaterThan(0);
@@ -106,9 +110,10 @@ describe('WebSedeEventosPage', () => {
     );
   });
 
-  it('da 404 si la sede no existe', async () => {
+  it('da 404 si la sede no existe sin consultar galerías', async () => {
     useCase.getUpcomingEventsForSedeSlug.mockResolvedValue(null);
 
     await expect(WebSedeEventosPage(context('otra'))).rejects.toThrow('NOT_FOUND');
+    expect(galleries.getSiteImageGalleries).not.toHaveBeenCalled();
   });
 });

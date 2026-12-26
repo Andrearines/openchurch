@@ -62,6 +62,12 @@ export function makeProjectRepository(initial: Project[] = []) {
       rows[index] = { ...rows[index], ...data };
       return { ...rows[index] };
     },
+    delete: async (id, scope) => {
+      const index = rows.findIndex((project) => project.id === id && project.sedeId === scope);
+      if (index < 0) return null;
+      const [removed] = rows.splice(index, 1);
+      return { ...removed };
+    },
   };
   return { rows, repository };
 }

@@ -7,6 +7,7 @@ const db = vi.hoisted(() => ({
   findUnique: vi.fn(),
   findMany: vi.fn(),
   updateMany: vi.fn(),
+  deleteMany: vi.fn(),
   userCreate: vi.fn(),
 }));
 
@@ -18,6 +19,7 @@ vi.mock('@/lib/db/prisma-client', () => ({
       findUnique: db.findUnique,
       findMany: db.findMany,
       updateMany: db.updateMany,
+      deleteMany: db.deleteMany,
     },
     user: { create: db.userCreate },
     $transaction: async (callback: (tx: unknown) => Promise<unknown>) =>
@@ -41,6 +43,7 @@ describe('PrismaInvitationRepository', () => {
     db.findUnique.mockResolvedValue(invitation);
     db.findMany.mockResolvedValue([invitation]);
     db.updateMany.mockResolvedValue({ count: 1 });
+    db.deleteMany.mockResolvedValue({ count: 1 });
     db.userCreate.mockResolvedValue({
       id: 'user-nuevo',
       name: invitation.name,
@@ -100,6 +103,35 @@ describe('PrismaInvitationRepository', () => {
     expect(db.findMany).toHaveBeenLastCalledWith(
       expect.objectContaining({ where: undefined, orderBy: { createdAt: 'desc' } }),
     );
+  });
+
+  it('busca por id y busca por hash de token', async () => {
+    await repository.findById(invitation.id);
+    expect(db.findUnique).toHaveBeenCalledWith({
+      where: { id: invitation.id },
+      include: { sede: { select: { name: true } } },
+    });
+
+    await repository.findByTokenHash(invitation.tokenHash);
+    expect(db.findUnique).toHaveBeenLastCalledWith({
+      where: { tokenHash: invitation.tokenHash },
+      include: { sede: { select: { name: true } } },
+    });
+  });
+
+  it('elimina solo la invitación del ámbito indicado sin tocar usuarios', async () => {
+    await expect(repository.delete('inv-1', 'sede-1')).resolves.toBe(true);
+    expect(db.deleteMany).toHaveBeenCalledWith({
+      where: { id: 'inv-1', sedeId: 'sede-1' },
+    });
+    expect(db.userCreate).not.toHaveBeenCalled();
+    expect(db.updateMany).not.toHaveBeenCalled();
+
+    db.deleteMany.mockResolvedValue({ count: 0 });
+    await expect(repository.delete('inv-1', 'sede-2')).resolves.toBe(false);
+    expect(db.deleteMany).toHaveBeenLastCalledWith({
+      where: { id: 'inv-1', sedeId: 'sede-2' },
+    });
   });
 
   it('acepta en una transacción: marca la invitación y crea el usuario', async () => {

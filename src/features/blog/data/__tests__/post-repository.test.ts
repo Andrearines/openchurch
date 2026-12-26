@@ -7,6 +7,7 @@ const db = vi.hoisted(() => ({
   create: vi.fn(),
   update: vi.fn(),
   updateMany: vi.fn(),
+  deleteMany: vi.fn(),
 }));
 
 vi.mock('@/lib/db/prisma-client', () => ({
@@ -17,6 +18,7 @@ vi.mock('@/lib/db/prisma-client', () => ({
       create: db.create,
       update: db.update,
       updateMany: db.updateMany,
+      deleteMany: db.deleteMany,
     },
   },
 }));
@@ -35,6 +37,7 @@ describe('PrismaPostRepository', () => {
     db.create.mockResolvedValue(post);
     db.update.mockResolvedValue(post);
     db.updateMany.mockResolvedValue({ count: 1 });
+    db.deleteMany.mockResolvedValue({ count: 1 });
   });
 
   it('filtra listados y búsquedas por sedeId, incluido null = global', async () => {
@@ -70,5 +73,41 @@ describe('PrismaPostRepository', () => {
 
     db.updateMany.mockResolvedValue({ count: 0 });
     await expect(repository.publish('post-1', 'sede-2', NOW)).resolves.toBeNull();
+  });
+
+  it('elimina solo artículos del ámbito y devuelve la fila retirada con su portada', async () => {
+    const withCover = makePost({ id: 'post-1', coverKey: 'posts/cover.png', sedeId: 'sede-1' });
+    db.findFirst.mockResolvedValue(withCover);
+
+    await expect(repository.delete('post-1', 'sede-1')).resolves.toEqual(withCover);
+    expect(db.findFirst).toHaveBeenCalledWith({
+      where: { id: 'post-1', sedeId: 'sede-1' },
+    });
+    expect(db.deleteMany).toHaveBeenCalledWith({
+      where: { id: 'post-1', sedeId: 'sede-1' },
+    });
+  });
+
+  it('filtra el borrado global con sedeId null', async () => {
+    const globalPost = makePost({ id: 'post-global', sedeId: null });
+    db.findFirst.mockResolvedValue(globalPost);
+
+    await expect(repository.delete('post-global', null)).resolves.toEqual(globalPost);
+    expect(db.deleteMany).toHaveBeenCalledWith({
+      where: { id: 'post-global', sedeId: null },
+    });
+  });
+
+  it('no borra artículos de otra sede ni inexistentes', async () => {
+    db.findFirst.mockResolvedValue(null);
+
+    await expect(repository.delete('post-1', 'sede-2')).resolves.toBeNull();
+    expect(db.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it('devuelve null si la fila desaparece antes del borrado', async () => {
+    db.deleteMany.mockResolvedValue({ count: 0 });
+
+    await expect(repository.delete('post-1', 'sede-1')).resolves.toBeNull();
   });
 });

@@ -15,6 +15,7 @@ export interface EventRepository {
   create(data: EventWriteData): Promise<Event>;
   update(id: string, data: EventWriteData): Promise<Event>;
   cancel(id: string): Promise<Event | null>;
+  delete(id: string): Promise<Event | null>;
 }
 
 const includeSedes = { sedes: { select: { id: true } } } as const;
@@ -75,5 +76,13 @@ export class PrismaEventRepository implements EventRepository {
       include: includeSedes,
     });
     return toEvent(row);
+  }
+
+  async delete(id: string): Promise<Event | null> {
+    const existing = await this.findById(id);
+    if (!existing) return null;
+    const result = await prisma.event.deleteMany({ where: { id } });
+    if (result.count !== 1) return null;
+    return existing;
   }
 }

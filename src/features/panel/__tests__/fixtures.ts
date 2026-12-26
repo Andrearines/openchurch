@@ -1,10 +1,13 @@
-import { DEMO_DATA_LABEL, DEMO_METRIC_VALUE, DEMO_MONTHS } from '@/data/demo/panel';
 import {
+  buildDonationChart,
   buildPanelMetrics,
   buildPanelSettings,
   type PanelAdmin,
+  type PanelChartMonth,
   type PanelChurchIdentity,
+  type PanelCounts,
   type PanelSedeIdentity,
+  type PanelScope,
   type PanelSummary,
 } from '../domain/panel-summary';
 
@@ -44,22 +47,63 @@ export const sedeUserFixture: PanelAdmin = {
   isSuperadmin: false,
 };
 
-export function makeSummary(overrides: Partial<PanelSummary> = {}): PanelSummary {
-  const scope = overrides.scope ?? { kind: 'global' as const };
+export const fixedNow = new Date('2026-12-15T12:00:00Z');
+
+export const baseCountsFixture: PanelCounts = {
+  sedes: 1,
+  users: 1,
+  posts: 2,
+  sermons: 1,
+  events: 2,
+  projects: 1,
+  confirmedDonations: { count: 1, totalAmount: 50 },
+};
+
+export const emptyChartMonthsFixture: readonly PanelChartMonth[] = buildDonationChart(
+  [],
+  churchFixture.timezone,
+  fixedNow,
+);
+
+export function makeChartMonths(count: number, totalAmount: number): readonly PanelChartMonth[] {
+  if (count === 0) return emptyChartMonthsFixture;
+  return buildDonationChart(
+    [{ amount: totalAmount, confirmedAt: new Date('2026-12-10T15:00:00Z') }],
+    churchFixture.timezone,
+    fixedNow,
+  );
+}
+
+export function makeSummary(
+  overrides: Partial<PanelSummary> = {},
+  countOverrides: Partial<PanelCounts> = {},
+): PanelSummary {
+  const scope: PanelScope = overrides.scope ?? { kind: 'global' };
   const church = overrides.church ?? churchFixture;
-  const sede = overrides.sede !== undefined ? overrides.sede : scope.kind === 'sede' ? sedeFixture : null;
-  const counts = scope.kind === 'sede' ? { sedes: 0, users: 1 } : { sedes: 1, users: 1 };
+  const sede =
+    overrides.sede !== undefined ? overrides.sede : scope.kind === 'sede' ? sedeFixture : null;
+  const counts: PanelCounts = {
+    ...baseCountsFixture,
+    ...countOverrides,
+    confirmedDonations: {
+      ...baseCountsFixture.confirmedDonations,
+      ...countOverrides.confirmedDonations,
+    },
+  };
   const admins = scope.kind === 'sede' ? [sedeUserFixture] : [superadminFixture];
 
   return {
     scope,
     church,
     sede,
-    sedes: overrides.sedes ?? (sede ? [sede] : [sedeFixture]),
-    metrics: buildPanelMetrics(scope, counts, { label: DEMO_DATA_LABEL, value: DEMO_METRIC_VALUE }),
-    admins,
+    sedes:
+      overrides.sedes ??
+      (sede ? [sede] : counts.sedes > 0 ? [sedeFixture] : []),
+    metrics: overrides.metrics ?? buildPanelMetrics(scope, counts, church.currency),
+    admins: overrides.admins ?? admins,
     settings: overrides.settings ?? buildPanelSettings(church, sede),
-    chartMonths: DEMO_MONTHS,
-    ...overrides,
+    chartMonths:
+      overrides.chartMonths ??
+      makeChartMonths(counts.confirmedDonations.count, counts.confirmedDonations.totalAmount),
   };
 }

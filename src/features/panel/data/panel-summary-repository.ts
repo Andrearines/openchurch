@@ -3,6 +3,7 @@ import {
   scopeUserFilter,
   type PanelAdmin,
   type PanelChurchIdentity,
+  type PanelDonationAmount,
   type PanelSedeIdentity,
   type PanelScope,
 } from '../domain/panel-summary';
@@ -14,7 +15,16 @@ export interface PanelSummaryRepository {
   listSedes(scope?: PanelScope): Promise<PanelSedeIdentity[]>;
   countSedes(): Promise<number>;
   countUsers(scope: PanelScope): Promise<number>;
+  countPosts(scope: PanelScope): Promise<number>;
+  countSermons(scope: PanelScope): Promise<number>;
+  countEvents(scope: PanelScope): Promise<number>;
+  countProjects(scope: PanelScope): Promise<number>;
+  listConfirmedDonations(scope: PanelScope): Promise<PanelDonationAmount[]>;
   findAdmins(scope: PanelScope): Promise<PanelAdmin[]>;
+}
+
+function contentSedeFilter(scope: PanelScope): { sedeId: string | null } {
+  return scope.kind === 'global' ? { sedeId: null } : { sedeId: scope.sedeId };
 }
 
 const sedeSelect = {
@@ -65,6 +75,37 @@ export class PrismaPanelSummaryRepository implements PanelSummaryRepository {
 
   async countUsers(scope: PanelScope): Promise<number> {
     return prisma.user.count({ where: scopeUserFilter(scope) });
+  }
+
+  async countPosts(scope: PanelScope): Promise<number> {
+    return prisma.post.count({ where: contentSedeFilter(scope) });
+  }
+
+  async countSermons(scope: PanelScope): Promise<number> {
+    return prisma.sermon.count({ where: contentSedeFilter(scope) });
+  }
+
+  async countEvents(scope: PanelScope): Promise<number> {
+    return prisma.event.count({
+      where:
+        scope.kind === 'global'
+          ? { sedes: { none: {} } }
+          : { sedes: { some: { id: scope.sedeId } } },
+    });
+  }
+
+  async countProjects(scope: PanelScope): Promise<number> {
+    return prisma.project.count({ where: contentSedeFilter(scope) });
+  }
+
+  async listConfirmedDonations(scope: PanelScope): Promise<PanelDonationAmount[]> {
+    return prisma.donation.findMany({
+      where:
+        scope.kind === 'global'
+          ? { status: 'confirmed' }
+          : { status: 'confirmed', sedeId: scope.sedeId },
+      select: { amount: true, confirmedAt: true },
+    });
   }
 
   async findAdmins(scope: PanelScope): Promise<PanelAdmin[]> {

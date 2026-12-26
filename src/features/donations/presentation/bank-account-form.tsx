@@ -4,11 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { InputField } from '@/components/ui/input-field';
 import { useActionState } from 'react';
-import {
-  createAccountAction,
-  updateAccountAction,
-  type AccountActionState,
-} from '../actions/bank-account-actions';
+import { createAccountAction, updateAccountAction } from '../actions/bank-account-actions';
+import type { AccountActionState } from '../actions/donation-action-states';
 import { accountTypeLabel, type BankAccount } from '../domain/bank-account';
 
 const INITIAL: AccountActionState = { error: null, success: null };

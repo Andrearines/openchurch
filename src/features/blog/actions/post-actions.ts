@@ -5,10 +5,13 @@ import { getCurrentUser } from '@/features/auth/application/get-current-user';
 import { SESSION_COOKIE_NAME } from '@/features/auth/domain/session';
 import { resolveScopeFromRequest } from '@/features/shell/application/scope-resolver';
 import { scopeSedeId } from '@/features/shell/domain/active-scope';
+import { isNextRedirectError } from '@/features/shell/domain/navigation-error';
 import type { LogoFile } from '@/features/setup/domain/logo';
 import { RustfsFileStorageRepository, rustfsConfigFromEnv } from '@/features/storage/data/rustfs-file-storage-repository';
+import { revalidateCmsLayouts } from '@/lib/cache/revalidate-cms';
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
+import { deletePost } from '../application/delete-post';
 import { createPost } from '../application/create-post';
 import { publishPost } from '../application/publish-post';
 import { updatePost } from '../application/update-post';
@@ -126,4 +129,38 @@ export async function publishPostAction(
 
   if (result.status === 'ok') revalidatePath('/admin/blog');
   return toState(result);
+}
+
+const DELETE_ERROR = 'No se pudo eliminar el artículo. Inténtalo de nuevo.';
+
+async function mutateDelete(
+  operation: () => Promise<{ status: string; error?: string }>,
+): Promise<{ ok: true } | { ok: false; state: PostActionState }> {
+  try {
+    const result = await operation();
+    if (result.status !== 'ok') {
+      return {
+        ok: false,
+        state: { error: result.error ?? DELETE_ERROR, success: null },
+      };
+    }
+    return { ok: true };
+  } catch (error) {
+    if (isNextRedirectError(error)) throw error;
+    return { ok: false, state: { error: DELETE_ERROR, success: null } };
+  }
+}
+
+export async function deletePostAction(
+  _previous: PostActionState,
+  formData: FormData,
+): Promise<PostActionState> {
+  const outcome = await mutateDelete(async () => {
+    const { user, scope } = await context();
+    return deletePost(user, scope, text(formData, 'postId'), dependencies());
+  });
+  if (!outcome.ok) return outcome.state;
+
+  revalidateCmsLayouts();
+  return { error: null, success: 'Artículo eliminado.' };
 }

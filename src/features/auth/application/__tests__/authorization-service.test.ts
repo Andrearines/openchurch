@@ -43,11 +43,25 @@ describe('AuthorizationService.can', () => {
     expect(can(pastor, 'manageSedes', 'sede-1')).toBe(false);
   });
 
-  it('manageSettings solo lo permite el superadmin en ámbito global', () => {
+  it('manageSettings: superadmin en Global y cualquier sede; ADMIN/PASTOR solo su sede; VIEWER no', () => {
     expect(can(superadmin, 'manageSettings', null)).toBe(true);
+    expect(can(superadmin, 'manageSettings', 'sede-1')).toBe(true);
+    expect(can(superadmin, 'manageSettings', 'sede-2')).toBe(true);
+
+    expect(can(sedeAdmin, 'manageSettings', 'sede-1')).toBe(true);
     expect(can(sedeAdmin, 'manageSettings', null)).toBe(false);
-    expect(can(sedeAdmin, 'manageSettings', 'sede-1')).toBe(false);
+    expect(can(sedeAdmin, 'manageSettings', 'sede-2')).toBe(false);
+
+    expect(can(pastor, 'manageSettings', 'sede-1')).toBe(true);
+    expect(can(pastor, 'manageSettings', null)).toBe(false);
+    expect(can(pastor, 'manageSettings', 'sede-2')).toBe(false);
+
+    expect(can(viewer, 'manageSettings', 'sede-1')).toBe(false);
+    expect(can(viewer, 'manageSettings', null)).toBe(false);
+    expect(can(viewer, 'manageSettings', 'sede-2')).toBe(false);
+
     expect(can(null, 'manageSettings', null)).toBe(false);
+    expect(can(null, 'manageSettings', 'sede-1')).toBe(false);
   });
 
   it('la clase y el helper coinciden', () => {

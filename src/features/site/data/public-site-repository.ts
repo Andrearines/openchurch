@@ -11,7 +11,7 @@ export interface PublicSiteRepository {
 }
 
 export interface PublicSiteImageRepository {
-  list(): Promise<PublicSiteImage[]>;
+  list(scope: string | null): Promise<PublicSiteImage[]>;
 }
 
 const churchSelect = {
@@ -33,6 +33,9 @@ const sedeSelect = {
   pastorName: true,
   pastorEmail: true,
   logoKey: true,
+  siteTitle: true,
+  contactEmail: true,
+  phone: true,
 } as const;
 
 export class PrismaPublicSiteRepository implements PublicSiteRepository {
@@ -53,10 +56,12 @@ export class PrismaPublicSiteRepository implements PublicSiteRepository {
 }
 
 export class PrismaPublicSiteImageRepository implements PublicSiteImageRepository {
-  async list(): Promise<PublicSiteImage[]> {
+  async list(scope: string | null): Promise<PublicSiteImage[]> {
     const rows = await prisma.siteImage.findMany({
+      where: { sedeId: scope },
       select: {
         id: true,
+        sedeId: true,
         slot: true,
         objectKey: true,
         mime: true,

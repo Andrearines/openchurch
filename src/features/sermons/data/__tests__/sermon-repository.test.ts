@@ -7,6 +7,7 @@ const db = vi.hoisted(() => ({
   create: vi.fn(),
   update: vi.fn(),
   updateMany: vi.fn(),
+  deleteMany: vi.fn(),
 }));
 
 vi.mock('@/lib/db/prisma-client', () => ({
@@ -17,6 +18,7 @@ vi.mock('@/lib/db/prisma-client', () => ({
       create: db.create,
       update: db.update,
       updateMany: db.updateMany,
+      deleteMany: db.deleteMany,
     },
   },
 }));
@@ -35,6 +37,7 @@ describe('PrismaSermonRepository', () => {
     db.create.mockResolvedValue(sermon);
     db.update.mockResolvedValue(sermon);
     db.updateMany.mockResolvedValue({ count: 1 });
+    db.deleteMany.mockResolvedValue({ count: 1 });
   });
 
   it('filtra listados y búsquedas por sedeId', async () => {
@@ -62,5 +65,36 @@ describe('PrismaSermonRepository', () => {
 
     db.updateMany.mockResolvedValue({ count: 0 });
     await expect(repository.publish('sermon-1', 'sede-2', NOW)).resolves.toBeNull();
+  });
+
+  it('elimina solo prédicas del ámbito y devuelve la fila con audio y portada', async () => {
+    const withMedia = makeSermon({
+      id: 'sermon-1',
+      sedeId: 'sede-1',
+      audioKey: 'sermons/audio.mp3',
+      coverKey: 'logos/cover.png',
+    });
+    db.findFirst.mockResolvedValue(withMedia);
+
+    await expect(repository.delete('sermon-1', 'sede-1')).resolves.toEqual(withMedia);
+    expect(db.findFirst).toHaveBeenCalledWith({
+      where: { id: 'sermon-1', sedeId: 'sede-1' },
+    });
+    expect(db.deleteMany).toHaveBeenCalledWith({
+      where: { id: 'sermon-1', sedeId: 'sede-1' },
+    });
+  });
+
+  it('no elimina prédicas de otra sede ni inexistentes', async () => {
+    db.findFirst.mockResolvedValue(null);
+
+    await expect(repository.delete('sermon-1', 'sede-2')).resolves.toBeNull();
+    expect(db.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it('devuelve null si la fila desaparece antes del borrado', async () => {
+    db.deleteMany.mockResolvedValue({ count: 0 });
+
+    await expect(repository.delete('sermon-1', null)).resolves.toBeNull();
   });
 });

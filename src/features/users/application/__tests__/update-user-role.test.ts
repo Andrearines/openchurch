@@ -25,6 +25,13 @@ function fakeRepository(rows: ManagedUser[]) {
       if (!row || row.isSuperadmin) throw new Error('No se puede modificar el superadministrador.');
       row.role = role;
     },
+    deleteEligible: async (id) => {
+      const index = rows.findIndex((item) => item.id === id);
+      if (index < 0) return 'notfound';
+      if (rows[index].isSuperadmin) return 'protected';
+      rows.splice(index, 1);
+      return 'deleted';
+    },
   };
   return { rows, repo };
 }

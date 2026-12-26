@@ -4,10 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { InputField } from '@/components/ui/input-field';
 import { useActionState } from 'react';
-import {
-  submitDonationAction,
-  type PublicDonationActionState,
-} from '../actions/public-donation-actions';
+import type { PublicDonationActionState } from '../actions/donation-action-states';
+import { submitDonationAction } from '../actions/public-donation-actions';
 import type { BankAccount } from '../domain/bank-account';
 
 const INITIAL: PublicDonationActionState = { status: 'idle', message: '' };

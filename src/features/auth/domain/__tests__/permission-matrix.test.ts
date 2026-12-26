@@ -16,6 +16,7 @@ describe('matriz de permisos', () => {
         'editSermons',
         'uploadAssets',
         'viewSedeReports',
+        'manageSettings',
       ]),
     );
   });
@@ -29,9 +30,9 @@ describe('matriz de permisos', () => {
     expect(ROLE_ACTIONS.PASTOR).not.toContain('manageUsers');
   });
 
-  it('manageSettings es exclusivo del superadmin', () => {
-    expect(ROLE_ACTIONS.ADMIN).not.toContain('manageSettings');
-    expect(ROLE_ACTIONS.PASTOR).not.toContain('manageSettings');
+  it('manageSettings se permite a ADMIN y PASTOR (ámbito de su sede) y nunca a VIEWER', () => {
+    expect(ROLE_ACTIONS.ADMIN).toContain('manageSettings');
+    expect(ROLE_ACTIONS.PASTOR).toContain('manageSettings');
     expect(ROLE_ACTIONS.VIEWER).not.toContain('manageSettings');
   });
 

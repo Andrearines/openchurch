@@ -14,6 +14,7 @@ const sedes: SedeRepository = {
   create: async () => sedeA,
   update: async () => sedeA,
   clearMain: async () => undefined,
+  deleteEligible: async () => 'notfound',
   transaction: async (callback) => callback(sedes),
 };
 

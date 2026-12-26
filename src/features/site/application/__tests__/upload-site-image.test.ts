@@ -3,7 +3,7 @@ import {
   siteImageFileBytes,
   siteImageSignatureLength,
 } from '../../__tests__/site-image-file-fixtures';
-import { pastor, superadmin } from '@/features/users/__tests__/fixtures';
+import { pastor, sedeAdmin, superadmin, viewer } from '@/features/users/__tests__/fixtures';
 import { MAX_SITE_IMAGE_BYTES, type SiteImageFile, type SiteImageUploadInput } from '../../domain/site-image';
 import { makeDependencies, makeImage } from './site-image-fakes';
 import { uploadSiteImage } from '../upload-site-image';
@@ -20,12 +20,12 @@ function input(overrides: Partial<SiteImageUploadInput> = {}): SiteImageUploadIn
 }
 
 describe('uploadSiteImage', () => {
-  it('sube a site/<uuid>.<ext> y guarda clave, MIME, tamaño, slot, alt y orden', async () => {
+  it('sube a site/<uuid>.<ext> y guarda clave, MIME, tamaño, slot, alt, orden y ámbito global', async () => {
     const { dependencies, images, storage } = makeDependencies([
       makeImage({ id: 'anterior', position: 0 }),
     ]);
 
-    const result = await uploadSiteImage(superadmin, input(), dependencies);
+    const result = await uploadSiteImage(superadmin, null, input(), dependencies);
 
     expect(result.status).toBe('ok');
     if (result.status !== 'ok') return;
@@ -33,6 +33,7 @@ describe('uploadSiteImage', () => {
     expect(images.createCalls).toEqual([
       {
         settingsId: 'church-1',
+        sedeId: null,
         slot: 'hero',
         objectKey: result.image.objectKey,
         mime: 'image/png',
@@ -52,6 +53,7 @@ describe('uploadSiteImage', () => {
 
     const result = await uploadSiteImage(
       superadmin,
+      null,
       input({ file: file({ mime: 'image/webp' }), slot: 'giving' }),
       dependencies,
     );
@@ -60,6 +62,31 @@ describe('uploadSiteImage', () => {
     if (result.status !== 'ok') return;
     expect(result.image.objectKey).toMatch(/\.webp$/);
     expect(images.createCalls[0].slot).toBe('giving');
+  });
+
+  it('un ADMIN o PASTOR sube imágenes propias de su sede con sedeId del ámbito', async () => {
+    for (const user of [sedeAdmin, pastor]) {
+      const { dependencies, images } = makeDependencies();
+      const result = await uploadSiteImage(user, 'sede-1', input(), dependencies);
+
+      expect(result.status).toBe('ok');
+      if (result.status !== 'ok') return;
+      expect(images.createCalls[0]).toMatchObject({ sedeId: 'sede-1', position: 0 });
+      expect(result.image.sedeId).toBe('sede-1');
+    }
+  });
+
+  it('cuenta la posición solo con las imágenes del ámbito activo', async () => {
+    const { dependencies, images } = makeDependencies([
+      makeImage({ id: 'global-1', sedeId: null, position: 0 }),
+      makeImage({ id: 'sede-1', sedeId: 'sede-1', position: 0 }),
+      makeImage({ id: 'sede-b', sedeId: 'sede-2', position: 0 }),
+    ]);
+
+    const result = await uploadSiteImage(sedeAdmin, 'sede-1', input(), dependencies);
+
+    expect(result.status).toBe('ok');
+    expect(images.createCalls[0]).toMatchObject({ sedeId: 'sede-1', position: 1 });
   });
 
   const renamedSvg = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"></svg>');
@@ -82,7 +109,7 @@ describe('uploadSiteImage', () => {
   ])('rechaza %s sin escribir en BD ni RustFS', async (_name, invalid, error) => {
     const { dependencies, images, storage } = makeDependencies();
 
-    const result = await uploadSiteImage(superadmin, invalid, dependencies);
+    const result = await uploadSiteImage(superadmin, null, invalid, dependencies);
 
     expect(result).toMatchObject({ status: 'invalid', error: expect.stringMatching(error) });
     expect(images.createCalls).toEqual([]);
@@ -92,7 +119,7 @@ describe('uploadSiteImage', () => {
   it('no sube el objeto si no hay configuración asociada', async () => {
     const { dependencies, storage } = makeDependencies([], null);
 
-    await expect(uploadSiteImage(superadmin, input(), dependencies)).resolves.toMatchObject({
+    await expect(uploadSiteImage(superadmin, null, input(), dependencies)).resolves.toMatchObject({
       status: 'invalid',
       error: expect.stringMatching(/configuración/),
     });
@@ -103,7 +130,7 @@ describe('uploadSiteImage', () => {
     const { dependencies, images, storage } = makeDependencies();
     images.failCreate = true;
 
-    const result = await uploadSiteImage(superadmin, input(), dependencies);
+    const result = await uploadSiteImage(superadmin, null, input(), dependencies);
 
     expect(result).toMatchObject({ status: 'invalid', error: expect.stringMatching(/No se pudo guardar/) });
     expect(storage.objects.size).toBe(0);
@@ -115,17 +142,33 @@ describe('uploadSiteImage', () => {
     const { dependencies, images, storage } = makeDependencies();
     const put = vi.spyOn(storage, 'put').mockRejectedValue(new Error('RustFS caído'));
 
-    const result = await uploadSiteImage(superadmin, input(), dependencies);
+    const result = await uploadSiteImage(superadmin, null, input(), dependencies);
 
     expect(result).toMatchObject({ status: 'invalid', error: expect.stringMatching(/No se pudo subir/) });
     expect(put).toHaveBeenCalledTimes(1);
     expect(images.createCalls).toEqual([]);
   });
 
-  it.each([[pastor], [null]])('rechaza al usuario %s sin escribir nada', async (user) => {
+  it.each([[pastor], [null]])('rechaza al usuario %s en ámbito global sin escribir nada', async (user) => {
     const { dependencies, images, storage } = makeDependencies();
 
-    const result = await uploadSiteImage(user, input(), dependencies);
+    const result = await uploadSiteImage(user, null, input(), dependencies);
+
+    expect(result).toMatchObject({ status: 'forbidden', error: expect.stringMatching(/permiso/) });
+    expect(images.createCalls).toEqual([]);
+    expect(storage.objects.size).toBe(0);
+  });
+
+  it.each([
+    ['otra sede', pastor, 'sede-2'],
+    ['global con admin', sedeAdmin, null],
+    ['global con pastor', pastor, null],
+    ['su sede con viewer', viewer, 'sede-1'],
+    ['sin usuario', null, 'sede-1'],
+  ])('rechaza %s sin escribir nada', async (_name, user, scope) => {
+    const { dependencies, images, storage } = makeDependencies();
+
+    const result = await uploadSiteImage(user, scope, input(), dependencies);
 
     expect(result).toMatchObject({ status: 'forbidden', error: expect.stringMatching(/permiso/) });
     expect(images.createCalls).toEqual([]);

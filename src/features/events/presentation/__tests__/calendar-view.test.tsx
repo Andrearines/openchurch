@@ -331,6 +331,55 @@ describe('CalendarView', () => {
     ).toBeNull();
   });
 
+  it('solo muestra y dispara la acción de eliminar cuando se proporciona', () => {
+    const onDeleteEvent = vi.fn();
+    const events = [
+      makeEvent({
+        id: 'event-1',
+        title: 'Evento uno',
+        startsAt: new Date('2026-12-24T15:00:00.000Z'),
+      }),
+    ];
+    const { rerender } = render(
+      <CalendarView
+        events={events}
+        view="mes"
+        anchorDate={utc('2026-12-01')}
+        timezone="UTC"
+        baseHref="/web/eventos"
+      />,
+    );
+
+    expect(screen.queryByRole('button', { name: 'Eliminar Evento uno' })).toBeNull();
+
+    rerender(
+      <CalendarView
+        events={events}
+        view="mes"
+        anchorDate={utc('2026-12-01')}
+        timezone="UTC"
+        baseHref="/web/eventos"
+        onDeleteEvent={onDeleteEvent}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar Evento uno' }));
+
+    expect(onDeleteEvent).toHaveBeenCalledWith(expect.objectContaining({ id: 'event-1' }));
+
+    rerender(
+      <CalendarView
+        events={events}
+        view="mes"
+        anchorDate={utc('2026-12-01')}
+        timezone="UTC"
+        baseHref="/web/eventos"
+        onDeleteEvent={onDeleteEvent}
+        deletePending
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Eliminar Evento uno' })).toBeDisabled();
+  });
+
   it('respeta hrefForEvent en admin y público, y muestra mensaje vacío cálido', () => {
     const { rerender } = render(
       <CalendarView

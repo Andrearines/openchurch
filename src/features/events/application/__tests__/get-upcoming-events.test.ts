@@ -38,6 +38,9 @@ const sites: PublicSiteRepository = {
           pastorName: 'Ana',
           pastorEmail: 'ana@gracia.org',
           logoKey: null,
+          siteTitle: null,
+          contactEmail: null,
+          phone: null,
         }
       : null,
   listSedes: async () => [],

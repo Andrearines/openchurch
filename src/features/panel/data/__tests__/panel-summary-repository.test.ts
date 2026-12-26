@@ -8,6 +8,11 @@ const db = vi.hoisted(() => ({
   sedeCount: vi.fn(),
   userCount: vi.fn(),
   userFindMany: vi.fn(),
+  postCount: vi.fn(),
+  sermonCount: vi.fn(),
+  eventCount: vi.fn(),
+  projectCount: vi.fn(),
+  donationFindMany: vi.fn(),
 }));
 
 vi.mock('@/lib/db/prisma-client', () => ({
@@ -15,6 +20,11 @@ vi.mock('@/lib/db/prisma-client', () => ({
     churchSettings: { findFirst: db.churchFindFirst },
     sede: { findUnique: db.sedeFindUnique, findMany: db.sedeFindMany, count: db.sedeCount },
     user: { count: db.userCount, findMany: db.userFindMany },
+    post: { count: db.postCount },
+    sermon: { count: db.sermonCount },
+    event: { count: db.eventCount },
+    project: { count: db.projectCount },
+    donation: { findMany: db.donationFindMany },
   },
 }));
 
@@ -31,6 +41,13 @@ describe('PrismaPanelSummaryRepository', () => {
     db.sedeCount.mockResolvedValue(1);
     db.userCount.mockResolvedValue(1);
     db.userFindMany.mockResolvedValue([superadminFixture]);
+    db.postCount.mockResolvedValue(2);
+    db.sermonCount.mockResolvedValue(3);
+    db.eventCount.mockResolvedValue(4);
+    db.projectCount.mockResolvedValue(5);
+    db.donationFindMany.mockResolvedValue([
+      { amount: 30, confirmedAt: new Date('2026-12-05T15:00:00Z') },
+    ]);
   });
 
   it('lee identidad, moneda, zona horaria y logo desde ChurchSettings', async () => {
@@ -84,6 +101,53 @@ describe('PrismaPanelSummaryRepository', () => {
       repository.countUsers({ kind: 'sede', sedeId: sedeFixture.id }),
     ).resolves.toBe(1);
     expect(db.userCount).toHaveBeenCalledWith({ where: { sedeId: sedeFixture.id } });
+  });
+
+  it('cuenta publicaciones, prédicas y proyectos con el filtro de ámbito real', async () => {
+    await expect(repository.countPosts({ kind: 'global' })).resolves.toBe(2);
+    expect(db.postCount).toHaveBeenCalledWith({ where: { sedeId: null } });
+
+    await expect(repository.countPosts({ kind: 'sede', sedeId: sedeFixture.id })).resolves.toBe(2);
+    expect(db.postCount).toHaveBeenLastCalledWith({ where: { sedeId: sedeFixture.id } });
+
+    await expect(repository.countSermons({ kind: 'global' })).resolves.toBe(3);
+    expect(db.sermonCount).toHaveBeenCalledWith({ where: { sedeId: null } });
+
+    await expect(repository.countSermons({ kind: 'sede', sedeId: sedeFixture.id })).resolves.toBe(3);
+    expect(db.sermonCount).toHaveBeenLastCalledWith({ where: { sedeId: sedeFixture.id } });
+
+    await expect(repository.countProjects({ kind: 'global' })).resolves.toBe(5);
+    expect(db.projectCount).toHaveBeenCalledWith({ where: { sedeId: null } });
+
+    await expect(
+      repository.countProjects({ kind: 'sede', sedeId: sedeFixture.id }),
+    ).resolves.toBe(5);
+    expect(db.projectCount).toHaveBeenLastCalledWith({ where: { sedeId: sedeFixture.id } });
+  });
+
+  it('cuenta eventos globales sin sedes y eventos compartidos con una sede', async () => {
+    await expect(repository.countEvents({ kind: 'global' })).resolves.toBe(4);
+    expect(db.eventCount).toHaveBeenCalledWith({ where: { sedes: { none: {} } } });
+
+    await expect(repository.countEvents({ kind: 'sede', sedeId: sedeFixture.id })).resolves.toBe(4);
+    expect(db.eventCount).toHaveBeenLastCalledWith({
+      where: { sedes: { some: { id: sedeFixture.id } } },
+    });
+  });
+
+  it('lista solo donaciones confirmadas del ámbito con importe y fecha de confirmación', async () => {
+    const donations = await repository.listConfirmedDonations({ kind: 'global' });
+    expect(donations).toEqual([{ amount: 30, confirmedAt: new Date('2026-12-05T15:00:00Z') }]);
+    expect(db.donationFindMany).toHaveBeenCalledWith({
+      where: { status: 'confirmed' },
+      select: { amount: true, confirmedAt: true },
+    });
+
+    await repository.listConfirmedDonations({ kind: 'sede', sedeId: sedeFixture.id });
+    expect(db.donationFindMany).toHaveBeenLastCalledWith({
+      where: { status: 'confirmed', sedeId: sedeFixture.id },
+      select: { amount: true, confirmedAt: true },
+    });
   });
 
   it('filtra la lista de administradores según el ámbito', async () => {

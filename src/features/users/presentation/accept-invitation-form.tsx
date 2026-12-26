@@ -3,7 +3,8 @@
 import { useActionState } from 'react';
 import { Button } from '@/components/ui/button';
 import { PasswordField } from '@/components/ui/password-field';
-import { acceptInvitationAction, INITIAL_ACCEPT_STATE } from '../actions/user-actions';
+import { INITIAL_ACCEPT_STATE } from '../actions/user-action-states';
+import { acceptInvitationAction } from '../actions/user-actions';
 
 interface AcceptInvitationFormProps {
   token: string;

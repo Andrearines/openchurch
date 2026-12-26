@@ -8,6 +8,7 @@ export interface PostRepository {
   create(data: PostWriteData): Promise<Post>;
   update(id: string, data: PostWriteData, scope: string | null): Promise<Post | null>;
   publish(id: string, scope: string | null, publishedAt: Date): Promise<Post | null>;
+  delete(id: string, scope: string | null): Promise<Post | null>;
 }
 
 export class PrismaPostRepository implements PostRepository {
@@ -47,5 +48,13 @@ export class PrismaPostRepository implements PostRepository {
     });
     if (result.count !== 1) return null;
     return this.findById(id, scope);
+  }
+
+  async delete(id: string, scope: string | null): Promise<Post | null> {
+    const existing = await this.findById(id, scope);
+    if (!existing) return null;
+    const result = await prisma.post.deleteMany({ where: { id, sedeId: scope } });
+    if (result.count !== 1) return null;
+    return existing;
   }
 }

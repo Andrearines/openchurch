@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { DEMO_DATA_LABEL } from '@/data/demo/panel';
+import { formatAmount } from '@/features/donations/domain/donation';
 import { makeSummary, sedeFixture } from '../../__tests__/fixtures';
 import { PanelDashboard } from '../panel-dashboard';
 
@@ -18,21 +18,31 @@ describe('PanelDashboard', () => {
     );
   });
 
-  it('etiqueta como datos de ejemplo los módulos sin tabla y el gráfico', () => {
-    render(<PanelDashboard summary={makeSummary()} />);
+  it('muestra cifras reales y el gráfico real de donaciones confirmadas sin datos de ejemplo', () => {
+    const { container } = render(<PanelDashboard summary={makeSummary()} />);
 
-    expect(screen.getAllByText(DEMO_DATA_LABEL)).toHaveLength(3);
-    expect(screen.getByRole('heading', { name: 'Aportes por mes' })).toBeVisible();
-    expect(screen.getByRole('img', { name: /gráfico mensual de ejemplo/i })).toBeVisible();
+    expect(container.textContent).not.toMatch(/Datos de ejemplo|Cifra ilustrativa|—/);
+    expect(screen.getByText('Publicaciones')).toBeVisible();
+    expect(screen.getByText('Prédicas')).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Donaciones confirmadas por mes' })).toBeVisible();
+    expect(
+      screen.getByText('Últimos 12 meses · Solo donaciones confirmadas · Moneda USD'),
+    ).toBeVisible();
+    expect(screen.getByText(formatAmount(50, 'USD').replace(/\s+/g, ' '))).toBeVisible();
+    expect(
+      screen.getByRole('img', {
+        name: /donaciones confirmadas por mes.*últimos 12 meses.*USD/i,
+      }),
+    ).toBeVisible();
   });
 
-  it('dibuja el gráfico mensual solo con clases de color de los tokens', () => {
+  it('dibuja el gráfico mensual con una sola serie bg-primary sin series inventadas', () => {
     render(<PanelDashboard summary={makeSummary()} />);
 
     const chart = screen.getByRole('img');
     expect(chart.querySelectorAll('.bg-primary').length).toBeGreaterThan(0);
-    expect(chart.querySelectorAll('.bg-secondary').length).toBeGreaterThan(0);
-    expect(chart.querySelectorAll('.bg-tertiary').length).toBeGreaterThan(0);
+    expect(chart.querySelectorAll('.bg-secondary').length).toBe(0);
+    expect(chart.querySelectorAll('.bg-tertiary').length).toBe(0);
   });
 
   it('muestra el superadministrador global sin inventar acceso ni 2FA', () => {

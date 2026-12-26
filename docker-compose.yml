@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-openchurch}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-openchurch}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en el entorno del servidor}
       POSTGRES_DB: ${POSTGRES_DB:-openchurch}
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -43,8 +43,8 @@ services:
       RUSTFS_ADDRESS: 0.0.0.0:9000
       RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
       RUSTFS_CONSOLE_ENABLE: "true"
-      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY_ID:-rustfsadmin}
-      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_ACCESS_KEY:-rustfsadmin}
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY_ID:?Falta RUSTFS_ACCESS_KEY_ID en el entorno del servidor}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_ACCESS_KEY:?Falta RUSTFS_SECRET_ACCESS_KEY en el entorno del servidor}
       RUSTFS_OBS_LOG_DIRECTORY: /logs
     volumes:
       - rustfs_data:/data
@@ -69,17 +69,18 @@ services:
     ports:
       - "8000:3000"
     environment:
-      DATABASE_URL: ${DATABASE_URL:-postgresql://openchurch:openchurch@postgres:5432/openchurch?schema=public}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-openchurch}:${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en el entorno del servidor}@postgres:5432/${POSTGRES_DB:-openchurch}?schema=public
       RUSTFS_ENDPOINT: ${RUSTFS_ENDPOINT:-http://rustfs:9000}
       RUSTFS_BUCKET: ${RUSTFS_BUCKET:-openchurch}
-      RUSTFS_ACCESS_KEY_ID: ${RUSTFS_ACCESS_KEY_ID:-rustfsadmin}
-      RUSTFS_SECRET_ACCESS_KEY: ${RUSTFS_SECRET_ACCESS_KEY:-rustfsadmin}
+      RUSTFS_ACCESS_KEY_ID: ${RUSTFS_ACCESS_KEY_ID:?Falta RUSTFS_ACCESS_KEY_ID en el entorno del servidor}
+      RUSTFS_SECRET_ACCESS_KEY: ${RUSTFS_SECRET_ACCESS_KEY:?Falta RUSTFS_SECRET_ACCESS_KEY en el entorno del servidor}
       RUSTFS_REGION: ${RUSTFS_REGION:-us-east-1}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
       SMTP_FROM: ${SMTP_FROM:-}
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
     depends_on:
       postgres:
         condition: service_healthy

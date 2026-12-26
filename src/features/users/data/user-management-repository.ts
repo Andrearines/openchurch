@@ -4,6 +4,8 @@ import { prisma } from '@/lib/db/prisma-client';
 
 export type AssignableRole = Exclude<SessionUser['role'], 'SUPERADMIN'>;
 
+export type DeleteUserOutcome = 'deleted' | 'notfound' | 'protected' | 'hasHistory';
+
 export interface ManagedUser {
   id: string;
   name: string;
@@ -18,6 +20,7 @@ export interface UserManagementRepository {
   listForScope(scope: ActionScope): Promise<ManagedUser[]>;
   findById(id: string): Promise<ManagedUser | null>;
   updateRole(id: string, role: AssignableRole): Promise<void>;
+  deleteEligible(id: string): Promise<DeleteUserOutcome>;
 }
 
 interface UserRow {
@@ -73,5 +76,31 @@ export class PrismaUserManagementRepository implements UserManagementRepository 
       data: { role },
     });
     if (result.count !== 1) throw new Error('No se puede modificar el superadministrador.');
+  }
+
+  async deleteEligible(id: string): Promise<DeleteUserOutcome> {
+    return prisma.$transaction(async (tx) => {
+      const target = await tx.user.findUnique({
+        where: { id },
+        select: { id: true, isSuperadmin: true },
+      });
+      if (!target) return 'notfound';
+      if (target.isSuperadmin) return 'protected';
+
+      const posts = await tx.post.count({ where: { authorId: id } });
+      const sermons = await tx.sermon.count({ where: { authorId: id } });
+      const events = await tx.event.count({ where: { authorId: id } });
+      const projects = await tx.project.count({ where: { authorId: id } });
+      const checklistItems = await tx.projectChecklistItem.count({ where: { doneById: id } });
+      const confirmedDonations = await tx.donation.count({ where: { confirmedById: id } });
+      if (posts + sermons + events + projects + checklistItems + confirmedDonations > 0) {
+        return 'hasHistory';
+      }
+
+      const deleted = await tx.user.deleteMany({ where: { id, isSuperadmin: false } });
+      if (deleted.count !== 1) return 'notfound';
+      await tx.session.deleteMany({ where: { userId: id } });
+      return 'deleted';
+    });
   }
 }

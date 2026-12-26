@@ -20,7 +20,7 @@ interface ImageCarouselProps {
   className?: string;
 }
 
-const AUTO_PLAY_INTERVAL_MS = 5000;
+const AUTO_PLAY_INTERVAL_MS = 30000;
 
 function frameClassName(className: string): string {
   return `min-w-0 overflow-hidden rounded-md border border-[#3A424B] bg-[#2A3037] ${className}`.trim();
@@ -31,9 +31,14 @@ function frameClassName(className: string): string {
  *
  * - Sin imágenes: placeholder honesto sin controles.
  * - Una imagen: estática, sin controles innecesarios.
- * - Varias: botones anterior/siguiente, indicadores, posición textual ("X de N"),
- *   navegación por teclado solo con foco dentro, autoplay pausable solo sin reduced motion,
- *   y AnimatePresence direccional solo con transform/opacity.
+ * - Varias: flechas anterior/siguiente como única navegación visible sobre la
+ *   imagen; posición textual ("X de N") y botón Pausar/Reanudar solo para
+ *   lectores de pantalla (el botón se revela al recibir foco de teclado);
+ *   autoplay cada 30 s sin reduced motion; pulsar la diapositiva, usar las
+ *   flechas o el teclado detiene el autoplay de forma persistente hasta pulsar
+ *   Reproducir carrusel; pausa temporal al pasar el ratón o enfocar; navegación
+ *   por teclado solo con foco dentro; AnimatePresence direccional solo con
+ *   transform/opacity.
  */
 export function ImageCarousel({ images, label, className = '' }: ImageCarouselProps) {
   const reduceMotion = useReducedMotion() ?? false;
@@ -63,11 +68,13 @@ export function ImageCarousel({ images, label, className = '' }: ImageCarouselPr
 
   const goNext = useCallback(() => {
     manualChangeRef.current = true;
+    setUserPaused(true);
     moveTo((currentIndex + 1) % imagesCount, 'next');
   }, [currentIndex, imagesCount, moveTo]);
 
   const goPrev = useCallback(() => {
     manualChangeRef.current = true;
+    setUserPaused(true);
     moveTo((currentIndex - 1 + imagesCount) % imagesCount, 'prev');
   }, [currentIndex, imagesCount, moveTo]);
 
@@ -111,6 +118,7 @@ export function ImageCarousel({ images, label, className = '' }: ImageCarouselPr
     [goNext, goPrev],
   );
 
+  const handlePointerDown = useCallback(() => setUserPaused(true), []);
   const handleMouseEnter = useCallback(() => setInteractionPaused(true), []);
   const handleMouseLeave = useCallback(() => setInteractionPaused(false), []);
   const handleFocusIn = useCallback(() => setInteractionPaused(true), []);
@@ -172,7 +180,7 @@ export function ImageCarousel({ images, label, className = '' }: ImageCarouselPr
         onFocus={handleFocusIn}
         onBlur={handleFocusOut}
       >
-        <div className="absolute inset-0 min-w-0">
+        <div className="absolute inset-0 min-w-0" onPointerDown={handlePointerDown}>
           <AnimatePresence initial={false} mode="wait" custom={direction}>
             <motion.div
               key={activeImage.id}
@@ -213,45 +221,20 @@ export function ImageCarousel({ images, label, className = '' }: ImageCarouselPr
           <ChevronRight size={20} strokeWidth={1.6} />
         </IconButton>
 
-        <div className="absolute left-0 bottom-0 right-0 p-gutter-md z-10 bg-[#2A3037]/80">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-gutter-sm">
-            <p className="min-w-0 text-body-sm text-ink-2">
-              {currentIndex + 1} de {imagesCount}
-            </p>
-            <div className="flex min-w-0 items-center gap-gutter-xs">
-              {images.map((_image, index) => {
-                const active = index === currentIndex;
-                return (
-                  <button
-                    key={index}
-                    type="button"
-                    aria-current={active ? 'true' : undefined}
-                    aria-label={`Ir a la diapositiva ${index + 1}`}
-                    onClick={() => {
-                      manualChangeRef.current = true;
-                      moveTo(index, index > currentIndex ? 'next' : 'prev');
-                    }}
-                    className={`min-h-11 min-w-11 shrink-0 rounded-full border border-line bg-surface-2 ${active
-                      ? 'bg-primary text-on-primary'
-                      : 'text-ink-2 hover:border-primary hover:text-ink'
-                    } transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
-                  >
-                    <span className="sr-only">{index + 1}</span>
-                  </button>
-                );
-              })}
-            </div>
-            {eligibleForAutoplay && (
-              <IconButton
-                label={userPaused ? 'Reproducir carrusel' : 'Pausar carrusel'}
-                onClick={() => setUserPaused((previous) => !previous)}
-                className="shrink-0"
-              >
-                {userPaused ? <Play size={20} strokeWidth={1.6} /> : <Pause size={20} strokeWidth={1.6} />}
-              </IconButton>
-            )}
+        <p className="sr-only">
+          {currentIndex + 1} de {imagesCount}
+        </p>
+        {eligibleForAutoplay && (
+          <div className="sr-only focus-within:not-sr-only focus-within:absolute focus-within:right-gutter-xs focus-within:top-gutter-xs focus-within:z-10">
+            <IconButton
+              label={userPaused ? 'Reproducir carrusel' : 'Pausar carrusel'}
+              onClick={() => setUserPaused((previous) => !previous)}
+              className="shrink-0"
+            >
+              {userPaused ? <Play size={20} strokeWidth={1.6} /> : <Pause size={20} strokeWidth={1.6} />}
+            </IconButton>
           </div>
-        </div>
+        )}
 
         <span className="sr-only" role="status" aria-live="polite">
           {announcement}

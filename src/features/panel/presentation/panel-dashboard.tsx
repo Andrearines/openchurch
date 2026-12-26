@@ -85,7 +85,7 @@ export function PanelDashboard({ summary }: { summary: PanelSummary }) {
       <section className="flex min-w-0 flex-col gap-gutter-md">
         <SectionHeader
           title="Indicadores"
-          description="Cifras reales de la instalación y módulos todavía por conectar."
+          description="Cifras reales de este ámbito. Si aún no hay registros, añade el primero."
         />
         <div className="grid min-w-0 gap-gutter-md sm:grid-cols-2 xl:grid-cols-4">
           {summary.metrics.map((metric) => (
@@ -98,7 +98,7 @@ export function PanelDashboard({ summary }: { summary: PanelSummary }) {
         <SedesList sedes={summary.sedes} showAllHref="/admin/sedes" />
       ) : null}
 
-      <MonthlyChart months={summary.chartMonths} />
+      <MonthlyChart months={summary.chartMonths} currency={church.currency} />
 
       <AdminList admins={summary.admins} />
       <SettingsList settings={summary.settings} />

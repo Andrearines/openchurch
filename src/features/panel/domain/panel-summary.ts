@@ -1,4 +1,15 @@
+import { formatAmount } from '@/features/donations/domain/donation';
+
 export type PanelScope = { kind: 'global' } | { kind: 'sede'; sedeId: string };
+
+export type PanelMetricId =
+  | 'sedes'
+  | 'users'
+  | 'posts'
+  | 'sermons'
+  | 'events'
+  | 'projects'
+  | 'donations';
 
 export type PanelRole = 'SUPERADMIN' | 'ADMIN' | 'PASTOR' | 'VIEWER';
 
@@ -31,11 +42,11 @@ export interface PanelSedeIdentity {
 }
 
 export interface PanelMetric {
-  id: string;
+  id: PanelMetricId;
   label: string;
   value: string;
   note: string;
-  isDemo: boolean;
+  count: number;
 }
 
 export interface PanelSettingItem {
@@ -46,10 +57,15 @@ export interface PanelSettingItem {
 }
 
 export interface PanelChartMonth {
+  key: string;
   label: string;
-  tithes: number;
-  offerings: number;
-  campaigns: number;
+  total: number;
+  count: number;
+}
+
+export interface PanelDonationAmount {
+  amount: number;
+  confirmedAt: Date | null;
 }
 
 export interface PanelSummary {
@@ -66,42 +82,135 @@ export interface PanelSummary {
 export interface PanelCounts {
   sedes: number;
   users: number;
-}
-
-export interface PanelDemoCopy {
-  label: string;
-  value: string;
+  posts: number;
+  sermons: number;
+  events: number;
+  projects: number;
+  confirmedDonations: {
+    count: number;
+    totalAmount: number;
+  };
 }
 
 const REAL_DATA_NOTE = 'Datos reales de tu instalación';
+
+const MONTH_LABELS = [
+  'Ene',
+  'Feb',
+  'Mar',
+  'Abr',
+  'May',
+  'Jun',
+  'Jul',
+  'Ago',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dic',
+] as const;
 
 export function scopeUserFilter(scope: PanelScope): { sedeId: string | null } {
   return scope.kind === 'global' ? { sedeId: null } : { sedeId: scope.sedeId };
 }
 
-function demoMetric(id: string, label: string, demo: PanelDemoCopy): PanelMetric {
-  return { id, label, value: demo.value, note: `Cifra ilustrativa · ${demo.label}`, isDemo: true };
+export function summarizeConfirmedDonations(
+  donations: readonly PanelDonationAmount[],
+): { count: number; totalAmount: number } {
+  return {
+    count: donations.length,
+    totalAmount: donations.reduce((sum, donation) => sum + donation.amount, 0),
+  };
+}
+
+function monthKeyInTimezone(date: Date, timezone: string): string {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: timezone,
+    year: 'numeric',
+    month: '2-digit',
+  }).formatToParts(date);
+  const year = parts.find((part) => part.type === 'year')?.value ?? '0000';
+  const month = parts.find((part) => part.type === 'month')?.value ?? '01';
+  return `${year}-${month}`;
+}
+
+function buildMonthWindow(now: Date, timezone: string): PanelChartMonth[] {
+  const currentKey = monthKeyInTimezone(now, timezone);
+  const [yearPart, monthPart] = currentKey.split('-');
+  const endYear = Number(yearPart);
+  const endMonthIndex = Number(monthPart) - 1;
+  const months: PanelChartMonth[] = [];
+
+  for (let offset = 11; offset >= 0; offset -= 1) {
+    const cursor = new Date(Date.UTC(endYear, endMonthIndex - offset, 15));
+    const year = cursor.getUTCFullYear();
+    const monthIndex = cursor.getUTCMonth();
+    months.push({
+      key: `${year}-${String(monthIndex + 1).padStart(2, '0')}`,
+      label: MONTH_LABELS[monthIndex],
+      total: 0,
+      count: 0,
+    });
+  }
+
+  return months;
+}
+
+export function buildDonationChart(
+  donations: readonly PanelDonationAmount[],
+  timezone: string,
+  now: Date,
+): PanelChartMonth[] {
+  const months = buildMonthWindow(now, timezone);
+  const byKey = new Map(months.map((month) => [month.key, month]));
+
+  for (const donation of donations) {
+    if (!donation.confirmedAt) continue;
+    const month = byKey.get(monthKeyInTimezone(donation.confirmedAt, timezone));
+    if (!month) continue;
+    month.total += donation.amount;
+    month.count += 1;
+  }
+
+  return months;
 }
 
 export function buildPanelMetrics(
   scope: PanelScope,
   counts: PanelCounts,
-  demo: PanelDemoCopy,
+  currency: string,
 ): PanelMetric[] {
   const users: PanelMetric = {
     id: 'users',
     label: scope.kind === 'global' ? 'Usuarios' : 'Usuarios de la sede',
     value: String(counts.users),
     note: scope.kind === 'global' ? 'Solo usuarios globales' : 'Asignados a esta sede',
-    isDemo: false,
+    count: counts.users,
   };
 
   if (scope.kind === 'sede') {
     return [
       users,
-      demoMetric('events', 'Eventos', demo),
-      demoMetric('projects', 'Proyectos', demo),
-      demoMetric('donations', 'Donaciones', demo),
+      {
+        id: 'events',
+        label: 'Eventos',
+        value: String(counts.events),
+        note: 'Compartidos con esta sede · incluye cancelados',
+        count: counts.events,
+      },
+      {
+        id: 'projects',
+        label: 'Proyectos',
+        value: String(counts.projects),
+        note: 'Proyectos de esta sede',
+        count: counts.projects,
+      },
+      {
+        id: 'donations',
+        label: 'Donaciones',
+        value: String(counts.confirmedDonations.count),
+        note: `Total confirmado: ${formatAmount(counts.confirmedDonations.totalAmount, currency)} · Solo confirmadas`,
+        count: counts.confirmedDonations.count,
+      },
     ];
   }
 
@@ -111,11 +220,23 @@ export function buildPanelMetrics(
       label: 'Sedes',
       value: String(counts.sedes),
       note: REAL_DATA_NOTE,
-      isDemo: false,
+      count: counts.sedes,
     },
     users,
-    demoMetric('posts', 'Publicaciones', demo),
-    demoMetric('sermons', 'Prédicas', demo),
+    {
+      id: 'posts',
+      label: 'Publicaciones',
+      value: String(counts.posts),
+      note: 'Solo publicaciones globales · incluye borradores',
+      count: counts.posts,
+    },
+    {
+      id: 'sermons',
+      label: 'Prédicas',
+      value: String(counts.sermons),
+      note: 'Solo prédicas globales · incluye borradores',
+      count: counts.sermons,
+    },
   ];
 }
 

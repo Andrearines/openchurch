@@ -15,11 +15,10 @@ export default async function WebSedePredicasPage({
   params: Promise<{ sede: string }>;
 }) {
   const { sede: sedeSlug } = await params;
-  const [result, galleries] = await Promise.all([
-    getPublishedSermonsForSedeSlug(sedeSlug),
-    getSiteImageGalleries(),
-  ]);
+  const result = await getPublishedSermonsForSedeSlug(sedeSlug);
   if (!result) notFound();
+
+  const galleries = await getSiteImageGalleries(result.sede.id);
 
   const sermonSlides: readonly CarouselImage[] = galleries.sermons.map((image) => ({
     id: image.id,
