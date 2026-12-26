@@ -8,11 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { SectionHeader } from '@/components/ui/section-header';
-import {
-  deleteUserAction,
-  INITIAL_ROLE_STATE,
-  updateUserRoleAction,
-} from '../actions/role-actions';
+import { INITIAL_ROLE_STATE } from '../actions/user-action-states';
+import { deleteUserAction, updateUserRoleAction } from '../actions/role-actions';
 import type { ManagedUser } from '../data/user-management-repository';
 
 const ROLE_OPTIONS = [

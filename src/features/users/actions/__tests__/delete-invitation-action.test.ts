@@ -94,7 +94,8 @@ vi.mock('@/lib/db/prisma-client', () => ({
   },
 }));
 
-import { deleteInvitationAction, INITIAL_INVITATION_DELETE_STATE } from '../user-actions';
+import { INITIAL_INVITATION_DELETE_STATE } from '../user-action-states';
+import { deleteInvitationAction } from '../user-actions';
 
 function invitationRow(overrides: Partial<Invitation> = {}): InvitationRow {
   const invitation = activeInvitation(overrides);

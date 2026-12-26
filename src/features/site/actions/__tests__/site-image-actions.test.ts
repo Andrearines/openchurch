@@ -29,12 +29,12 @@ vi.mock('@/features/storage/data/rustfs-file-storage-repository', () => ({
 }));
 
 import {
-  INITIAL_SITE_IMAGE_STATE,
   deleteSiteImageAction,
   reorderSiteImagesAction,
   updateSiteImageAction,
   uploadSiteImageAction,
 } from '../site-image-actions';
+import { INITIAL_SITE_IMAGE_STATE } from '../site-action-states';
 
 function form(entries: Record<string, string | File> = {}): FormData {
   const data = new FormData();
@@ -152,5 +152,24 @@ describe('site-image-actions', () => {
       error: expect.stringMatching(/permiso/),
     });
     expect(useCases.deleteSiteImage).not.toHaveBeenCalled();
+  });
+
+  it.each<[string, () => Promise<unknown>]>([
+    ['subir', () => uploadSiteImageAction(INITIAL_SITE_IMAGE_STATE, uploadForm())],
+    ['editar alt', () => updateSiteImageAction(INITIAL_SITE_IMAGE_STATE, form({ imageId: 'img-1', alt: 'Foto' }))],
+    ['ordenar', () => reorderSiteImagesAction(INITIAL_SITE_IMAGE_STATE, form({ slot: 'hero', imageIds: 'a' }))],
+    ['retirar', () => deleteSiteImageAction(INITIAL_SITE_IMAGE_STATE, form({ imageId: 'img-1' }))],
+  ])('si falla la revalidación, %s devuelve error en español sin lanzar ni afirmar éxito', async (_name, call) => {
+    vi.mocked(revalidatePath).mockImplementation(() => {
+      throw new Error('caché no disponible');
+    });
+
+    const result = (await call()) as { error: string | null; success: string | null };
+
+    expect(result).toEqual({
+      error:
+        'La acción se completó, pero no se pudo actualizar el sitio. Recarga la página para ver los cambios.',
+      success: null,
+    });
   });
 });

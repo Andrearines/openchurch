@@ -9,13 +9,7 @@ import { cookies } from 'next/headers';
 import { deleteUser } from '../application/delete-user';
 import { updateUserRole } from '../application/update-user-role';
 import { PrismaUserManagementRepository } from '../data/user-management-repository';
-
-export interface RoleActionState {
-  error: string | null;
-  success: string | null;
-}
-
-export const INITIAL_ROLE_STATE: RoleActionState = { error: null, success: null };
+import type { RoleActionState } from './user-action-states';
 
 type RoleOutcome =
   | { ok: true }

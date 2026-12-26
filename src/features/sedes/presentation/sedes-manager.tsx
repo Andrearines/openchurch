@@ -7,7 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { SectionHeader } from '@/components/ui/section-header';
-import { deleteSedeAction, INITIAL_SEDE_STATE } from '../actions/sede-actions';
+import { INITIAL_SEDE_STATE } from '../actions/sede-action-state';
+import { deleteSedeAction } from '../actions/sede-actions';
 import { sedeDisplayName, sedeLogoUrl, type Sede } from '../domain/sede';
 import { SedeForm } from './sede-form';
 

@@ -11,8 +11,6 @@ const action = vi.hoisted(() => ({
 vi.mock('../../actions/user-actions', () => ({
   inviteUserAction: action.inviteUserAction,
   deleteInvitationAction: action.deleteInvitationAction,
-  INITIAL_INVITE_STATE: { error: null, link: null, emailSent: false, emailStatus: null },
-  INITIAL_INVITATION_DELETE_STATE: { error: null, success: null },
 }));
 
 const sedes = [{ id: 'sede-1', name: 'Templo Principal' }];

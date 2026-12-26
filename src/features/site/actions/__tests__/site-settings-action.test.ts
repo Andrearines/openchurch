@@ -22,7 +22,8 @@ vi.mock('@/features/storage/data/rustfs-file-storage-repository', () => ({
   RustfsFileStorageRepository: class {},
 }));
 
-import { INITIAL_SETTINGS_STATE, updateSiteSettingsAction } from '../site-settings-action';
+import { updateSiteSettingsAction } from '../site-settings-action';
+import { INITIAL_SETTINGS_STATE } from '../site-action-states';
 
 function form(): FormData {
   const data = new FormData();
@@ -120,5 +121,22 @@ describe('updateSiteSettingsAction', () => {
     expect(result.error).not.toMatch(/secreto|RUSTFS|credencial/i);
     expect(result.success).toBeNull();
     expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it('si falla la revalidación devuelve error en español sin lanzar ni afirmar éxito', async () => {
+    state.user = superadmin;
+    vi.mocked(revalidatePath).mockImplementation(() => {
+      throw new Error('caché no disponible');
+    });
+
+    const result = await updateSiteSettingsAction(INITIAL_SETTINGS_STATE, form());
+
+    expect(result).toEqual({
+      error:
+        'Los cambios se guardaron, pero no se pudo actualizar el sitio. Recarga la página para verlos.',
+      success: null,
+    });
+    expect(state.update).toHaveBeenCalledTimes(1);
+    expect(result.success).toBeNull();
   });
 });

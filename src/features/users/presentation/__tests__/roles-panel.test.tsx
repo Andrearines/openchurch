@@ -11,7 +11,6 @@ const action = vi.hoisted(() => ({
 vi.mock('../../actions/role-actions', () => ({
   updateUserRoleAction: action.updateUserRoleAction,
   deleteUserAction: action.deleteUserAction,
-  INITIAL_ROLE_STATE: { error: null, success: null },
 }));
 
 const superadminRow: ManagedUser = {

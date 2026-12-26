@@ -9,11 +9,13 @@ import { SectionHeader } from '@/components/ui/section-header';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import {
   deleteAccountAction,
-  INITIAL_ACCOUNT_DELETE_STATE,
   setPrimaryAccountAction,
   toggleAccountActiveAction,
-  type AccountActionState,
 } from '../actions/bank-account-actions';
+import {
+  INITIAL_ACCOUNT_DELETE_STATE,
+  type AccountActionState,
+} from '../actions/donation-action-states';
 import { accountTypeLabel, type BankAccount } from '../domain/bank-account';
 import { BankAccountForm } from './bank-account-form';
 

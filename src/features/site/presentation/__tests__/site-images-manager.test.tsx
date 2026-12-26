@@ -4,7 +4,6 @@ import type { SiteImage, SiteImageSlot } from '../../domain/site-image';
 import { SiteImagesManager } from '../site-images-manager';
 
 vi.mock('../../actions/site-image-actions', () => ({
-  INITIAL_SITE_IMAGE_STATE: { error: null, success: null },
   uploadSiteImageAction: vi.fn(async () => ({ error: null, success: null })),
   updateSiteImageAction: vi.fn(async () => ({ error: null, success: null })),
   reorderSiteImagesAction: vi.fn(async () => ({ error: null, success: null })),

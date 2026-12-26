@@ -5,7 +5,8 @@ import { useActionState, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { FormSection } from '@/components/ui/form-section';
 import { InputField } from '@/components/ui/input-field';
-import { INITIAL_SETTINGS_STATE, updateSiteSettingsAction } from '../actions/site-settings-action';
+import { updateSiteSettingsAction } from '../actions/site-settings-action';
+import { INITIAL_SETTINGS_STATE } from '../actions/site-action-states';
 import { siteSettingsLogoUrl, type SiteSettings } from '../domain/site-settings';
 
 export function SiteSettingsForm({ settings }: { settings: SiteSettings }) {

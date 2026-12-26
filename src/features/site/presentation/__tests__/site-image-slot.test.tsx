@@ -12,7 +12,6 @@ const actions = vi.hoisted(() => ({
 }));
 
 vi.mock('../../actions/site-image-actions', () => ({
-  INITIAL_SITE_IMAGE_STATE: { error: null, success: null },
   ...actions,
 }));
 

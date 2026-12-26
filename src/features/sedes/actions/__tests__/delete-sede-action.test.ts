@@ -73,7 +73,8 @@ vi.mock('@/features/storage/data/rustfs-file-storage-repository', () => ({
   },
 }));
 
-import { deleteSedeAction, INITIAL_SEDE_STATE } from '../sede-actions';
+import { INITIAL_SEDE_STATE } from '../sede-action-state';
+import { deleteSedeAction } from '../sede-actions';
 
 function form(sedeId = 'sede-1'): FormData {
   const data = new FormData();

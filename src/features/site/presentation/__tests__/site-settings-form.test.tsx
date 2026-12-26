@@ -7,7 +7,6 @@ const action = vi.hoisted(() => ({ updateSiteSettingsAction: vi.fn() }));
 
 vi.mock('../../actions/site-settings-action', () => ({
   updateSiteSettingsAction: action.updateSiteSettingsAction,
-  INITIAL_SETTINGS_STATE: { error: null, success: null },
 }));
 
 describe('SiteSettingsForm', () => {

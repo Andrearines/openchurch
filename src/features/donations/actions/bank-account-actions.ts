@@ -12,13 +12,7 @@ import { setPrimaryAccount } from '../application/set-primary-account';
 import { updateAccount } from '../application/update-account';
 import { PrismaBankAccountRepository } from '../data/bank-account-repository';
 import type { BankAccountInput } from '../domain/bank-account';
-
-export interface AccountActionState {
-  error: string | null;
-  success: string | null;
-}
-
-export const INITIAL_ACCOUNT_DELETE_STATE: AccountActionState = { error: null, success: null };
+import type { AccountActionState } from './donation-action-states';
 
 const SAVE_ERROR = 'No se pudo guardar la cuenta. Inténtalo de nuevo.';
 const DELETE_ACCOUNT_ERROR = 'No se pudo eliminar la cuenta. Inténtalo de nuevo.';

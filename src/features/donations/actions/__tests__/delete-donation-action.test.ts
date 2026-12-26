@@ -60,7 +60,8 @@ vi.mock('../../data/donation-repository', () => ({
   },
 }));
 
-import { deleteDonationAction, INITIAL_DONATION_DELETE_STATE } from '../donation-actions';
+import { deleteDonationAction } from '../donation-actions';
+import { INITIAL_DONATION_DELETE_STATE } from '../donation-action-states';
 
 function form(donationId = 'pending-1'): FormData {
   const data = new FormData();

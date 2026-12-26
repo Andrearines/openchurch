@@ -17,7 +17,6 @@ vi.mock('../../actions/bank-account-actions', () => ({
   setPrimaryAccountAction: actions.setPrimary,
   toggleAccountActiveAction: actions.setActive,
   deleteAccountAction: actions.deleteAccount,
-  INITIAL_ACCOUNT_DELETE_STATE: { error: null, success: null },
 }));
 
 describe('componentes de cuentas bancarias', () => {

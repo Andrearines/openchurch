@@ -15,12 +15,11 @@ import { countForFilter, FilterBar } from '@/components/ui/filter-bar';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DataTable } from '@/components/ui/data-table';
 import { Badge } from '@/components/ui/badge';
+import { confirmDonationAction, deleteDonationAction } from '../actions/donation-actions';
 import {
-  confirmDonationAction,
-  deleteDonationAction,
   INITIAL_DONATION_DELETE_STATE,
   type DonationActionState,
-} from '../actions/donation-actions';
+} from '../actions/donation-action-states';
 import { formatAmount, type Donation } from '../domain/donation';
 
 const INITIAL: DonationActionState = { error: null, success: null };

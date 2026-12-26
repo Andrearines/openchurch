@@ -9,7 +9,6 @@ const confirm = vi.hoisted(() => ({ action: vi.fn(), deleteAction: vi.fn() }));
 vi.mock('../../actions/donation-actions', () => ({
   confirmDonationAction: confirm.action,
   deleteDonationAction: confirm.deleteAction,
-  INITIAL_DONATION_DELETE_STATE: { error: null, success: null },
 }));
 
 describe('DonationsPanel', () => {

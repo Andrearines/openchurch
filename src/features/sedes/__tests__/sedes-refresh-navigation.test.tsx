@@ -78,12 +78,8 @@ vi.mock('@/features/sedes/presentation/sedes-manager', () => ({
 
 import AdminSedesPage from '@/app/(admin)/admin/sedes/page';
 import AdminPanelPage from '@/app/(admin)/admin/panel/page';
-import {
-  createSedeAction,
-  deleteSedeAction,
-  INITIAL_SEDE_STATE,
-  updateSedeAction,
-} from '../actions/sede-actions';
+import { INITIAL_SEDE_STATE } from '../actions/sede-action-state';
+import { createSedeAction, deleteSedeAction, updateSedeAction } from '../actions/sede-actions';
 import { makeSede } from '@/features/sedes/__tests__/fixtures';
 
 function form(overrides: Record<string, string> = {}): FormData {

@@ -43,7 +43,8 @@ vi.mock('../../data/bank-account-repository', () => ({
   },
 }));
 
-import { deleteAccountAction, INITIAL_ACCOUNT_DELETE_STATE } from '../bank-account-actions';
+import { deleteAccountAction } from '../bank-account-actions';
+import { INITIAL_ACCOUNT_DELETE_STATE } from '../donation-action-states';
 
 function form(overrides: Record<string, string> = {}): FormData {
   const data = new FormData();

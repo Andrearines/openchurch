@@ -11,11 +11,10 @@ import { SectionHeader } from '@/components/ui/section-header';
 import { Card } from '@/components/ui/card';
 import { InputField } from '@/components/ui/input-field';
 import {
-  deleteInvitationAction,
   INITIAL_INVITATION_DELETE_STATE,
   INITIAL_INVITE_STATE,
-  inviteUserAction,
-} from '../actions/user-actions';
+} from '../actions/user-action-states';
+import { deleteInvitationAction, inviteUserAction } from '../actions/user-actions';
 import type { Invitation, InvitationRole } from '../domain/invitation';
 
 const ROLES: readonly { value: InvitationRole; label: string }[] = [

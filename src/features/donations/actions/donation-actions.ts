@@ -10,21 +10,7 @@ import { cookies } from 'next/headers';
 import { confirmDonation } from '../application/confirm-donation';
 import { deleteDonation } from '../application/delete-donation';
 import { PrismaDonationRepository } from '../data/donation-repository';
-
-export interface DonationActionState {
-  error: string | null;
-  success: string | null;
-}
-
-export interface DonationDeleteActionState {
-  error: string | null;
-  success: string | null;
-}
-
-export const INITIAL_DONATION_DELETE_STATE: DonationDeleteActionState = {
-  error: null,
-  success: null,
-};
+import type { DonationActionState, DonationDeleteActionState } from './donation-action-states';
 
 const DELETE_DONATION_ERROR = 'No se pudo eliminar la ofrenda. Inténtalo de nuevo.';
 

@@ -14,35 +14,12 @@ import { inviteUser } from '../application/invite-user';
 import { PrismaInvitationRepository } from '../data/invitation-repository';
 import { mailerFromEnv } from '../data/mailer';
 import { ForbiddenError } from '../domain/authorize-invite';
-
-export interface InviteActionState {
-  error: string | null;
-  link: string | null;
-  emailSent: boolean;
-  emailStatus: string | null;
-}
-
-export interface AcceptActionState {
-  error: string | null;
-}
-
-export interface InvitationDeleteActionState {
-  error: string | null;
-  success: string | null;
-}
-
-export const INITIAL_INVITE_STATE: InviteActionState = {
-  error: null,
-  link: null,
-  emailSent: false,
-  emailStatus: null,
-};
-
-export const INITIAL_ACCEPT_STATE: AcceptActionState = { error: null };
-export const INITIAL_INVITATION_DELETE_STATE: InvitationDeleteActionState = {
-  error: null,
-  success: null,
-};
+import {
+  INITIAL_INVITE_STATE,
+  type AcceptActionState,
+  type InvitationDeleteActionState,
+  type InviteActionState,
+} from './user-action-states';
 
 const INVITE_ERROR = 'No se pudo crear la invitación. Inténtalo de nuevo.';
 const ACCEPT_ERROR = 'No se pudo activar la invitación. Inténtalo de nuevo.';

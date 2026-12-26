@@ -5,8 +5,8 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { InputField } from '@/components/ui/input-field';
 import { ArrowDown, ArrowUp, ImagePlus, Trash2 } from 'lucide-react';
 import { startTransition, useActionState, useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { INITIAL_SITE_IMAGE_STATE } from '../actions/site-action-states';
 import {
-  INITIAL_SITE_IMAGE_STATE,
   deleteSiteImageAction,
   reorderSiteImagesAction,
   updateSiteImageAction,

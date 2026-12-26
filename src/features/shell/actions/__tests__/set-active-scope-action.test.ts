@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SessionUser } from '@/features/auth/domain/session';
 import { makeSede } from '@/features/sedes/__tests__/fixtures';
+import type { Sede } from '@/features/sedes/domain/sede';
 import { sedeAdmin, superadmin } from '@/features/users/__tests__/fixtures';
 import { SCOPE_COOKIE_NAME } from '../../domain/active-scope';
 
@@ -17,6 +18,7 @@ const state = vi.hoisted(() => ({
   repoError: null as Error | null,
   setError: null as Error | null,
   revalidateError: null as Error | null,
+  sedes: null as Sede[] | null,
   events: [] as string[],
   get: vi.fn(),
   set: vi.fn(),
@@ -38,15 +40,14 @@ vi.mock('@/features/auth/application/get-current-user', () => ({
     return state.user;
   }),
 }));
-vi.mock('@/features/sedes/data/sede-repository', () => ({
-  PrismaSedeRepository: class {
-    list = async () => {
-      if (state.repoError) throw state.repoError;
-      return [
-        makeSede({ id: 'sede-1', slug: 'sede-a', name: 'Sede A' }),
-        makeSede({ id: 'sede-2', slug: 'sede-b', name: 'Sede B', isMain: false }),
-      ];
-    };
+vi.mock('@/lib/db/prisma-client', () => ({
+  prisma: {
+    sede: {
+      findMany: async () => {
+        if (state.repoError) throw state.repoError;
+        return (state.sedes ?? []).map((sede) => ({ ...sede }));
+      },
+    },
   },
 }));
 vi.mock('next/navigation', () => ({
@@ -77,6 +78,10 @@ describe('setActiveScopeAction', () => {
     state.repoError = null;
     state.setError = null;
     state.revalidateError = null;
+    state.sedes = [
+      makeSede({ id: 'sede-1', slug: 'sede-a', name: 'Sede A' }),
+      makeSede({ id: 'sede-2', slug: 'sede-b', name: 'Sede B', isMain: false }),
+    ];
     state.events = [];
 
     state.get.mockImplementation((name: string) => {
@@ -349,6 +354,45 @@ describe('setActiveScopeAction', () => {
 
     expect(state.scopeCookie).toBe('sede-a');
     expect(revalidatePath).not.toHaveBeenCalled();
+    expect(redirect).not.toHaveBeenCalled();
+  });
+
+  it('recorrido conectado superadmin Global → sede → Global con PrismaSedeRepository real sobre fake Prisma', async () => {
+    const toSede = await setActiveScopeAction('sede-b', '/admin/personalizar');
+
+    expect(toSede).toEqual({ ok: true });
+    expect(state.scopeCookie).toBe('sede-b');
+    expect(state.set).toHaveBeenCalledWith(SCOPE_COOKIE_NAME, 'sede-b', {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: false,
+      path: '/',
+    });
+
+    const toGlobal = await setActiveScopeAction('', '/admin/personalizar');
+
+    expect(toGlobal).toEqual({ ok: true });
+    expect(state.scopeCookie).toBeUndefined();
+    expect(state.delete).toHaveBeenCalledWith(SCOPE_COOKIE_NAME);
+    expect(revalidatePath).toHaveBeenCalledTimes(2);
+    expect(revalidatePath).toHaveBeenNthCalledWith(1, '/(admin)/admin', 'layout');
+    expect(revalidatePath).toHaveBeenNthCalledWith(2, '/(admin)/admin', 'layout');
+    expect(redirect).not.toHaveBeenCalled();
+  });
+
+  it('recorrido conectado Global → sede con fallo de revalidación: error en español y cookie restaurada', async () => {
+    state.revalidateError = new Error('revalidación caída: secreto');
+
+    const result = await setActiveScopeAction('sede-b', '/admin/personalizar');
+
+    expect(result).toEqual({ ok: false, error: SCOPE_ERROR });
+    expect(JSON.stringify(result)).not.toContain('secreto');
+    expect(state.scopeCookie).toBeUndefined();
+    expect(state.events).toEqual([
+      `cookie:set:${SCOPE_COOKIE_NAME}`,
+      'revalidate:/(admin)/admin:layout',
+      `cookie:delete:${SCOPE_COOKIE_NAME}`,
+    ]);
     expect(redirect).not.toHaveBeenCalled();
   });
 });

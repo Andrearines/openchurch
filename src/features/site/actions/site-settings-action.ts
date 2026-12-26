@@ -10,15 +10,11 @@ import { revalidateCmsLayouts } from '@/lib/cache/revalidate-cms';
 import { cookies } from 'next/headers';
 import { updateSiteSettings } from '../application/update-site-settings';
 import { PrismaSiteSettingsRepository } from '../data/site-settings-repository';
-
-export interface SiteSettingsActionState {
-  error: string | null;
-  success: string | null;
-}
-
-export const INITIAL_SETTINGS_STATE: SiteSettingsActionState = { error: null, success: null };
+import type { SiteSettingsActionState } from './site-action-states';
 
 const SAVE_ERROR = 'No se pudo guardar. Inténtalo de nuevo.';
+const REVALIDATE_ERROR =
+  'Los cambios se guardaron, pero no se pudo actualizar el sitio. Recarga la página para verlos.';
 
 function text(formData: FormData, name: string): string {
   const value = formData.get(name);
@@ -46,6 +42,16 @@ async function mutate(
   } catch (error) {
     if (isNextRedirectError(error)) throw error;
     return { ok: false, state: { error: SAVE_ERROR, success: null } };
+  }
+}
+
+function revalidateOrError(): SiteSettingsActionState | null {
+  try {
+    revalidateCmsLayouts();
+    return null;
+  } catch (error) {
+    if (isNextRedirectError(error)) throw error;
+    return { error: REVALIDATE_ERROR, success: null };
   }
 }
 
@@ -81,6 +87,7 @@ export async function updateSiteSettingsAction(
 
   if (!outcome.ok) return outcome.state;
 
-  revalidateCmsLayouts();
+  const revalidationError = revalidateOrError();
+  if (revalidationError) return revalidationError;
   return { error: null, success: 'Los cambios ya están publicados.' };
 }

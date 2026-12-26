@@ -161,11 +161,10 @@ vi.mock('@/lib/db/prisma-client', () => ({
 
 import { PrismaInvitationRepository } from '../../data/invitation-repository';
 import {
-  acceptInvitationAction,
   INITIAL_ACCEPT_STATE,
   INITIAL_INVITE_STATE,
-  inviteUserAction,
-} from '../user-actions';
+} from '../user-action-states';
+import { acceptInvitationAction, inviteUserAction } from '../user-actions';
 
 function inviteForm(overrides: Record<string, string> = {}): FormData {
   const data = new FormData();

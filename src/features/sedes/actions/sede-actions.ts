@@ -13,13 +13,7 @@ import { createSede, type SedeResult } from '../application/create-sede';
 import { deleteSede, type DeleteSedeResult } from '../application/delete-sede';
 import { updateSede } from '../application/update-sede';
 import { PrismaSedeRepository } from '../data/sede-repository';
-
-export interface SedeActionState {
-  error: string | null;
-  success: string | null;
-}
-
-export const INITIAL_SEDE_STATE: SedeActionState = { error: null, success: null };
+import type { SedeActionState } from './sede-action-state';
 
 const SEDE_ERROR = 'No se pudo guardar la sede. Inténtalo de nuevo.';
 const SEDE_DELETE_ERROR = 'No se pudo eliminar la sede. Inténtalo de nuevo.';

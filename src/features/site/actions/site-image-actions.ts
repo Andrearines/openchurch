@@ -14,16 +14,12 @@ import { updateSiteImage } from '../application/update-site-image';
 import { uploadSiteImage, type SiteImageDependencies } from '../application/upload-site-image';
 import { PrismaSiteImageRepository } from '../data/site-image-repository';
 import type { SiteImageFile } from '../domain/site-image';
-
-export interface SiteImageActionState {
-  error: string | null;
-  success: string | null;
-}
-
-export const INITIAL_SITE_IMAGE_STATE: SiteImageActionState = { error: null, success: null };
+import type { SiteImageActionState } from './site-action-states';
 
 const FORBIDDEN = 'No tienes permiso para personalizar el sitio.';
 const SAVE_ERROR = 'No se pudo completar la acción.';
+const REVALIDATE_ERROR =
+  'La acción se completó, pero no se pudo actualizar el sitio. Recarga la página para ver los cambios.';
 
 function text(formData: FormData, name: string): string {
   const value = formData.get(name);
@@ -77,6 +73,16 @@ async function mutate(
   }
 }
 
+function revalidateOrError(): SiteImageActionState | null {
+  try {
+    revalidateCmsLayouts();
+    return null;
+  } catch (error) {
+    if (isNextRedirectError(error)) throw error;
+    return { error: REVALIDATE_ERROR, success: null };
+  }
+}
+
 export async function uploadSiteImageAction(
   _previous: SiteImageActionState,
   formData: FormData,
@@ -93,7 +99,8 @@ export async function uploadSiteImageAction(
   );
   if (!outcome.ok) return outcome.state;
 
-  revalidateCmsLayouts();
+  const revalidationError = revalidateOrError();
+  if (revalidationError) return revalidationError;
   return toState({ status: 'ok' }, 'Imagen publicada.');
 }
 
@@ -109,7 +116,8 @@ export async function updateSiteImageAction(
   );
   if (!outcome.ok) return outcome.state;
 
-  revalidateCmsLayouts();
+  const revalidationError = revalidateOrError();
+  if (revalidationError) return revalidationError;
   return toState({ status: 'ok' }, 'Descripción actualizada.');
 }
 
@@ -125,7 +133,8 @@ export async function reorderSiteImagesAction(
   );
   if (!outcome.ok) return outcome.state;
 
-  revalidateCmsLayouts();
+  const revalidationError = revalidateOrError();
+  if (revalidationError) return revalidationError;
   return toState({ status: 'ok' }, 'Orden guardado.');
 }
 
@@ -141,6 +150,7 @@ export async function deleteSiteImageAction(
   );
   if (!outcome.ok) return outcome.state;
 
-  revalidateCmsLayouts();
+  const revalidationError = revalidateOrError();
+  if (revalidationError) return revalidationError;
   return toState({ status: 'ok' }, 'Imagen retirada.');
 }

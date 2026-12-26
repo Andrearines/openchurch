@@ -10,7 +10,6 @@ const actions = vi.hoisted(() => ({
 }));
 
 vi.mock('../../actions/sede-actions', () => ({
-  INITIAL_SEDE_STATE: { error: null, success: null },
   createSedeAction: actions.create,
   updateSedeAction: actions.update,
   deleteSedeAction: actions.remove,
