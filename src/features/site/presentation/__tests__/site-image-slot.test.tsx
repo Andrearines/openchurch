@@ -22,6 +22,7 @@ function image(id: string, position: number, alt: string): SiteImage {
   return {
     id,
     settingsId: 'church-1',
+    sedeId: null,
     slot: 'hero',
     objectKey: `site/${id}.png`,
     mime: 'image/png',
@@ -187,5 +188,13 @@ describe('SiteImageSlot', () => {
 
     expect(screen.getByText(/Todavía no hay imágenes en esta galería/)).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Guardar orden' })).toBeNull();
+  });
+
+  it('muestra la nota de respaldo global cuando la galería de sede está vacía', () => {
+    const note = 'Esta galería no tiene imágenes propias; se muestran las imágenes globales como respaldo.';
+    render(<SiteImageSlot slot={hero} images={[]} emptyNote={note} />);
+
+    expect(screen.getByText(/Todavía no hay imágenes en esta galería/)).toBeVisible();
+    expect(screen.getByText(note)).toBeVisible();
   });
 });

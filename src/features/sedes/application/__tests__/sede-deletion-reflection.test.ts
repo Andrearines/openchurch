@@ -62,7 +62,7 @@ const db = vi.hoisted(() => {
         logoKey: null,
       }),
     },
-    siteImage: { findMany: async () => [] },
+    siteImage: { findMany: async () => [], count: zero },
     $transaction: async <T,>(callback: (tx: unknown) => Promise<T>): Promise<T> =>
       callback(client),
   };

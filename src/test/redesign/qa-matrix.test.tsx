@@ -167,22 +167,25 @@ describe('QA · matriz de teclado y foco en flujos', () => {
     expect(source).not.toMatch(/transition:\s*all/);
   });
 
-  it('Carrusel: teclado solo con foco dentro, botones e indicadores funcionan', async () => {
+  it('Carrusel: teclado solo con foco dentro, flechas funcionan y no hay indicadores', async () => {
     render(<ImageCarousel images={images} label="Carrusel de pruebas" />);
     const region = screen.getByRole('region', { name: 'Carrusel de pruebas' });
     expect(screen.queryAllByRole('img')).toHaveLength(1);
+    expect(screen.queryAllByRole('button', { name: /Ir a la diapositiva/ })).toHaveLength(0);
+    expect(region.querySelectorAll('[aria-current]')).toHaveLength(0);
     fireEvent.keyDown(region, { key: 'ArrowRight' });
     expect(await screen.findByAltText('Segunda diapositiva')).toHaveAttribute(
       'src',
       '/api/assets/site/b.png',
     );
     expect(screen.queryAllByRole('img')).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', { name: 'Ir a la diapositiva 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Diapositiva anterior' }));
     expect(await screen.findByAltText('Primera diapositiva')).toHaveAttribute(
       'src',
       '/api/assets/site/a.png',
     );
     expect(screen.queryAllByRole('img')).toHaveLength(1);
+    expect(screen.queryAllByRole('button', { name: /Ir a la diapositiva/ })).toHaveLength(0);
   });
 
   it('Audio público: expone controles nativos accesibles (teclado) sin ocultar la fuente', () => {
@@ -210,16 +213,25 @@ describe('QA · objetivos de interacción ≥44 px', () => {
     }
   });
 
-  it('Carrusel: indicadores min-h-11 min-w-11 y botones de navegación focables', () => {
+  it('Carrusel: sin indicadores ni barra inferior, flechas y Pausar/Reanudar focables con objetivo de 44 px', () => {
     render(<ImageCarousel images={images} label="Carrusel de pruebas" />);
-    const indicators = screen.getAllByRole('button', { name: /Ir a la diapositiva/ });
-    expect(indicators).toHaveLength(3);
-    for (const indicator of indicators) {
-      expect(indicator.className).toContain('min-h-11');
-      expect(indicator.className).toContain('min-w-11');
+    const region = screen.getByRole('region', { name: 'Carrusel de pruebas' });
+    expect(screen.queryAllByRole('button', { name: /Ir a la diapositiva/ })).toHaveLength(0);
+    expect(region.querySelector('.bottom-0')).toBeNull();
+    const dimOverlays = region.querySelectorAll<HTMLElement>('[class*="bg-[#2A3037]/80"]');
+    expect(dimOverlays).toHaveLength(2);
+    const next = screen.getByRole('button', { name: 'Siguiente diapositiva' });
+    const prev = screen.getByRole('button', { name: 'Diapositiva anterior' });
+    const pause = screen.getByRole('button', { name: 'Pausar carrusel' });
+    expect(dimOverlays[0]).toBe(prev);
+    expect(dimOverlays[1]).toBe(next);
+    expect(pause.parentElement).toHaveClass('sr-only');
+    expect(pause.parentElement?.className).toContain('focus-within:not-sr-only');
+    for (const control of [next, prev, pause]) {
+      expect(control.className).toContain('h-11');
+      expect(control.className).toContain('w-11');
+      expect(control.tabIndex).toBeGreaterThanOrEqual(0);
     }
-    expect(screen.getByRole('button', { name: 'Siguiente diapositiva' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Diapositiva anterior' })).toBeInTheDocument();
   });
 });
 

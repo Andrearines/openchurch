@@ -111,7 +111,7 @@ export function UsersPanel({ sedes, invitations, canInvite }: UsersPanelProps) {
         <section className="flex min-w-0 flex-col gap-gutter-md">
           <SectionHeader
             title="Invitar usuario"
-            description="Sin registro público: comparte el enlace o envíalo por correo si configuraste SMTP."
+            description="Sin registro público: comparte el enlace o envíalo por correo si configuraste el correo."
           />
           <Card className="min-w-0 overflow-hidden p-gutter-lg">
             <form action={action} id="invitar-usuario" className="flex min-w-0 flex-col gap-gutter-md">

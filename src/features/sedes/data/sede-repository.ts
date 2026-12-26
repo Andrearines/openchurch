@@ -61,6 +61,7 @@ export class PrismaSedeRepository implements SedeRepository {
         await tx.project.count({ where: { sedeId: id } }),
         await tx.bankAccount.count({ where: { sedeId: id } }),
         await tx.donation.count({ where: { sedeId: id } }),
+        await tx.siteImage.count({ where: { sedeId: id } }),
       ];
       if (dependencies.some((count) => count > 0)) return 'hasDependencies';
 

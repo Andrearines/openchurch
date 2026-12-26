@@ -19,13 +19,11 @@ export default async function WebSedePage({
   params: Promise<{ sede: string }>;
 }) {
   const { sede: slug } = await params;
-  const [site, galleries] = await Promise.all([
-    getPublicSiteForSede(slug),
-    getSiteImageGalleries(),
-  ]);
+  const site = await getPublicSiteForSede(slug);
   if (!site) notFound();
 
   const { sede } = site;
+  const galleries = await getSiteImageGalleries(sede.id);
   const logoUrl = publicLogoUrl(sede.logoKey);
 
   const heroSlides: readonly CarouselImage[] = galleries.hero.map((image) => ({
@@ -36,7 +34,7 @@ export default async function WebSedePage({
 
   return (
     <div className="flex flex-col gap-section">
-      <Hero name={sede.name} sedeCount={0} slides={heroSlides} />
+      <Hero name={site.siteName} sedeCount={0} slides={heroSlides} />
 
       <section aria-label="Información de la sede" className="grid gap-gutter-md md:grid-cols-2">
         <Card className="flex min-w-0 flex-col gap-gutter-sm p-gutter-lg">

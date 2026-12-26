@@ -12,7 +12,7 @@ Todo —base de datos, almacenamiento de archivos y aplicación— corre en cont
 |---|---|
 | **Instalación guiada** | Asistente de 6 pasos que crea la iglesia, la primera sede, su pastor, el superadministrador y guarda el logo; al terminar ya está todo navegable. |
 | **Panel global y por sede** | Resumen e indicadores reales, con ámbito global o de una sede concreta. |
-| **Acceso e invitaciones** | Entrada con correo y contraseña; usuarios por invitación (sin registro público), con enlace copiable y correo SMTP opcional. |
+| **Acceso e invitaciones** | Entrada con correo y contraseña; usuarios por invitación (sin registro público), con enlace copiable y correo con la API de Brevo (opcional). |
 | **Roles por sede** | Superadministrador global y roles de sede (administrador, pastor, lector), con permisos comprobados en el servidor. |
 | **Multisede** | Varias sedes con su propio sitio, panel, cuentas y eventos, más la versión global; selector de ámbito para moverse entre ellas. |
 | **Sitio público** | Página global en `/web` y una por sede en `/web/[sede]`, personalizables desde el panel. |
@@ -31,7 +31,7 @@ Todo —base de datos, almacenamiento de archivos y aplicación— corre en cont
 - **Next.js 16** (App Router) + **TypeScript**, con **Tailwind CSS** y el design system **Hearth**.
 - **Prisma 6** + **PostgreSQL** para los datos estructurados.
 - **RustFS** (object storage compatible con S3) para los binarios: logo, portadas, audios e imágenes.
-- **nodemailer** para el correo de invitaciones (SMTP opcional).
+- **Brevo API HTTP** para el correo de invitaciones (opcional) y **nodemailer** como respaldo SMTP opcional.
 - **Vitest** + **React Testing Library** para los tests.
 - **Docker** y **Docker Compose** para PostgreSQL, RustFS y la aplicación.
 
@@ -48,13 +48,72 @@ No hace falta instalar Node ni ejecutar `npm install` en el equipo: la imagen de
 
 ---
 
-## Inicio rápido
+## Despliegue en la VM (producción)
+
+El despliegue se hace **dentro de la VM** con Docker. El script no crea la VM, no modifica el proxy del host ni el firewall, y no borra volúmenes ni datos.
+
+### 1. Variables del servidor (sin `.env` en el proyecto)
+
+Los secretos viven en el **entorno del servidor**, no en un `.env` versionado ni en el repositorio. La ruta recomendada es `/etc/openchurch/openchurch.env` (o la que indiques con `OPENCHURCH_ENV_FILE=/ruta/archivo`), con permisos restringidos:
 
 ```bash
-docker compose up -d --build
+sudo mkdir -p /etc/openchurch
+sudo chmod 700 /etc/openchurch
+sudo nano /etc/openchurch/openchurch.env
+sudo chmod 600 /etc/openchurch/openchurch.env
 ```
 
-Abre **http://localhost:8000** en el navegador. El puerto 8000 del equipo se mapea al 3000 del contenedor.
+El formato es `CLAVE="valor"` o `CLAVE=valor` (compatible con shell); parte de `.env.example`:
+
+- **Obligatorias:** `POSTGRES_PASSWORD`, `RUSTFS_ACCESS_KEY_ID`, `RUSTFS_SECRET_ACCESS_KEY`. El compose falla con un mensaje claro si faltan (ya no hay credenciales por defecto).
+- **Brevo (API HTTP, opcional):** `BREVO_API_KEY` (API key de Brevo) y `SMTP_FROM` (remitente verificado); tienen prioridad sobre el fallback SMTP. Sin ellos y sin SMTP, la app no envía correo y muestra el enlace copiable. Como respaldo opcional puedes definir a mano las cinco `SMTP_*` (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` y `SMTP_FROM`).
+- **Opcionales:** `POSTGRES_USER` (`openchurch`), `POSTGRES_DB` (`openchurch`), `RUSTFS_ENDPOINT` (`http://rustfs:9000`), `RUSTFS_BUCKET` (`openchurch`), `RUSTFS_REGION` (`us-east-1`), `RUSTFS_S3_PORT` (`9000`), `RUSTFS_CONSOLE_PORT` (`9001`).
+
+`DATABASE_URL` no se define: `docker-compose.yml` la deriva siempre de `POSTGRES_USER`, `POSTGRES_PASSWORD` y `POSTGRES_DB`, de modo que Prisma y PostgreSQL usan siempre la misma contraseña. Si el archivo existe con permisos más abiertos que `600`/`400`, el script aborta pidiendo `chmod 600`; si existen archivo y variables exportadas, prevalece el archivo.
+
+### 2. Ejecutar el despliegue
+
+Desde la raíz del proyecto en la VM:
+
+```bash
+./scripts/deploy.sh
+```
+
+El script valida que estás en la raíz (`docker-compose.yml` y `Dockerfile`), que `docker`, `docker compose` y el daemon funcionan, carga el archivo de entorno del servidor y **pide de forma oculta** (sin eco) solo lo que falte:
+
+- Contraseña de PostgreSQL (`POSTGRES_PASSWORD`).
+- Clave de acceso y clave secreta de RustFS (`RUSTFS_ACCESS_KEY_ID`, `RUSTFS_SECRET_ACCESS_KEY`).
+- Brevo API: clave API (`BREVO_API_KEY`) oculta y remitente verificado (`SMTP_FROM`) visible; el script ya no pide `SMTP_HOST`, `SMTP_USER` ni `SMTP_PASS`.
+
+Si la respuesta queda vacía o se cierra la entrada, aborta sin tocar los contenedores. Si ya había variables definidas y no vacías, no pregunta e informa `Usando <VARIABLE> del entorno del servidor.`. Tras preguntar, ofrece guardar únicamente lo introducido en `$ENV_FILE` (por defecto `/etc/openchurch/openchurch.env`, permisos `600`) para no repetirlas; si no se puede escribir, avisa y continúa con los valores solo en memoria. El script nunca escribe un `.env` en el proyecto y avisa si detecta uno, sin usarlo.
+
+Después ejecuta `docker compose up -d --build`, muestra `docker compose ps` y las últimas 40 líneas del log de la app, y termina indicando `docker compose logs -f app`. Es idempotente: no ejecuta `down` ni borra volúmenes (`postgres_data`, `rustfs_data`, `rustfs_logs`); las migraciones y `prisma generate` corren solas al arrancar el contenedor.
+
+### 3. Puertos, proxy y accesos
+
+Los puertos del compose se mantienen **sin cambios**: `8000` (app, mapeado al `3000` interno), `9000` (S3 de RustFS) y `9001` (consola de RustFS) quedan publicados en la VM para que los consumas a través de la red NAT/proxy del host. El script no toca el proxy del host, el firewall ni la VM, y no bindea a `127.0.0.1`.
+
+### 4. Copias de seguridad manuales recomendadas
+
+El script no automatiza backups (el destino y la retención son del servidor). Antes de actualizar puedes guardar una copia manual:
+
+```bash
+docker compose exec -T postgres pg_dump -U "${POSTGRES_USER:-openchurch}" -d "${POSTGRES_DB:-openchurch}" > copia.sql
+```
+
+Copia también los objetos de RustFS (volumen `rustfs_data` o el bucket `RUSTFS_BUCKET`) según tu estrategia del servidor.
+
+---
+
+## Inicio rápido
+
+En la VM, desde la raíz del proyecto:
+
+```bash
+./scripts/deploy.sh
+```
+
+Abre **http://<IP-de-la-VM>:8000** (o la URL que publique tu proxy del host). El puerto 8000 del host se mapea al 3000 del contenedor.
 
 La primera vez, la app te llevará al asistente de instalación en `/setup`, con 6 pasos en español cálido:
 
@@ -71,31 +130,32 @@ Las **migraciones de PostgreSQL y `prisma generate` corren solas** en el arranqu
 
 ---
 
-## Configuración opcional de correo
+## Configuración de correo (API de Brevo)
 
-Las invitaciones siempre muestran un **enlace copiable**. Si además quieres que se envíen por correo, añade estas variables en un archivo `.env` junto a `docker-compose.yml` (puedes partir de `.env.example`):
+Las invitaciones siempre muestran un **enlace copiable**. Si además quieres que se envíen por correo, define estas variables en el archivo de entorno del servidor (`/etc/openchurch/openchurch.env` con `chmod 600` o `OPENCHURCH_ENV_FILE`) o expórtalas en el servidor; `./scripts/deploy.sh` las pide si faltan (`BREVO_API_KEY` de forma oculta y `SMTP_FROM` visible):
 
 ```env
-SMTP_HOST=""
-SMTP_PORT="587"
-SMTP_USER=""
-SMTP_PASS=""
-SMTP_FROM=""
+BREVO_API_KEY="tu-api-key-de-brevo"
+SMTP_FROM="remitente-verificado@example.org"
 ```
 
-Sin `SMTP_HOST` o `SMTP_FROM`, OpenChurch no intenta enviar correo: muestra el enlace para que lo compartas manualmente. Si el envío falla, la invitación queda pendiente y el enlace sigue disponible.
+OpenChurch envía por la **API HTTP de Brevo** (`POST https://api.brevo.com/v3/smtp/email`, cabecera `api-key`): `BREVO_API_KEY` es la **API key** y `SMTP_FROM` es la dirección del remitente verificado. Si `BREVO_API_KEY` está definida y `SMTP_FROM` es un correo válido, la API HTTP tiene prioridad.
 
-> **Importante antes de exponer el servicio:** cambia las credenciales por defecto (`POSTGRES_USER`, `POSTGRES_PASSWORD` y las claves de RustFS) por valores propios. Los valores de ejemplo son solo para arrancar en local.
+Como **fallback opcional**, si no hay API key de Brevo pero sí `SMTP_HOST` y `SMTP_FROM` junto al resto de variables `SMTP_*` (`SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`), se usa el SMTP actual con `nodemailer`; el script de despliegue ya no pide esas variables, pero puedes definirlas manualmente en el entorno. Si no hay ninguna configuración de correo, OpenChurch no intenta enviar: muestra el enlace para que lo compartas manualmente. Si el envío falla, la invitación queda pendiente y el enlace sigue disponible.
+
+> **Importante antes de exponer el servicio:** no uses credenciales de ejemplo. Define `POSTGRES_PASSWORD` y las claves de RustFS propias en el entorno del servidor (el compose falla si faltan y `./scripts/deploy.sh` las pide de forma oculta). No guardes secretos en `.env` dentro del proyecto.
 
 ---
 
 ## Comandos útiles
 
-Despliegue y operación (en el VPS, con Docker):
+Despliegue y operación (en la VM, con Docker):
 
 ```bash
-docker compose up -d                  # Levantar/actualizar los contenedores
-docker compose logs app --tail=120    # Ver las últimas líneas de la aplicación
+./scripts/deploy.sh                    # Valida entorno, pide credenciales que falten y despliega
+docker compose ps                      # Estado de los contenedores
+docker compose logs app --tail=120     # Ver las últimas líneas de la aplicación
+docker compose logs -f app             # Seguir los logs de la aplicación
 ```
 
 Los siguientes comandos `npm` son **para desarrollo en local**; el despliegue normal **no los requiere** (el contenedor ya aplica migraciones y genera el cliente de Prisma por sí solo):
@@ -144,6 +204,7 @@ prisma/             Esquema y migraciones de PostgreSQL
 src/features/       Lógica por funcionalidad (dominio, datos, aplicación, UI, acciones)
 src/app/            Rutas de Next.js (solo composición)
 scripts/start.sh    Arranque del contenedor: migraciones, generate y servidor
+scripts/deploy.sh   Despliegue en la VM: entorno del servidor y credenciales ocultas
 ```
 
 ---

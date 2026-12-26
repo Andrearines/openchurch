@@ -67,28 +67,32 @@ model ChurchSettings {
 }
 
 model Sede {
-  id          String   @id @default(cuid())
-  name        String
-  slug        String   @unique
-  location    String?
-  city        String?
-  address     String?
-  pastorName  String
-  pastorEmail String
-  logoKey     String?
-  logoMime    String?
-  logoSize    Int?
-  isMain      Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  users       User[]
-  invitations Invitation[]
-  posts       Post[]
-  sermons     Sermon[]
-  events      Event[]
-  projects    Project[]
-  accounts    BankAccount[]
-  donations   Donation[]
+  id           String      @id @default(cuid())
+  name         String
+  slug         String      @unique
+  location     String?
+  city         String?
+  address      String?
+  pastorName   String
+  pastorEmail  String
+  logoKey      String?
+  logoMime     String?
+  logoSize     Int?
+  siteTitle    String?
+  contactEmail String?
+  phone        String?
+  isMain       Boolean     @default(true)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  users        User[]
+  invitations  Invitation[]
+  posts        Post[]
+  sermons      Sermon[]
+  events       Event[]
+  projects     Project[]
+  accounts     BankAccount[]
+  donations    Donation[]
+  siteImages   SiteImage[]
 }
 
 model Invitation {
@@ -280,17 +284,20 @@ model Session {
 }
 
 model SiteImage {
-  id         String         @id @default(cuid())
+  id         String          @id @default(cuid())
   settingsId String
+  sedeId     String?
   slot       String
   objectKey  String
   mime       String
   size       Int
   alt        String
-  position   Int            @default(0)
-  createdAt  DateTime       @default(now())
-  updatedAt  DateTime       @updatedAt
-  settings   ChurchSettings @relation(fields: [settingsId], references: [id], onDelete: Cascade)
+  position   Int             @default(0)
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+  settings   ChurchSettings  @relation(fields: [settingsId], references: [id], onDelete: Cascade)
+  sede       Sede?           @relation(fields: [sedeId], references: [id], onDelete: Cascade)
 
   @@index([settingsId, slot, position])
+  @@index([sedeId, slot, position])
 }

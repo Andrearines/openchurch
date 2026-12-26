@@ -31,6 +31,9 @@ const sede = {
   pastorName: 'Ana',
   pastorEmail: 'ana@gracia.org',
   logoKey: null,
+  siteTitle: null,
+  contactEmail: null,
+  phone: null,
 };
 
 describe('WebSedePredicasPage', () => {
@@ -51,6 +54,7 @@ describe('WebSedePredicasPage', () => {
     render(await WebSedePredicasPage(params('templo')));
 
     expect(useCase.getPublishedSermonsForSedeSlug).toHaveBeenCalledWith('templo');
+    expect(galleries.getSiteImageGalleries).toHaveBeenCalledWith('sede-1');
     expect(screen.getByRole('heading', { level: 1, name: 'Prédicas de Templo' })).toBeVisible();
     expect(screen.getByRole('link', { name: /Prédica publicada/ })).toHaveAttribute(
       'href',
@@ -58,9 +62,10 @@ describe('WebSedePredicasPage', () => {
     );
   });
 
-  it('da 404 para una sede inexistente', async () => {
+  it('da 404 para una sede inexistente sin consultar galerías', async () => {
     useCase.getPublishedSermonsForSedeSlug.mockResolvedValue(null);
 
     await expect(WebSedePredicasPage(params('otra'))).rejects.toThrow('NOT_FOUND');
+    expect(galleries.getSiteImageGalleries).not.toHaveBeenCalled();
   });
 });

@@ -22,6 +22,9 @@ export const sedeFixture: PublicSede = {
   pastorName: 'Ana Pérez',
   pastorEmail: 'pastor@gracia.org',
   logoKey: null,
+  siteTitle: null,
+  contactEmail: null,
+  phone: null,
 };
 
 export function makeSite(overrides: Partial<PublicSite> = {}): PublicSite {

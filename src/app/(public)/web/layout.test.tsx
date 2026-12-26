@@ -22,13 +22,14 @@ describe('WebLayout', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     state.site = makeSite();
+    pathname.value = '/web';
     useCase.getPublicSite.mockImplementation(async () => state.site);
     navigation.redirect.mockImplementation(() => {
       throw new Error('REDIRECT_SETUP');
     });
   });
 
-  it('muestra cabecera y footer con datos reales sin sesión', async () => {
+  it('muestra cabecera y footer con datos globales reales sin sesión', async () => {
     render(
       await WebLayout({ children: <p>Contenido público</p> }),
     );
@@ -39,6 +40,27 @@ describe('WebLayout', () => {
     expect(screen.getByRole('link', { name: 'hola@gracia.org' })).toBeVisible();
     expect(document.querySelector('img')).toHaveAttribute('src', '/api/assets/logos/gracia.png');
     expect(screen.getByText('Contenido público')).toBeVisible();
+  });
+
+  it('en una ruta de sede muestra los textos efectivos de la sede y conserva el logo global', async () => {
+    pathname.value = '/web/templo-principal';
+    state.site = makeSite({
+      sedes: [
+        {
+          ...makeSite().sedes[0],
+          siteTitle: 'Comunidad del Norte',
+          contactEmail: 'norte@gracia.org',
+          phone: '+57 300 999 9999',
+        },
+      ],
+    });
+
+    render(await WebLayout({ children: <p>Contenido de sede</p> }));
+
+    expect(screen.getAllByText('Comunidad del Norte').length).toBeGreaterThan(0);
+    expect(screen.getByRole('link', { name: 'norte@gracia.org' })).toBeVisible();
+    expect(screen.getByRole('link', { name: '+57 300 999 9999' })).toBeVisible();
+    expect(document.querySelector('img')).toHaveAttribute('src', '/api/assets/logos/gracia.png');
   });
 
   it('redirige a /setup cuando no está instalado', async () => {

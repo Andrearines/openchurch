@@ -21,10 +21,11 @@ export type UploadSiteImageResult =
 
 export async function uploadSiteImage(
   user: SessionUser | null,
+  scope: string | null,
   input: SiteImageUploadInput,
   dependencies: SiteImageDependencies,
 ): Promise<UploadSiteImageResult> {
-  if (!AuthorizationService.can(user, 'manageSettings', null)) {
+  if (!AuthorizationService.can(user, 'manageSettings', scope)) {
     return { status: 'forbidden', error: 'No tienes permiso para personalizar el sitio.' };
   }
 
@@ -35,7 +36,7 @@ export async function uploadSiteImage(
   if (!settingsId) return { status: 'invalid', error: 'No hay configuración de la iglesia.' };
 
   const { file, slot, alt } = parsed.fields;
-  const current = await dependencies.images.listBySlot(slot);
+  const current = await dependencies.images.listBySlot(slot, scope);
   const objectKey = siteImageObjectKey(randomUUID(), file.mime);
 
   try {
@@ -47,6 +48,7 @@ export async function uploadSiteImage(
   try {
     const image = await dependencies.images.create({
       settingsId,
+      sedeId: scope,
       slot,
       objectKey,
       mime: file.mime,

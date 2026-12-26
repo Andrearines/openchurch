@@ -6,9 +6,8 @@ const db = vi.hoisted(() => ({
   findMany: vi.fn(),
   findUnique: vi.fn(),
   create: vi.fn(),
-  update: vi.fn(),
   updateMany: vi.fn(),
-  delete: vi.fn(),
+  deleteMany: vi.fn(),
   transaction: vi.fn(),
 }));
 
@@ -19,9 +18,8 @@ vi.mock('@/lib/db/prisma-client', () => ({
       findMany: db.findMany,
       findUnique: db.findUnique,
       create: db.create,
-      update: db.update,
       updateMany: db.updateMany,
-      delete: db.delete,
+      deleteMany: db.deleteMany,
     },
     $transaction: db.transaction,
   },
@@ -35,6 +33,7 @@ function record(overrides: Partial<SiteImageRecord> = {}): SiteImageRecord {
   return {
     id: 'img-1',
     settingsId: 'church-1',
+    sedeId: null,
     slot: 'hero',
     objectKey: 'site/abc.png',
     mime: 'image/png',
@@ -49,6 +48,7 @@ function record(overrides: Partial<SiteImageRecord> = {}): SiteImageRecord {
 
 const createData = {
   settingsId: 'church-1',
+  sedeId: null,
   slot: 'hero' as const,
   objectKey: 'site/abc.png',
   mime: 'image/png',
@@ -69,12 +69,8 @@ describe('PrismaSiteImageRepository', () => {
       ...record(),
       ...data,
     }));
-    db.update.mockImplementation(async ({ data }: { data: Partial<SiteImageRecord> }) => ({
-      ...record(),
-      ...data,
-    }));
     db.updateMany.mockResolvedValue({ count: 1 });
-    db.delete.mockResolvedValue(record());
+    db.deleteMany.mockResolvedValue({ count: 1 });
     db.transaction.mockImplementation(async (callback: (tx: unknown) => Promise<unknown>) =>
       callback({ siteImage: { updateMany: db.updateMany } }),
     );
@@ -91,24 +87,35 @@ describe('PrismaSiteImageRepository', () => {
     await expect(repository.findSettingsId()).resolves.toBeNull();
   });
 
-  it('lee todas las imágenes con orden determinista', async () => {
-    await expect(repository.list()).resolves.toEqual([record()]);
+  it('lee las imágenes globales filtrando sedeId null y orden determinista', async () => {
+    await expect(repository.list(null)).resolves.toEqual([record()]);
     expect(db.findMany).toHaveBeenCalledWith({
+      where: { sedeId: null },
       orderBy: [{ position: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
     });
   });
 
-  it('filtra por slot y descarta filas con slot desconocido', async () => {
+  it('lee las imágenes de una sede filtrando solo su sedeId', async () => {
+    db.findMany.mockResolvedValue([record({ sedeId: 'sede-1' })]);
+
+    await expect(repository.list('sede-1')).resolves.toEqual([record({ sedeId: 'sede-1' })]);
+    expect(db.findMany).toHaveBeenCalledWith({
+      where: { sedeId: 'sede-1' },
+      orderBy: [{ position: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
+    });
+  });
+
+  it('filtra por slot y ámbito y descarta filas con slot desconocido', async () => {
     db.findMany.mockResolvedValue([record(), record({ id: 'img-2', slot: 'inventado' })]);
 
-    await expect(repository.listBySlot('hero')).resolves.toEqual([record()]);
+    await expect(repository.listBySlot('hero', 'sede-1')).resolves.toEqual([record()]);
     expect(db.findMany).toHaveBeenCalledWith({
-      where: { slot: 'hero' },
+      where: { slot: 'hero', sedeId: 'sede-1' },
       orderBy: [{ position: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
     });
   });
 
-  it('busca por id y devuelve null cuando no existe', async () => {
+  it('busca por id devolviendo la sede y null cuando no existe', async () => {
     await expect(repository.findById('img-1')).resolves.toEqual(record());
     expect(db.findUnique).toHaveBeenCalledWith({ where: { id: 'img-1' } });
 
@@ -116,38 +123,44 @@ describe('PrismaSiteImageRepository', () => {
     await expect(repository.findById('ausente')).resolves.toBeNull();
   });
 
-  it('crea la referencia asociada a ChurchSettings con todos los metadatos', async () => {
+  it('crea la referencia con sedeId global o de sede y todos los metadatos', async () => {
     await expect(repository.create(createData)).resolves.toEqual(record());
     expect(db.create).toHaveBeenCalledWith({ data: createData });
+
+    await repository.create({ ...createData, sedeId: 'sede-1' });
+    expect(db.create).toHaveBeenLastCalledWith({ data: { ...createData, sedeId: 'sede-1' } });
   });
 
-  it('no intenta actualizar el alt de una imagen inexistente', async () => {
-    db.findUnique.mockResolvedValue(null);
+  it('actualiza el alt solo si la imagen pertenece al ámbito', async () => {
+    db.updateMany.mockResolvedValue({ count: 0 });
+    await expect(repository.updateAlt('img-1', 'Otra descripción', 'sede-1')).resolves.toBeNull();
+    expect(db.updateMany).toHaveBeenCalledWith({
+      where: { id: 'img-1', sedeId: 'sede-1' },
+      data: { alt: 'Otra descripción' },
+    });
+    expect(db.findUnique).not.toHaveBeenCalled();
 
-    await expect(repository.updateAlt('ausente', 'Otra descripción')).resolves.toBeNull();
-    expect(db.update).not.toHaveBeenCalled();
-  });
-
-  it('actualiza solo el alt de la imagen encontrada', async () => {
-    await expect(repository.updateAlt('img-1', 'Nueva descripción')).resolves.toMatchObject({
+    db.updateMany.mockResolvedValue({ count: 1 });
+    db.findUnique.mockResolvedValue(record({ alt: 'Nueva descripción' }));
+    await expect(repository.updateAlt('img-1', 'Nueva descripción', null)).resolves.toMatchObject({
       alt: 'Nueva descripción',
     });
-    expect(db.update).toHaveBeenCalledWith({
-      where: { id: 'img-1' },
+    expect(db.updateMany).toHaveBeenLastCalledWith({
+      where: { id: 'img-1', sedeId: null },
       data: { alt: 'Nueva descripción' },
     });
   });
 
-  it('reordena en transacción sin tocar otros slots', async () => {
-    await repository.reorder('hero', ['b', 'a']);
+  it('reordena en transacción con slot y ámbito sin tocar otros ámbitos', async () => {
+    await repository.reorder('hero', ['b', 'a'], 'sede-1');
 
     expect(db.transaction).toHaveBeenCalledTimes(1);
     expect(db.updateMany).toHaveBeenNthCalledWith(1, {
-      where: { id: 'b', slot: 'hero' },
+      where: { id: 'b', slot: 'hero', sedeId: 'sede-1' },
       data: { position: 0 },
     });
     expect(db.updateMany).toHaveBeenNthCalledWith(2, {
-      where: { id: 'a', slot: 'hero' },
+      where: { id: 'a', slot: 'hero', sedeId: 'sede-1' },
       data: { position: 1 },
     });
   });
@@ -163,19 +176,28 @@ describe('PrismaSiteImageRepository', () => {
       $transaction: injectedTransaction,
     } as unknown as ConstructorParameters<typeof PrismaSiteImageRepository>[0]);
 
-    await injectedRepository.reorder('hero', ['a', 'b']);
+    await injectedRepository.reorder('hero', ['a', 'b'], null);
 
     expect(injectedTransaction).toHaveBeenCalledTimes(1);
     expect(injectedUpdateMany).toHaveBeenCalledTimes(2);
     expect(db.transaction).not.toHaveBeenCalled();
   });
 
-  it('borra la referencia y devuelve la clave del objeto retirado', async () => {
-    await expect(repository.delete('img-1')).resolves.toEqual(record());
-    expect(db.delete).toHaveBeenCalledWith({ where: { id: 'img-1' } });
+  it('borra solo la imagen del ámbito y devuelve la clave del objeto retirado', async () => {
+    db.findUnique.mockResolvedValue(record({ sedeId: 'sede-1' }));
+    await expect(repository.delete('img-1', 'sede-1')).resolves.toEqual(record({ sedeId: 'sede-1' }));
+    expect(db.deleteMany).toHaveBeenCalledWith({
+      where: { id: 'img-1', sedeId: 'sede-1' },
+    });
+  });
+
+  it('no borra una imagen de otro ámbito ni una inexistente', async () => {
+    db.findUnique.mockResolvedValue(record({ sedeId: 'sede-2' }));
+    await expect(repository.delete('img-1', 'sede-1')).resolves.toBeNull();
+    expect(db.deleteMany).not.toHaveBeenCalled();
 
     db.findUnique.mockResolvedValue(null);
-    await expect(repository.delete('ausente')).resolves.toBeNull();
-    expect(db.delete).toHaveBeenCalledTimes(1);
+    await expect(repository.delete('ausente', null)).resolves.toBeNull();
+    expect(db.deleteMany).not.toHaveBeenCalled();
   });
 });

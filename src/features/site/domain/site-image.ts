@@ -38,6 +38,7 @@ export interface SiteImageFile {
 export interface SiteImage {
   id: string;
   settingsId: string;
+  sedeId: string | null;
   slot: SiteImageSlot;
   objectKey: string;
   mime: string;
@@ -76,6 +77,7 @@ export interface ValidSiteImageUpload {
 
 export interface SiteImageRow {
   id: string;
+  sedeId: string | null;
   slot: string;
   objectKey: string;
   mime: string;
@@ -115,7 +117,15 @@ export function toSiteImage(row: SiteImageRecord): SiteImage | null {
 
 export function toPublicSiteImage(row: SiteImageRow): PublicSiteImage | null {
   if (!isSiteImageSlot(row.slot)) return null;
-  return { ...row, slot: row.slot, url: siteImageUrl(row.objectKey) };
+  return {
+    id: row.id,
+    slot: row.slot,
+    objectKey: row.objectKey,
+    mime: row.mime,
+    alt: row.alt,
+    position: row.position,
+    url: siteImageUrl(row.objectKey),
+  };
 }
 
 function emptyMutableGalleries(): Record<SiteImageSlot, PublicSiteImage[]> {
@@ -155,6 +165,18 @@ export function groupAdminSiteImages(images: readonly SiteImage[]): Record<SiteI
 
 export function firstSiteImage(gallery: SiteImageGallery | null | undefined): PublicSiteImage | null {
   return gallery?.[0] ?? null;
+}
+
+export function resolveGalleriesWithGlobalFallback(
+  sedeGalleries: SiteImageGalleries,
+  globalGalleries: SiteImageGalleries,
+): SiteImageGalleries {
+  const resolved = emptyMutableGalleries();
+  for (const slot of SITE_IMAGE_SLOTS) {
+    const sedeGallery = sedeGalleries[slot];
+    resolved[slot] = sedeGallery.length > 0 ? [...sedeGallery] : [...globalGalleries[slot]];
+  }
+  return resolved;
 }
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] as const;

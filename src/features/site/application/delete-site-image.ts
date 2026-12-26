@@ -9,16 +9,17 @@ export type DeleteSiteImageResult =
 
 export async function deleteSiteImage(
   user: SessionUser | null,
+  scope: string | null,
   id: string,
   dependencies: SiteImageDependencies,
 ): Promise<DeleteSiteImageResult> {
-  if (!AuthorizationService.can(user, 'manageSettings', null)) {
+  if (!AuthorizationService.can(user, 'manageSettings', scope)) {
     return { status: 'forbidden', error: 'No tienes permiso para personalizar el sitio.' };
   }
 
   let removed: SiteImage | null;
   try {
-    removed = await dependencies.images.delete(id);
+    removed = await dependencies.images.delete(id, scope);
   } catch {
     return { status: 'invalid', error: 'No se pudo retirar la imagen. Inténtalo de nuevo.' };
   }

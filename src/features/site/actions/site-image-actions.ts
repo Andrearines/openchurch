@@ -4,6 +4,8 @@ import { AuthorizationService } from '@/features/auth/application/authorization-
 import { getCurrentUser } from '@/features/auth/application/get-current-user';
 import type { SessionUser } from '@/features/auth/domain/session';
 import { SESSION_COOKIE_NAME } from '@/features/auth/domain/session';
+import { scopeSedeId } from '@/features/shell/domain/active-scope';
+import { resolveScopeFromRequest } from '@/features/shell/application/scope-resolver';
 import { isNextRedirectError } from '@/features/shell/domain/navigation-error';
 import { RustfsFileStorageRepository, rustfsConfigFromEnv } from '@/features/storage/data/rustfs-file-storage-repository';
 import { revalidateCmsLayouts } from '@/lib/cache/revalidate-cms';
@@ -41,10 +43,18 @@ async function readImage(formData: FormData): Promise<SiteImageFile | null> {
   };
 }
 
-async function authorizedUser(): Promise<SessionUser | null> {
+interface AuthorizedScope {
+  user: SessionUser;
+  scopeId: string | null;
+}
+
+async function authorizedScope(): Promise<AuthorizedScope | null> {
+  const resolution = await resolveScopeFromRequest();
+  const scopeId = scopeSedeId(resolution.scope);
   const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
   const user = await getCurrentUser(token);
-  return AuthorizationService.can(user, 'manageSettings', null) ? user : null;
+  if (!user || !AuthorizationService.can(user, 'manageSettings', scopeId)) return null;
+  return { user, scopeId };
 }
 
 function dependencies(): SiteImageDependencies {
@@ -87,12 +97,13 @@ export async function uploadSiteImageAction(
   _previous: SiteImageActionState,
   formData: FormData,
 ): Promise<SiteImageActionState> {
-  const user = await authorizedUser();
-  if (!user) return { error: FORBIDDEN, success: null };
+  const scope = await authorizedScope();
+  if (!scope) return { error: FORBIDDEN, success: null };
 
   const outcome = await mutate(async () =>
     uploadSiteImage(
-      user,
+      scope.user,
+      scope.scopeId,
       { file: await readImage(formData), slot: text(formData, 'slot'), alt: text(formData, 'alt') },
       dependencies(),
     ),
@@ -108,11 +119,11 @@ export async function updateSiteImageAction(
   _previous: SiteImageActionState,
   formData: FormData,
 ): Promise<SiteImageActionState> {
-  const user = await authorizedUser();
-  if (!user) return { error: FORBIDDEN, success: null };
+  const scope = await authorizedScope();
+  if (!scope) return { error: FORBIDDEN, success: null };
 
   const outcome = await mutate(async () =>
-    updateSiteImage(user, text(formData, 'imageId'), text(formData, 'alt'), dependencies()),
+    updateSiteImage(scope.user, scope.scopeId, text(formData, 'imageId'), text(formData, 'alt'), dependencies()),
   );
   if (!outcome.ok) return outcome.state;
 
@@ -125,11 +136,11 @@ export async function reorderSiteImagesAction(
   _previous: SiteImageActionState,
   formData: FormData,
 ): Promise<SiteImageActionState> {
-  const user = await authorizedUser();
-  if (!user) return { error: FORBIDDEN, success: null };
+  const scope = await authorizedScope();
+  if (!scope) return { error: FORBIDDEN, success: null };
 
   const outcome = await mutate(async () =>
-    reorderSiteImages(user, text(formData, 'slot'), imageIds(formData), dependencies()),
+    reorderSiteImages(scope.user, scope.scopeId, text(formData, 'slot'), imageIds(formData), dependencies()),
   );
   if (!outcome.ok) return outcome.state;
 
@@ -142,11 +153,11 @@ export async function deleteSiteImageAction(
   _previous: SiteImageActionState,
   formData: FormData,
 ): Promise<SiteImageActionState> {
-  const user = await authorizedUser();
-  if (!user) return { error: FORBIDDEN, success: null };
+  const scope = await authorizedScope();
+  if (!scope) return { error: FORBIDDEN, success: null };
 
   const outcome = await mutate(async () =>
-    deleteSiteImage(user, text(formData, 'imageId'), dependencies()),
+    deleteSiteImage(scope.user, scope.scopeId, text(formData, 'imageId'), dependencies()),
   );
   if (!outcome.ok) return outcome.state;
 

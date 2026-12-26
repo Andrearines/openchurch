@@ -31,6 +31,7 @@ export const ROLE_ACTIONS: Record<SedeRole, readonly Action[]> = {
     'editSermons',
     'uploadAssets',
     'viewSedeReports',
+    'manageSettings',
   ],
   PASTOR: [
     'manageEvents',
@@ -40,6 +41,7 @@ export const ROLE_ACTIONS: Record<SedeRole, readonly Action[]> = {
     'editSermons',
     'uploadAssets',
     'viewSedeReports',
+    'manageSettings',
   ],
   VIEWER: ['viewSedeReports'],
 };

@@ -16,6 +16,7 @@ function image(id: string, slot: SiteImageSlot, position: number, alt: string): 
   return {
     id,
     settingsId: 'church-1',
+    sedeId: null,
     slot,
     objectKey: `site/${id}.png`,
     mime: 'image/png',
@@ -57,5 +58,16 @@ describe('SiteImagesManager', () => {
       within(screen.getByRole('region', { name: 'Inicio' })).getByAltText('Portada principal'),
     ).toBeVisible();
     expect(within(screen.getByRole('region', { name: 'Ofrendar' })).queryByRole('list')).toBeNull();
+  });
+
+  it('en ámbito de sede muestra su encabezado y la nota de respaldo global en galerías vacías', () => {
+    const sedeImage = { ...image('s0', 'hero', 0, 'Portada de la sede'), sedeId: 'sede-1' };
+    render(<SiteImagesManager images={[sedeImage]} scope="sede" sedeName="Templo Principal" />);
+
+    expect(screen.getByRole('heading', { name: 'Imágenes de esta sede' })).toBeVisible();
+    expect(screen.getByText(/Galerías propias de Templo Principal/)).toBeVisible();
+    expect(screen.getAllByText(/imágenes globales como respaldo/).length).toBe(5);
+    expect(screen.getByAltText('Portada de la sede')).toBeVisible();
+    expect(screen.queryByRole('heading', { name: 'Imágenes del sitio' })).toBeNull();
   });
 });

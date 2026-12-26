@@ -98,6 +98,11 @@ const boundaries = vi.hoisted(() => {
         return { count };
       },
     },
+    post: { count: async () => 0 },
+    sermon: { count: async () => 0 },
+    event: { count: async () => 0 },
+    project: { count: async () => 0 },
+    donation: { findMany: async () => [] },
     siteImage: { findMany: async () => [] },
     $transaction: async (callback: (tx: unknown) => Promise<void>) => callback(transactionClient),
   };
@@ -264,7 +269,27 @@ describe('flujo conectado /setup → /admin/panel', () => {
     expect(screen.getByText('admin@gracia.org')).toBeVisible();
     expect(screen.getAllByText('1').length).toBeGreaterThanOrEqual(2);
     expect(container.querySelector('img')).toHaveAttribute('src', `/api/assets/${logoKey}`);
-    expect(screen.getAllByText('Datos de ejemplo').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Datos de ejemplo')).toBeNull();
+    expect(screen.getByRole('heading', { level: 2, name: 'Aún no hay publicaciones' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Añadir publicación' })).toHaveAttribute(
+      'href',
+      '/admin/blog/nuevo',
+    );
+    expect(screen.getByRole('heading', { level: 2, name: 'Aún no hay prédicas' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Añadir prédica' })).toHaveAttribute(
+      'href',
+      '/admin/predicas/nuevo',
+    );
+    expect(
+      screen.getByRole('heading', {
+        level: 2,
+        name: 'Aún no hay donaciones confirmadas en los últimos 12 meses',
+      }),
+    ).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Ver donaciones' })).toHaveAttribute(
+      'href',
+      '/admin/donaciones',
+    );
     expect(screen.getByRole('link', { name: /Templo Principal/ })).toHaveAttribute(
       'href',
       '/admin/sedes/templo-principal',
@@ -286,7 +311,18 @@ describe('flujo conectado /setup → /admin/panel', () => {
       screen.getByRole('heading', { level: 1, name: 'Panel de Templo Principal' }),
     ).toBeVisible();
     expect(screen.getAllByText('Ana Pérez').length).toBeGreaterThan(0);
-    expect(screen.getByText('Usuarios de la sede')).toBeVisible();
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Aún no hay usuarios en este ámbito' }),
+    ).toBeVisible();
+    expect(screen.getByRole('heading', { level: 2, name: 'Aún no hay eventos' })).toBeVisible();
+    expect(screen.getByRole('heading', { level: 2, name: 'Aún no hay proyectos' })).toBeVisible();
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Aún no hay donaciones confirmadas' }),
+    ).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Gestionar usuarios' })).toHaveAttribute(
+      'href',
+      '/admin/usuarios',
+    );
 
     await expect(
       AdminSedePage({ params: Promise.resolve({ slug: 'no-existe' }) }),

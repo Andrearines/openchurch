@@ -6,6 +6,7 @@ type Client = PrismaClient | Prisma.TransactionClient;
 
 export interface SiteImageCreateData {
   settingsId: string;
+  sedeId: string | null;
   slot: SiteImageSlot;
   objectKey: string;
   mime: string;
@@ -16,13 +17,13 @@ export interface SiteImageCreateData {
 
 export interface SiteImageRepository {
   findSettingsId(): Promise<string | null>;
-  list(): Promise<SiteImage[]>;
-  listBySlot(slot: SiteImageSlot): Promise<SiteImage[]>;
+  list(scope: string | null): Promise<SiteImage[]>;
+  listBySlot(slot: SiteImageSlot, scope: string | null): Promise<SiteImage[]>;
   findById(id: string): Promise<SiteImage | null>;
   create(data: SiteImageCreateData): Promise<SiteImage>;
-  updateAlt(id: string, alt: string): Promise<SiteImage | null>;
-  reorder(slot: SiteImageSlot, ids: readonly string[]): Promise<void>;
-  delete(id: string): Promise<SiteImage | null>;
+  updateAlt(id: string, alt: string, scope: string | null): Promise<SiteImage | null>;
+  reorder(slot: SiteImageSlot, ids: readonly string[], scope: string | null): Promise<void>;
+  delete(id: string, scope: string | null): Promise<SiteImage | null>;
 }
 
 const deterministicOrder = [{ position: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }] as const;
@@ -46,14 +47,17 @@ export class PrismaSiteImageRepository implements SiteImageRepository {
     return settings?.id ?? null;
   }
 
-  async list(): Promise<SiteImage[]> {
-    const rows = await this.client.siteImage.findMany({ orderBy: [...deterministicOrder] });
+  async list(scope: string | null): Promise<SiteImage[]> {
+    const rows = await this.client.siteImage.findMany({
+      where: { sedeId: scope },
+      orderBy: [...deterministicOrder],
+    });
     return knownImages(rows);
   }
 
-  async listBySlot(slot: SiteImageSlot): Promise<SiteImage[]> {
+  async listBySlot(slot: SiteImageSlot, scope: string | null): Promise<SiteImage[]> {
     const rows = await this.client.siteImage.findMany({
-      where: { slot },
+      where: { slot, sedeId: scope },
       orderBy: [...deterministicOrder],
     });
     return knownImages(rows);
@@ -71,36 +75,45 @@ export class PrismaSiteImageRepository implements SiteImageRepository {
     return image;
   }
 
-  async updateAlt(id: string, alt: string): Promise<SiteImage | null> {
-    const current = await this.findById(id);
-    if (!current) return null;
+  async updateAlt(id: string, alt: string, scope: string | null): Promise<SiteImage | null> {
+    const updated = await this.client.siteImage.updateMany({
+      where: { id, sedeId: scope },
+      data: { alt },
+    });
+    if (updated.count !== 1) return null;
 
-    const row = await this.client.siteImage.update({ where: { id }, data: { alt } });
-    return toSiteImage(row);
+    const row = await this.client.siteImage.findUnique({ where: { id } });
+    return row ? toSiteImage(row) : null;
   }
 
-  private async writeOrder(client: Client, slot: SiteImageSlot, ids: readonly string[]): Promise<void> {
+  private async writeOrder(
+    client: Client,
+    slot: SiteImageSlot,
+    ids: readonly string[],
+    scope: string | null,
+  ): Promise<void> {
     for (let index = 0; index < ids.length; index++) {
       await client.siteImage.updateMany({
-        where: { id: ids[index], slot },
+        where: { id: ids[index], slot, sedeId: scope },
         data: { position: index },
       });
     }
   }
 
-  async reorder(slot: SiteImageSlot, ids: readonly string[]): Promise<void> {
+  async reorder(slot: SiteImageSlot, ids: readonly string[], scope: string | null): Promise<void> {
     if ('$transaction' in this.client) {
-      await this.client.$transaction(async (tx) => this.writeOrder(tx, slot, ids));
+      await this.client.$transaction(async (tx) => this.writeOrder(tx, slot, ids, scope));
       return;
     }
-    await this.writeOrder(this.client, slot, ids);
+    await this.writeOrder(this.client, slot, ids, scope);
   }
 
-  async delete(id: string): Promise<SiteImage | null> {
+  async delete(id: string, scope: string | null): Promise<SiteImage | null> {
     const current = await this.findById(id);
-    if (!current) return null;
+    if (!current || current.sedeId !== scope) return null;
 
-    await this.client.siteImage.delete({ where: { id } });
+    const deleted = await this.client.siteImage.deleteMany({ where: { id, sedeId: scope } });
+    if (deleted.count !== 1) return null;
     return current;
   }
 }

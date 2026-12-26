@@ -25,8 +25,8 @@ export function SiteSettingsForm({ settings }: { settings: SiteSettings }) {
 
   return (
     <FormSection
-      title="Configuración del sitio público"
-      description="Nombre, correo, teléfono, moneda, zona horaria y logo. Se publican en /web y en cada sede al guardar."
+      title="Configuración global del sitio público"
+      description="Nombre, correo, teléfono, moneda, zona horaria y logo de toda la iglesia. Son globales: cada sede puede personalizar sus propios textos e imágenes, pero el logo, la moneda y la zona horaria solo se cambian aquí."
     >
       <form action={action} className="flex min-w-0 flex-col gap-gutter-md">
         <div className="grid min-w-0 gap-gutter-md sm:grid-cols-2">

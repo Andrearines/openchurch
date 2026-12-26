@@ -147,11 +147,23 @@ describe('ImageCarousel dirección de la transición', () => {
       '/api/assets/site/a.png',
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ir a la diapositiva 3' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Siguiente diapositiva' }));
+    expect(lastPresence()).toMatchObject({ custom: 'next', key: 'b' });
+    expect(lastSlide().custom).toBe('next');
+    expect(screen.getByAltText('Segunda diapositiva')).toHaveAttribute(
+      'src',
+      '/api/assets/site/b.png',
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Siguiente diapositiva' }));
     expect(lastPresence()).toMatchObject({ custom: 'next', key: 'c' });
     expect(lastSlide().custom).toBe('next');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ir a la diapositiva 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Diapositiva anterior' }));
+    expect(lastPresence()).toMatchObject({ custom: 'prev', key: 'b' });
+    expect(lastSlide().custom).toBe('prev');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Diapositiva anterior' }));
     expect(lastPresence()).toMatchObject({ custom: 'prev', key: 'a' });
     expect(lastSlide().custom).toBe('prev');
   });

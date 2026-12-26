@@ -21,14 +21,16 @@ export default async function WebSedeOfrendarPage({
   params: Promise<{ sede: string }>;
 }) {
   const { sede: slug } = await params;
-  const [site, church, galleries] = await Promise.all([
+  const [site, church] = await Promise.all([
     getPublicSiteForSede(slug),
     getChurchBrand(),
-    getSiteImageGalleries(),
   ]);
   if (!site) notFound();
 
-  const accounts = await getActiveAccounts(site.sede.id);
+  const [accounts, galleries] = await Promise.all([
+    getActiveAccounts(site.sede.id),
+    getSiteImageGalleries(site.sede.id),
+  ]);
   const currency = church?.currency ?? 'USD';
 
   return (

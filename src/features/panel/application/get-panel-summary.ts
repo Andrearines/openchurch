@@ -1,12 +1,14 @@
-import { DEMO_DATA_LABEL, DEMO_METRIC_VALUE, DEMO_MONTHS } from '@/data/demo/panel';
 import type { ActiveScope } from '@/features/shell/domain/active-scope';
 import {
   PrismaPanelSummaryRepository,
   type PanelSummaryRepository,
 } from '../data/panel-summary-repository';
 import {
+  buildDonationChart,
   buildPanelMetrics,
   buildPanelSettings,
+  summarizeConfirmedDonations,
+  type PanelCounts,
   type PanelScope,
   type PanelSedeIdentity,
   type PanelSummary,
@@ -15,6 +17,7 @@ import {
 export async function getPanelSummary(
   scope: PanelScope,
   repository: PanelSummaryRepository = new PrismaPanelSummaryRepository(),
+  now: Date = new Date(),
 ): Promise<PanelSummary | null> {
   const [church, sede] = await Promise.all([
     repository.findChurchSettings(),
@@ -24,24 +27,64 @@ export async function getPanelSummary(
   if (!church) return null;
   if (scope.kind === 'sede' && !sede) return null;
 
-  const users = await repository.countUsers(scope);
-  const sedeList = scope.kind === 'global' ? await repository.listSedes() : [];
-  const sedes = scope.kind === 'global' ? await repository.countSedes() : 0;
-  const admins = await repository.findAdmins(scope);
+  if (scope.kind === 'global') {
+    const [users, sedeList, sedes, admins, posts, sermons, confirmed] = await Promise.all([
+      repository.countUsers(scope),
+      repository.listSedes(),
+      repository.countSedes(),
+      repository.findAdmins(scope),
+      repository.countPosts(scope),
+      repository.countSermons(scope),
+      repository.listConfirmedDonations(scope),
+    ]);
+    const counts: PanelCounts = {
+      sedes,
+      users,
+      posts,
+      sermons,
+      events: 0,
+      projects: 0,
+      confirmedDonations: summarizeConfirmedDonations(confirmed),
+    };
+
+    return {
+      scope,
+      church,
+      sede: null,
+      sedes: sedeList,
+      metrics: buildPanelMetrics(scope, counts, church.currency),
+      admins,
+      settings: buildPanelSettings(church, sede),
+      chartMonths: buildDonationChart(confirmed, church.timezone, now),
+    };
+  }
+
+  const [users, admins, events, projects, confirmed] = await Promise.all([
+    repository.countUsers(scope),
+    repository.findAdmins(scope),
+    repository.countEvents(scope),
+    repository.countProjects(scope),
+    repository.listConfirmedDonations(scope),
+  ]);
+  const counts: PanelCounts = {
+    sedes: 0,
+    users,
+    posts: 0,
+    sermons: 0,
+    events,
+    projects,
+    confirmedDonations: summarizeConfirmedDonations(confirmed),
+  };
 
   return {
     scope,
     church,
     sede,
-    sedes: sedeList,
-    metrics: buildPanelMetrics(
-      scope,
-      { sedes, users },
-      { label: DEMO_DATA_LABEL, value: DEMO_METRIC_VALUE },
-    ),
+    sedes: [],
+    metrics: buildPanelMetrics(scope, counts, church.currency),
     admins,
     settings: buildPanelSettings(church, sede),
-    chartMonths: DEMO_MONTHS,
+    chartMonths: buildDonationChart(confirmed, church.timezone, now),
   };
 }
 

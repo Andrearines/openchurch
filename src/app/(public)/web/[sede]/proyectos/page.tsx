@@ -15,11 +15,10 @@ export default async function WebSedeProyectosPage({
   params: Promise<{ sede: string }>;
 }) {
   const { sede: sedeSlug } = await params;
-  const [result, galleries] = await Promise.all([
-    getPublicProjectsForSedeSlug(sedeSlug),
-    getSiteImageGalleries(),
-  ]);
+  const result = await getPublicProjectsForSedeSlug(sedeSlug);
   if (!result) notFound();
+
+  const galleries = await getSiteImageGalleries(result.sede.id);
 
   return (
     <div className="flex flex-col gap-section">

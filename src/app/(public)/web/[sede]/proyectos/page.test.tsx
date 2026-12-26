@@ -31,6 +31,9 @@ const sede = {
   pastorName: 'Ana',
   pastorEmail: 'ana@gracia.org',
   logoKey: null,
+  siteTitle: null,
+  contactEmail: null,
+  phone: null,
 };
 
 describe('WebSedeProyectosPage', () => {
@@ -51,6 +54,7 @@ describe('WebSedeProyectosPage', () => {
     render(await WebSedeProyectosPage(params('templo')));
 
     expect(useCase.getPublicProjectsForSedeSlug).toHaveBeenCalledWith('templo');
+    expect(galleries.getSiteImageGalleries).toHaveBeenCalledWith('sede-1');
     expect(screen.getByRole('heading', { level: 1, name: 'Proyectos de Templo' })).toBeVisible();
     expect(screen.getByRole('link', { name: /Proyecto uno/ })).toHaveAttribute(
       'href',
@@ -58,9 +62,10 @@ describe('WebSedeProyectosPage', () => {
     );
   });
 
-  it('da 404 para sede inexistente', async () => {
+  it('da 404 para sede inexistente sin consultar galerías', async () => {
     useCase.getPublicProjectsForSedeSlug.mockResolvedValue(null);
 
     await expect(WebSedeProyectosPage(params('otra'))).rejects.toThrow('NOT_FOUND');
+    expect(galleries.getSiteImageGalleries).not.toHaveBeenCalled();
   });
 });

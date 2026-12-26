@@ -13,6 +13,7 @@ import {
   groupAdminSiteImages,
   groupSiteImages,
   isSiteImageSlot,
+  resolveGalleriesWithGlobalFallback,
   siteImageExtension,
   siteImageObjectKey,
   siteImageUrl,
@@ -53,6 +54,7 @@ function record(overrides: Partial<SiteImage> = {}): SiteImage {
   return {
     id: 'img-1',
     settingsId: 'church-1',
+    sedeId: null,
     slot: 'hero',
     objectKey: 'site/abc.png',
     mime: 'image/png',
@@ -93,12 +95,13 @@ describe('mappers a DTO', () => {
     expect(toSiteImage({ ...record(), slot: 'inventado' })).toBeNull();
   });
 
-  it('convierte a DTO público sin exponer settingsId ni tamaño', () => {
-    const dto = toPublicSiteImage(row());
+  it('convierte a DTO público sin exponer settingsId, tamaño ni sede', () => {
+    const dto = toPublicSiteImage({ ...row(), sedeId: 'sede-1' });
     expect(dto).toEqual(row());
     expect(dto).not.toHaveProperty('settingsId');
     expect(dto).not.toHaveProperty('size');
-    expect(toPublicSiteImage({ ...row(), slot: 'inventado' })).toBeNull();
+    expect(dto).not.toHaveProperty('sedeId');
+    expect(toPublicSiteImage({ ...row(), sedeId: null, slot: 'inventado' })).toBeNull();
   });
 });
 
@@ -135,6 +138,27 @@ describe('galerías ordenadas', () => {
     expect(grouped.blog.map((image) => image.id)).toEqual(['a', 'b']);
     expect(grouped.hero.map((image) => image.id)).toEqual(['h']);
     expect(grouped.giving).toEqual([]);
+  });
+
+  it('resuelve el respaldo global por slot: sede propia si existe, global si está vacía', () => {
+    const sedeGalleries = {
+      ...emptySiteImageGalleries(),
+      hero: [row({ id: 'sede-hero', alt: 'Hero de sede' })],
+    };
+    const globalGalleries = {
+      ...emptySiteImageGalleries(),
+      hero: [row({ id: 'global-hero', alt: 'Hero global' })],
+      events: [row({ id: 'global-events', slot: 'events', alt: 'Eventos globales' })],
+    };
+
+    const resolved = resolveGalleriesWithGlobalFallback(sedeGalleries, globalGalleries);
+
+    expect(resolved.hero.map((image) => image.id)).toEqual(['sede-hero']);
+    expect(resolved.events.map((image) => image.id)).toEqual(['global-events']);
+    expect(resolved.blog).toEqual([]);
+    expect(resolved.sermons).toEqual([]);
+    expect(resolved.projects).toEqual([]);
+    expect(resolved.giving).toEqual([]);
   });
 });
 

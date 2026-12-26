@@ -8,6 +8,9 @@ export interface PublicSede {
   pastorName: string;
   pastorEmail: string;
   logoKey: string | null;
+  siteTitle: string | null;
+  contactEmail: string | null;
+  phone: string | null;
 }
 
 export interface PublicSite {

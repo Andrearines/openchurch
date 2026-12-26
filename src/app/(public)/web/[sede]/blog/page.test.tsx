@@ -31,6 +31,9 @@ const sede = {
   pastorName: 'Ana',
   pastorEmail: 'ana@gracia.org',
   logoKey: null,
+  siteTitle: null,
+  contactEmail: null,
+  phone: null,
 };
 
 describe('WebSedeBlogPage', () => {
@@ -51,6 +54,7 @@ describe('WebSedeBlogPage', () => {
     render(await WebSedeBlogPage(params('templo')));
 
     expect(useCase.getPublishedPostsForSedeSlug).toHaveBeenCalledWith('templo');
+    expect(galleries.getSiteImageGalleries).toHaveBeenCalledWith('sede-1');
     expect(screen.getByRole('heading', { level: 1, name: 'Blog de Templo' })).toBeVisible();
     expect(screen.getByRole('link', { name: /Artículo publicado/ })).toHaveAttribute(
       'href',
@@ -58,9 +62,10 @@ describe('WebSedeBlogPage', () => {
     );
   });
 
-  it('da 404 para una sede inexistente', async () => {
+  it('da 404 para una sede inexistente sin consultar galerías', async () => {
     useCase.getPublishedPostsForSedeSlug.mockResolvedValue(null);
 
     await expect(WebSedeBlogPage(params('otra'))).rejects.toThrow('NOT_FOUND');
+    expect(galleries.getSiteImageGalleries).not.toHaveBeenCalled();
   });
 });

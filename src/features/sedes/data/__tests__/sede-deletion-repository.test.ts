@@ -10,7 +10,8 @@ type DependencyKey =
   | 'event'
   | 'project'
   | 'bankAccount'
-  | 'donation';
+  | 'donation'
+  | 'siteImage';
 
 interface CountCall {
   model: DependencyKey;
@@ -28,6 +29,7 @@ const state = vi.hoisted(() => ({
     project: 0,
     bankAccount: 0,
     donation: 0,
+    siteImage: 0,
   } as Record<DependencyKey, number>,
   countCalls: [] as CountCall[],
   calls: [] as string[],
@@ -90,6 +92,9 @@ vi.mock('@/lib/db/prisma-client', () => {
     },
     donation: {
       count: async ({ where }: { where: Record<string, unknown> }) => count('donation', where),
+    },
+    siteImage: {
+      count: async ({ where }: { where: Record<string, unknown> }) => count('siteImage', where),
     },
   });
 
@@ -154,6 +159,7 @@ describe('PrismaSedeRepository.deleteEligible', () => {
       project: 0,
       bankAccount: 0,
       donation: 0,
+      siteImage: 0,
     };
     state.countCalls = [];
     state.calls = [];
@@ -175,6 +181,7 @@ describe('PrismaSedeRepository.deleteEligible', () => {
       { model: 'project', where: { sedeId: 'sede-1' } },
       { model: 'bankAccount', where: { sedeId: 'sede-1' } },
       { model: 'donation', where: { sedeId: 'sede-1' } },
+      { model: 'siteImage', where: { sedeId: 'sede-1' } },
     ]);
     expect(state.calls.slice(-3)).toEqual(['delete:sede', 'find:first', 'update:sede']);
     expect(state.sedes.map((sede) => sede.id)).toEqual(['sede-2']);
@@ -189,6 +196,7 @@ describe('PrismaSedeRepository.deleteEligible', () => {
     'project',
     'bankAccount',
     'donation',
+    'siteImage',
   ];
 
   it.each(dependencies)(
