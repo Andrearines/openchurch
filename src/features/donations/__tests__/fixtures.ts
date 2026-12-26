@@ -19,8 +19,12 @@ export function makeAccount(overrides: Partial<BankAccount> = {}): BankAccount {
   };
 }
 
-export function makeRepository(initial: BankAccount[] = []) {
+export function makeRepository(
+  initial: BankAccount[] = [],
+  donationCounts: Record<string, number> = {},
+) {
   const rows: BankAccount[] = initial.map((row) => ({ ...row }));
+  const donations: Record<string, number> = { ...donationCounts };
   const repository: BankAccountRepository = {
     list: async (sedeId) => rows.filter((row) => row.sedeId === sedeId),
     listActive: async (sedeId) =>
@@ -57,8 +61,19 @@ export function makeRepository(initial: BankAccount[] = []) {
       account.active = active;
       return { ...account };
     },
+    deleteEligible: async (id, sedeId) => {
+      const index = rows.findIndex((row) => row.id === id && row.sedeId === sedeId);
+      if (index < 0) return 'notfound';
+      if ((donations[id] ?? 0) > 0) return 'hasDonations';
+      const [removed] = rows.splice(index, 1);
+      if (removed.isPrimary) {
+        const replacement = rows.find((row) => row.sedeId === sedeId);
+        if (replacement) replacement.isPrimary = true;
+      }
+      return 'deleted';
+    },
   };
-  return { rows, repository };
+  return { rows, donations, repository };
 }
 
 export const accountInput = {

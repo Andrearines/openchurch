@@ -20,6 +20,7 @@ export interface ProjectRepository {
   findBySlug(slug: string, scope: string | null): Promise<Project | null>;
   create(data: ProjectWriteData): Promise<Project>;
   update(id: string, data: ProjectWriteData): Promise<Project | null>;
+  delete(id: string, scope: string | null): Promise<Project | null>;
 }
 
 const includeItems = { checklistItems: { orderBy: { order: 'asc' } } } as const;
@@ -52,5 +53,16 @@ export class PrismaProjectRepository implements ProjectRepository {
     const current = await this.findById(id);
     if (!current) return null;
     return prisma.project.update({ where: { id }, data, include: includeItems });
+  }
+
+  async delete(id: string, scope: string | null): Promise<Project | null> {
+    const existing = await prisma.project.findFirst({
+      where: { id, sedeId: scope },
+      include: includeItems,
+    });
+    if (!existing) return null;
+    const result = await prisma.project.deleteMany({ where: { id, sedeId: scope } });
+    if (result.count !== 1) return null;
+    return existing;
   }
 }

@@ -7,6 +7,7 @@ import { revalidateCmsLayouts } from '@/lib/cache/revalidate-cms';
 import { cookies } from 'next/headers';
 import { createAccount } from '../application/create-account';
 import { deactivateAccount } from '../application/deactivate-account';
+import { deleteAccount } from '../application/delete-account';
 import { setPrimaryAccount } from '../application/set-primary-account';
 import { updateAccount } from '../application/update-account';
 import { PrismaBankAccountRepository } from '../data/bank-account-repository';
@@ -17,7 +18,10 @@ export interface AccountActionState {
   success: string | null;
 }
 
+export const INITIAL_ACCOUNT_DELETE_STATE: AccountActionState = { error: null, success: null };
+
 const SAVE_ERROR = 'No se pudo guardar la cuenta. Inténtalo de nuevo.';
+const DELETE_ACCOUNT_ERROR = 'No se pudo eliminar la cuenta. Inténtalo de nuevo.';
 
 type AccountOutcome = { ok: true } | { ok: false; state: AccountActionState };
 
@@ -136,4 +140,38 @@ export async function toggleAccountActiveAction(
 
   revalidateCmsLayouts();
   return toState({ status: 'ok' });
+}
+
+async function mutateDelete(
+  operation: () => Promise<{ status: string; error?: string }>,
+): Promise<AccountOutcome> {
+  try {
+    const result = await operation();
+    if (result.status !== 'ok') {
+      return {
+        ok: false,
+        state: { error: result.error ?? DELETE_ACCOUNT_ERROR, success: null },
+      };
+    }
+    return { ok: true };
+  } catch (error) {
+    if (isNextRedirectError(error)) throw error;
+    return { ok: false, state: { error: DELETE_ACCOUNT_ERROR, success: null } };
+  }
+}
+
+export async function deleteAccountAction(
+  _previous: AccountActionState,
+  formData: FormData,
+): Promise<AccountActionState> {
+  const outcome = await mutateDelete(async () => {
+    const user = await userFromCookie();
+    return deleteAccount(user, text(formData, 'accountId'), text(formData, 'sedeId'), {
+      accounts: new PrismaBankAccountRepository(),
+    });
+  });
+  if (!outcome.ok) return outcome.state;
+
+  revalidateCmsLayouts();
+  return { error: null, success: 'Cuenta eliminada.' };
 }

@@ -6,6 +6,7 @@ const db = vi.hoisted(() => ({
   findUnique: vi.fn(),
   create: vi.fn(),
   update: vi.fn(),
+  deleteMany: vi.fn(),
 }));
 
 vi.mock('@/lib/db/prisma-client', () => ({
@@ -15,6 +16,7 @@ vi.mock('@/lib/db/prisma-client', () => ({
       findUnique: db.findUnique,
       create: db.create,
       update: db.update,
+      deleteMany: db.deleteMany,
     },
   },
 }));
@@ -34,6 +36,7 @@ describe('PrismaEventRepository', () => {
     db.findUnique.mockResolvedValue(row);
     db.create.mockResolvedValue(row);
     db.update.mockResolvedValue(row);
+    db.deleteMany.mockResolvedValue({ count: 1 });
   });
 
   it('global = sedes none; por sede = sedes some, ambas con rango de fechas', async () => {
@@ -91,5 +94,25 @@ describe('PrismaEventRepository', () => {
     expect(db.update).toHaveBeenCalledWith(
       expect.objectContaining({ data: { status: 'cancelled' } }),
     );
+  });
+
+  it('elimina el evento por id y devuelve sus sedes; la relación M:N cae por cascada de BD', async () => {
+    const deleted = await repository.delete('event-1');
+
+    expect(deleted).toMatchObject({ id: 'event-1', sedeIds: ['sede-1', 'sede-2'] });
+    expect(db.findUnique).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: 'event-1' } }),
+    );
+    expect(db.deleteMany).toHaveBeenCalledWith({ where: { id: 'event-1' } });
+    expect(db.deleteMany).toHaveBeenCalledTimes(1);
+  });
+
+  it('no elimina si el evento no existe o desaparece antes', async () => {
+    db.findUnique.mockResolvedValueOnce(null);
+    await expect(repository.delete('inexistente')).resolves.toBeNull();
+    expect(db.deleteMany).not.toHaveBeenCalled();
+
+    db.deleteMany.mockResolvedValueOnce({ count: 0 });
+    await expect(repository.delete('event-1')).resolves.toBeNull();
   });
 });

@@ -5,10 +5,13 @@ import { getCurrentUser } from '@/features/auth/application/get-current-user';
 import { SESSION_COOKIE_NAME } from '@/features/auth/domain/session';
 import { resolveScopeFromRequest } from '@/features/shell/application/scope-resolver';
 import { scopeSedeId } from '@/features/shell/domain/active-scope';
+import { isNextRedirectError } from '@/features/shell/domain/navigation-error';
 import type { LogoFile } from '@/features/setup/domain/logo';
 import { RustfsFileStorageRepository, rustfsConfigFromEnv } from '@/features/storage/data/rustfs-file-storage-repository';
+import { revalidateCmsLayouts } from '@/lib/cache/revalidate-cms';
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
+import { deleteSermon } from '../application/delete-sermon';
 import { createSermon } from '../application/create-sermon';
 import { publishSermon } from '../application/publish-sermon';
 import { updateSermon } from '../application/update-sermon';
@@ -139,4 +142,38 @@ export async function publishSermonAction(
 
   if (result.status === 'ok') revalidatePath('/admin/predicas');
   return toState(result);
+}
+
+const DELETE_ERROR = 'No se pudo eliminar la prédica. Inténtalo de nuevo.';
+
+async function mutateDelete(
+  operation: () => Promise<{ status: string; error?: string }>,
+): Promise<{ ok: true } | { ok: false; state: SermonActionState }> {
+  try {
+    const result = await operation();
+    if (result.status !== 'ok') {
+      return {
+        ok: false,
+        state: { error: result.error ?? DELETE_ERROR, success: null },
+      };
+    }
+    return { ok: true };
+  } catch (error) {
+    if (isNextRedirectError(error)) throw error;
+    return { ok: false, state: { error: DELETE_ERROR, success: null } };
+  }
+}
+
+export async function deleteSermonAction(
+  _previous: SermonActionState,
+  formData: FormData,
+): Promise<SermonActionState> {
+  const outcome = await mutateDelete(async () => {
+    const { user, scope } = await context();
+    return deleteSermon(user, scope, text(formData, 'sermonId'), dependencies());
+  });
+  if (!outcome.ok) return outcome.state;
+
+  revalidateCmsLayouts();
+  return { error: null, success: 'Prédica eliminada.' };
 }

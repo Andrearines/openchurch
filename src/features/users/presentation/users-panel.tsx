@@ -1,14 +1,21 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { Trash2 } from 'lucide-react';
+import { useActionState, useEffect, useRef, useState, useTransition } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { SectionHeader } from '@/components/ui/section-header';
 import { Card } from '@/components/ui/card';
 import { InputField } from '@/components/ui/input-field';
-import { INITIAL_INVITE_STATE, inviteUserAction } from '../actions/user-actions';
+import {
+  deleteInvitationAction,
+  INITIAL_INVITATION_DELETE_STATE,
+  INITIAL_INVITE_STATE,
+  inviteUserAction,
+} from '../actions/user-actions';
 import type { Invitation, InvitationRole } from '../domain/invitation';
 
 const ROLES: readonly { value: InvitationRole; label: string }[] = [
@@ -16,6 +23,8 @@ const ROLES: readonly { value: InvitationRole; label: string }[] = [
   { value: 'PASTOR', label: 'Pastor' },
   { value: 'VIEWER', label: 'Observador' },
 ];
+
+const DELETE_INVITATION_FALLBACK = 'No se pudo eliminar la invitación. Inténtalo de nuevo.';
 
 interface UsersPanelProps {
   sedes: readonly { id: string; name: string }[];
@@ -38,11 +47,63 @@ function StatusBadge({ status }: { status: Invitation['status'] }) {
 export function UsersPanel({ sedes, invitations, canInvite }: UsersPanelProps) {
   const [state, action, pending] = useActionState(inviteUserAction, INITIAL_INVITE_STATE);
   const [copied, setCopied] = useState(false);
+  const [removedIds, setRemovedIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [syncedInvitations, setSyncedInvitations] = useState(invitations);
+  const [confirming, setConfirming] = useState<Invitation | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleteSuccess, setDeleteSuccess] = useState<string | null>(null);
+  const [deletePending, startDelete] = useTransition();
+  const deleteFeedbackRef = useRef<HTMLParagraphElement>(null);
+
+  if (invitations !== syncedInvitations) {
+    setSyncedInvitations(invitations);
+    setRemovedIds(new Set());
+  }
+
+  useEffect(() => {
+    if (deleteError || deleteSuccess) deleteFeedbackRef.current?.focus();
+  }, [deleteError, deleteSuccess]);
+
+  const visibleInvitations = invitations.filter((invitation) => !removedIds.has(invitation.id));
 
   async function copyLink() {
     if (!state.link || !navigator.clipboard) return;
     await navigator.clipboard.writeText(state.link);
     setCopied(true);
+  }
+
+  function confirmDelete() {
+    if (!confirming || deletePending) return;
+    const target = confirming;
+    const formData = new FormData();
+    formData.set('invitationId', target.id);
+    setDeleteError(null);
+    setDeleteSuccess(null);
+    startDelete(async () => {
+      try {
+        const result = await deleteInvitationAction(INITIAL_INVITATION_DELETE_STATE, formData);
+        if (result.error) {
+          setDeleteError(result.error);
+          setConfirming(null);
+          return;
+        }
+        if (!result.success) {
+          setDeleteError(DELETE_INVITATION_FALLBACK);
+          setConfirming(null);
+          return;
+        }
+        setRemovedIds((current) => {
+          const next = new Set(current);
+          next.add(target.id);
+          return next;
+        });
+        setDeleteSuccess(result.success);
+        setConfirming(null);
+      } catch {
+        setDeleteError(DELETE_INVITATION_FALLBACK);
+        setConfirming(null);
+      }
+    });
   }
 
   return (
@@ -137,15 +198,35 @@ export function UsersPanel({ sedes, invitations, canInvite }: UsersPanelProps) {
       )}
 
       <section className="flex min-w-0 flex-col gap-gutter-md">
-        <SectionHeader title="Invitaciones" count={invitations.length} />
+        <SectionHeader title="Invitaciones" count={visibleInvitations.length} />
+        {deleteError ? (
+          <p
+            ref={deleteFeedbackRef}
+            role="alert"
+            tabIndex={-1}
+            className="text-body-sm text-danger focus:outline-none"
+          >
+            {deleteError}
+          </p>
+        ) : null}
+        {deleteSuccess ? (
+          <p
+            ref={deleteFeedbackRef}
+            role="status"
+            tabIndex={-1}
+            className="text-body-sm text-success focus:outline-none"
+          >
+            {deleteSuccess}
+          </p>
+        ) : null}
         <div className="flex min-w-0 flex-col gap-gutter-sm">
-          {invitations.length === 0 ? (
+          {visibleInvitations.length === 0 ? (
             <Card className="p-gutter-md text-body-md text-ink-2">
               Todavía no hay invitaciones.
             </Card>
           ) : (
             <ul className="flex min-w-0 flex-col gap-gutter-sm">
-              {invitations.map((invitation) => (
+              {visibleInvitations.map((invitation) => (
                 <li key={invitation.id} className="min-w-0">
                   <Card className="flex min-w-0 flex-wrap items-center justify-between gap-gutter-md overflow-hidden p-gutter-md">
                     <div className="flex min-w-0 flex-1 items-center gap-gutter-md">
@@ -162,7 +243,21 @@ export function UsersPanel({ sedes, invitations, canInvite }: UsersPanelProps) {
                         </p>
                       </div>
                     </div>
-                    <StatusBadge status={invitation.status} />
+                    <div className="flex min-w-0 flex-wrap items-center gap-gutter-sm">
+                      <StatusBadge status={invitation.status} />
+                      {canInvite ? (
+                        <Button
+                          type="button"
+                          variant="danger"
+                          aria-label={`Eliminar invitación de ${invitation.name}`}
+                          disabled={deletePending}
+                          onClick={() => setConfirming(invitation)}
+                        >
+                          <Trash2 size={16} strokeWidth={1.6} aria-hidden="true" />
+                          Eliminar
+                        </Button>
+                      ) : null}
+                    </div>
                   </Card>
                 </li>
               ))}
@@ -170,6 +265,20 @@ export function UsersPanel({ sedes, invitations, canInvite }: UsersPanelProps) {
           )}
         </div>
       </section>
+      <ConfirmDialog
+        open={confirming !== null}
+        onClose={() => setConfirming(null)}
+        onConfirm={confirmDelete}
+        title="Eliminar invitación"
+        description={
+          confirming
+            ? `Se eliminará la invitación de «${confirming.name}» (${confirming.email}). Si ya fue aceptada, la cuenta creada se conserva.`
+            : ''
+        }
+        confirmLabel="Eliminar invitación"
+        cancelLabel="Cancelar"
+        pending={deletePending}
+      />
     </div>
   );
 }

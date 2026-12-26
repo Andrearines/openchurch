@@ -9,6 +9,7 @@ import { revalidateCmsLayouts } from '@/lib/cache/revalidate-cms';
 import { cookies } from 'next/headers';
 import { cancelEvent } from '../application/cancel-event';
 import { createEvent } from '../application/create-event';
+import { deleteEvent } from '../application/delete-event';
 import { updateEvent } from '../application/update-event';
 import { PrismaEventRepository } from '../data/event-repository';
 import type { EventInput } from '../domain/event';
@@ -19,6 +20,7 @@ export interface EventActionState {
 }
 
 const SAVE_ERROR = 'No se pudo guardar el evento. Inténtalo de nuevo.';
+const DELETE_ERROR = 'No se pudo eliminar el evento. Inténtalo de nuevo.';
 
 function text(formData: FormData, name: string): string {
   const value = formData.get(name);
@@ -125,4 +127,36 @@ export async function cancelEventAction(
 
   revalidateCmsLayouts();
   return toState({ status: 'ok' });
+}
+
+async function mutateDelete(
+  operation: () => Promise<{ status: string; error?: string }>,
+): Promise<{ ok: true } | { ok: false; state: EventActionState }> {
+  try {
+    const result = await operation();
+    if (result.status !== 'ok') {
+      return {
+        ok: false,
+        state: { error: result.error ?? DELETE_ERROR, success: null },
+      };
+    }
+    return { ok: true };
+  } catch (error) {
+    if (isNextRedirectError(error)) throw error;
+    return { ok: false, state: { error: DELETE_ERROR, success: null } };
+  }
+}
+
+export async function deleteEventAction(
+  _previous: EventActionState,
+  formData: FormData,
+): Promise<EventActionState> {
+  const outcome = await mutateDelete(async () => {
+    const user = await currentUser();
+    return deleteEvent(user, text(formData, 'eventId'), dependencies());
+  });
+  if (!outcome.ok) return outcome.state;
+
+  revalidateCmsLayouts();
+  return { error: null, success: 'Evento eliminado.' };
 }

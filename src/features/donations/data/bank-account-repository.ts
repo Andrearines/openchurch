@@ -4,6 +4,8 @@ import type { BankAccount, BankAccountFields } from '../domain/bank-account';
 
 type Client = PrismaClient | Prisma.TransactionClient;
 
+export type BankAccountDeleteOutcome = 'deleted' | 'hasDonations' | 'notfound';
+
 export interface BankAccountRepository {
   list(sedeId: string): Promise<BankAccount[]>;
   listActive(sedeId: string): Promise<BankAccount[]>;
@@ -12,6 +14,7 @@ export interface BankAccountRepository {
   update(id: string, data: BankAccountFields, sedeId: string): Promise<BankAccount | null>;
   setPrimary(id: string, sedeId: string): Promise<boolean>;
   setActive(id: string, active: boolean, sedeId: string): Promise<BankAccount | null>;
+  deleteEligible(id: string, sedeId: string): Promise<BankAccountDeleteOutcome>;
 }
 
 export class PrismaBankAccountRepository implements BankAccountRepository {
@@ -93,5 +96,33 @@ export class PrismaBankAccountRepository implements BankAccountRepository {
     const current = await this.findById(id, sedeId);
     if (!current) return null;
     return this.client.bankAccount.update({ where: { id }, data: { active } });
+  }
+
+  async deleteEligible(id: string, sedeId: string): Promise<BankAccountDeleteOutcome> {
+    return prisma.$transaction(async (tx) => {
+      const account = await tx.bankAccount.findFirst({ where: { id, sedeId } });
+      if (!account) return 'notfound';
+
+      const donations = await tx.donation.count({ where: { bankAccountId: id } });
+      if (donations > 0) return 'hasDonations';
+
+      const deleted = await tx.bankAccount.deleteMany({ where: { id, sedeId } });
+      if (deleted.count !== 1) return 'notfound';
+
+      if (account.isPrimary) {
+        const replacement = await tx.bankAccount.findFirst({
+          where: { sedeId, id: { not: id } },
+          orderBy: { createdAt: 'asc' },
+        });
+        if (replacement) {
+          await tx.bankAccount.update({
+            where: { id: replacement.id },
+            data: { isPrimary: true },
+          });
+        }
+      }
+
+      return 'deleted';
+    });
   }
 }

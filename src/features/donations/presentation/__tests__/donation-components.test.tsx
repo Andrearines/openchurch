@@ -1,17 +1,22 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeDonation } from '../../__tests__/donation-fixtures';
 import { DonationReport } from '../donation-report';
 import { DonationsPanel } from '../donations-panel';
 
-const confirm = vi.hoisted(() => ({ action: vi.fn() }));
+const confirm = vi.hoisted(() => ({ action: vi.fn(), deleteAction: vi.fn() }));
 
-vi.mock('../../actions/donation-actions', () => ({ confirmDonationAction: confirm.action }));
+vi.mock('../../actions/donation-actions', () => ({
+  confirmDonationAction: confirm.action,
+  deleteDonationAction: confirm.deleteAction,
+  INITIAL_DONATION_DELETE_STATE: { error: null, success: null },
+}));
 
 describe('DonationsPanel', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     confirm.action.mockResolvedValue({ error: null, success: null });
+    confirm.deleteAction.mockResolvedValue({ error: null, success: 'Ofrenda eliminada.' });
   });
 
   it('usa PageHeader, filtros, tabla con badges y montos tabulares', () => {
@@ -63,6 +68,68 @@ describe('DonationsPanel', () => {
   it('sin permiso no muestra confirmación', () => {
     render(<DonationsPanel donations={[makeDonation()]} currency="USD" canConfirm={false} />);
     expect(screen.queryByRole('button', { name: /Confirmar donación/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Eliminar donación/ })).toBeNull();
+  });
+
+  it('solo ofrece eliminar ofrendas pendientes y exige confirmación', async () => {
+    render(
+      <DonationsPanel
+        donations={[
+          makeDonation({ id: 'pending-1', status: 'pending', donorName: 'Luis', amount: 25 }),
+          makeDonation({ id: 'confirmed-1', status: 'confirmed', donorName: 'Ana', amount: 50 }),
+        ]}
+        currency="COP"
+        canConfirm
+      />,
+    );
+
+    expect(
+      screen.queryByRole('button', { name: /Eliminar donación de Ana/ }),
+    ).toBeNull();
+    fireEvent.click(
+      screen.getByRole('button', { name: /Eliminar donación de Luis/ }),
+    );
+    expect(confirm.deleteAction).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog')).toBeVisible();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Eliminar ofrenda' }));
+    });
+
+    await waitFor(() => {
+      expect(confirm.deleteAction).toHaveBeenCalledTimes(1);
+    });
+    const formData = confirm.deleteAction.mock.calls[0][1] as FormData;
+    expect(formData.get('donationId')).toBe('pending-1');
+    expect(screen.queryByText('Luis')).toBeNull();
+    expect(screen.getByText('Ana')).toBeVisible();
+    expect(await screen.findByRole('status')).toHaveTextContent('Ofrenda eliminada.');
+  });
+
+  it('mantiene la ofrenda y muestra el error explícito cuando falla el borrado', async () => {
+    confirm.deleteAction.mockResolvedValue({
+      error: 'No se pudo eliminar la ofrenda. Inténtalo de nuevo.',
+      success: null,
+    });
+    render(
+      <DonationsPanel
+        donations={[
+          makeDonation({ id: 'pending-1', status: 'pending', donorName: 'Luis' }),
+        ]}
+        currency="USD"
+        canConfirm
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Eliminar donación de Luis/ }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Eliminar ofrenda' }));
+    });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('No se pudo eliminar la ofrenda. Inténtalo de nuevo.');
+    expect(alert).toHaveFocus();
+    expect(screen.getByText('Luis')).toBeVisible();
   });
 
   it('estado vacío cálido', () => {

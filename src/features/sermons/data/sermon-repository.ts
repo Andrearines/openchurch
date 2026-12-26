@@ -26,6 +26,7 @@ export interface SermonRepository {
   create(data: SermonWriteData): Promise<Sermon>;
   update(id: string, data: SermonWriteData, scope: string | null): Promise<Sermon | null>;
   publish(id: string, scope: string | null, publishedAt: Date): Promise<Sermon | null>;
+  delete(id: string, scope: string | null): Promise<Sermon | null>;
 }
 
 export class PrismaSermonRepository implements SermonRepository {
@@ -65,5 +66,13 @@ export class PrismaSermonRepository implements SermonRepository {
     });
     if (result.count !== 1) return null;
     return this.findById(id, scope);
+  }
+
+  async delete(id: string, scope: string | null): Promise<Sermon | null> {
+    const existing = await this.findById(id, scope);
+    if (!existing) return null;
+    const result = await prisma.sermon.deleteMany({ where: { id, sedeId: scope } });
+    if (result.count !== 1) return null;
+    return existing;
   }
 }

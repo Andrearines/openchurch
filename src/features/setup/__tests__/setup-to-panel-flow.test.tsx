@@ -13,6 +13,7 @@ const boundaries = vi.hoisted(() => {
     churchSettings: [] as Array<Record<string, unknown>>,
     sedes: [] as Array<Record<string, unknown>>,
     users: [] as Array<Record<string, unknown>>,
+    sessions: [] as Array<{ id: string; token: string; userId: string; expiresAt: Date }>,
   };
 
   const usersMatching = (where?: { sedeId?: string | null; isSuperadmin?: boolean }) =>
@@ -21,6 +22,17 @@ const boundaries = vi.hoisted(() => {
         (where?.sedeId === undefined || user.sedeId === where.sedeId) &&
         (where?.isSuperadmin === undefined || user.isSuperadmin === where.isSuperadmin),
     );
+
+  const userMatching = (where?: { email?: string; id?: string }) =>
+    state.users.find(
+      (user) =>
+        (where?.email === undefined || user.email === where.email) &&
+        (where?.id === undefined || user.id === where.id),
+    ) ?? null;
+
+  const sessionMatching = (where?: { token?: string }) =>
+    state.sessions.find((session) => where?.token === undefined || session.token === where.token) ??
+    null;
 
   const sedeMatching = (where?: { slug?: string; id?: string }) =>
     state.sedes.find(
@@ -43,6 +55,48 @@ const boundaries = vi.hoisted(() => {
         usersMatching(args.where),
       findFirst: async (args: { where?: { isSuperadmin?: boolean } }) =>
         usersMatching(args.where)[0] ?? null,
+      findUnique: async (args: {
+        where: { email?: string; id?: string };
+        select?: Record<string, boolean>;
+      }) => {
+        const row = userMatching(args.where);
+        if (!row) return null;
+        if (!args.select) return { ...row };
+        return Object.fromEntries(
+          Object.entries(args.select)
+            .filter(([, included]) => included)
+            .map(([field]) => [field, row[field]]),
+        );
+      },
+    },
+    session: {
+      create: async (args: {
+        data: { token: string; userId: string; expiresAt: Date };
+      }) => {
+        const row = {
+          id: `session-${state.sessions.length + 1}`,
+          ...args.data,
+        };
+        state.sessions.push(row);
+        return row;
+      },
+      findUnique: async (args: { where: { token?: string } }) =>
+        sessionMatching(args.where),
+      deleteMany: async (args: {
+        where?: { token?: string; expiresAt?: { lt?: Date } };
+      }) => {
+        const where = args.where ?? {};
+        const remaining = state.sessions.filter((session) => {
+          if (where.token !== undefined) return session.token !== where.token;
+          if (where.expiresAt?.lt !== undefined) {
+            return session.expiresAt.getTime() >= where.expiresAt.lt.getTime();
+          }
+          return false;
+        });
+        const count = state.sessions.length - remaining.length;
+        state.sessions.splice(0, state.sessions.length, ...remaining);
+        return { count };
+      },
     },
     siteImage: { findMany: async () => [] },
     $transaction: async (callback: (tx: unknown) => Promise<void>) => callback(transactionClient),
@@ -123,6 +177,11 @@ vi.mock('@/features/storage/data/rustfs-file-storage-repository', () => ({
 }));
 
 import { setupAction } from '../actions/setup-action';
+import { getCurrentUser } from '@/features/auth/application/get-current-user';
+import { INVALID_CREDENTIALS, signIn } from '@/features/auth/application/sign-in';
+import { PrismaSessionRepository } from '@/features/auth/data/session-repository';
+import { PrismaUserRepository } from '@/features/auth/data/user-repository';
+import { hashSessionToken, SESSION_COOKIE_NAME } from '@/features/auth/domain/session';
 import AdminPanelPage from '@/app/(admin)/admin/panel/page';
 import AdminSedePage from '@/app/(admin)/admin/sedes/[slug]/page';
 import SetupPage from '@/app/(setup)/setup/page';
@@ -159,6 +218,7 @@ describe('flujo conectado /setup → /admin/panel', () => {
     boundaries.state.churchSettings.length = 0;
     boundaries.state.sedes.length = 0;
     boundaries.state.users.length = 0;
+    boundaries.state.sessions.length = 0;
     boundaries.navigation.redirect.mockImplementation(() => {
       throw new Error('REDIRECT_PANEL');
     });
@@ -250,5 +310,75 @@ describe('flujo conectado /setup → /admin/panel', () => {
 
     expect(await isInstalled()).toBe(false);
     expect(boundaries.storagePut).not.toHaveBeenCalled();
+  });
+
+  it('el superadmin creado en /setup inicia sesión y el proxy le deja pasar /admin/panel', async () => {
+    await expect(setupAction(INITIAL, formWithLogo(1024))).rejects.toThrow('REDIRECT_PANEL');
+
+    const created = boundaries.state.users[0] as Record<string, unknown>;
+    expect(created.email).toBe('admin@gracia.org');
+    expect(String(created.passwordHash)).toMatch(/^scrypt:[0-9a-f]{32}:[0-9a-f]{128}$/);
+
+    const result = await signIn(
+      { email: 'admin@gracia.org', password: 'clave-segura-123' },
+      { users: new PrismaUserRepository(), sessions: new PrismaSessionRepository() },
+    );
+    if (result.status !== 'ok') throw new Error('El login con el superadmin debía funcionar');
+
+    expect(boundaries.state.sessions).toHaveLength(1);
+    expect(boundaries.state.sessions[0].token).toBe(hashSessionToken(result.token));
+    expect(boundaries.state.sessions[0].token).not.toBe(result.token);
+    expect(boundaries.state.sessions[0].userId).toBe(created.id);
+    expect(boundaries.state.sessions[0].expiresAt.getTime()).toBeGreaterThan(Date.now());
+
+    const current = await getCurrentUser(result.token);
+    expect(current).toMatchObject({
+      id: created.id,
+      name: 'Luis Gómez',
+      email: 'admin@gracia.org',
+      role: 'SUPERADMIN',
+      isSuperadmin: true,
+      sedeId: null,
+    });
+
+    const cookie = `${SESSION_COOKIE_NAME}=${result.token}`;
+    const panel = await proxy(
+      new NextRequest('http://localhost/admin/panel', { headers: { cookie } }),
+    );
+    expect(panel.status).toBe(200);
+    expect(panel.headers.get('location')).toBeNull();
+
+    const login = await proxy(
+      new NextRequest('http://localhost/login', { headers: { cookie } }),
+    );
+    expect(login.headers.get('location')).toBe('http://localhost/admin/panel');
+  });
+
+  it('una contraseña incorrecta no crea sesión ni abre /admin/panel', async () => {
+    await expect(setupAction(INITIAL, formWithLogo(1024))).rejects.toThrow('REDIRECT_PANEL');
+
+    const result = await signIn(
+      { email: 'admin@gracia.org', password: 'clave-equivocada' },
+      { users: new PrismaUserRepository(), sessions: new PrismaSessionRepository() },
+    );
+
+    expect(result).toEqual({ status: 'invalid' });
+    expect(INVALID_CREDENTIALS).toBe('Correo o contraseña incorrectos');
+    expect(boundaries.state.sessions).toHaveLength(0);
+
+    const panel = await proxy(new NextRequest('http://localhost/admin/panel'));
+    expect(panel.headers.get('location')).toBe('http://localhost/login');
+  });
+
+  it('una segunda ejecución de /setup redirige al panel sin duplicar iglesia, sede ni superadmin', async () => {
+    await expect(setupAction(INITIAL, formWithLogo(1024))).rejects.toThrow('REDIRECT_PANEL');
+    expect(boundaries.storagePut).toHaveBeenCalledTimes(1);
+
+    await expect(setupAction(INITIAL, formWithLogo(1024))).rejects.toThrow('REDIRECT_PANEL');
+
+    expect(boundaries.state.churchSettings).toHaveLength(1);
+    expect(boundaries.state.sedes).toHaveLength(1);
+    expect(boundaries.state.users).toHaveLength(1);
+    expect(boundaries.storagePut).toHaveBeenCalledTimes(1);
   });
 });

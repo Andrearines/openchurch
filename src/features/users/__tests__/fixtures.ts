@@ -1,5 +1,6 @@
 import type { UserRecord, UserRepository } from '@/features/auth/data/user-repository';
 import type { SessionUser } from '@/features/auth/domain/session';
+import type { ManagedUser, UserManagementRepository } from '../data/user-management-repository';
 import type { AcceptedUser, InvitationRepository } from '../data/invitation-repository';
 import type { Mailer, MailMessage } from '../data/mailer';
 import { hashInvitationToken, type Invitation } from '../domain/invitation';
@@ -87,6 +88,7 @@ export function makeInvitationRepository(rows: Invitation[] = []) {
           row.expiresAt.getTime() > now.getTime(),
       ) ?? null,
     findByTokenHash: async (tokenHash) => store.find((row) => row.tokenHash === tokenHash) ?? null,
+    findById: async (id) => store.find((row) => row.id === id) ?? null,
     list: async (scope) =>
       store.filter((row) => scope === null || row.sedeId === scope).map((row) => ({ ...row })),
     acceptWithUser: async (input) => {
@@ -105,6 +107,37 @@ export function makeInvitationRepository(rows: Invitation[] = []) {
         isSuperadmin: false,
       };
       return user;
+    },
+    delete: async (id, sedeId) => {
+      const index = store.findIndex((row) => row.id === id && row.sedeId === sedeId);
+      if (index < 0) return false;
+      store.splice(index, 1);
+      return true;
+    },
+  };
+  return { store, repository };
+}
+
+export function makeUserManagementRepository(rows: ManagedUser[] = []) {
+  const store = [...rows];
+  const repository: UserManagementRepository = {
+    listForScope: async (scope) =>
+      store.filter((row) => scope === null || row.sedeId === scope).map((row) => ({ ...row })),
+    findById: async (id) => {
+      const row = store.find((item) => item.id === id);
+      return row ? { ...row } : null;
+    },
+    updateRole: async (id, role) => {
+      const row = store.find((item) => item.id === id && !item.isSuperadmin);
+      if (!row) throw new Error('No se puede modificar el superadministrador.');
+      row.role = role;
+    },
+    deleteEligible: async (id) => {
+      const index = store.findIndex((item) => item.id === id);
+      if (index < 0) return 'notfound';
+      if (store[index].isSuperadmin) return 'protected';
+      store.splice(index, 1);
+      return 'deleted';
     },
   };
   return { store, repository };

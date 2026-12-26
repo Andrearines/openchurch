@@ -58,6 +58,12 @@ export function makeRepository(initial: Post[] = []) {
       rows[index] = { ...rows[index], status: 'published', publishedAt };
       return { ...rows[index] };
     },
+    delete: async (id, scope) => {
+      const index = rows.findIndex((row) => row.id === id && row.sedeId === scope);
+      if (index < 0) return null;
+      const [removed] = rows.splice(index, 1);
+      return { ...removed };
+    },
   };
   return { rows, repository };
 }

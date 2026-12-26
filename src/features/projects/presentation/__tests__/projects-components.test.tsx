@@ -1,11 +1,11 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeItem, makeProject } from '../../__tests__/fixtures';
 import { ChecklistPanel } from '../checklist-panel';
 import { ProjectForm } from '../project-form';
 import { ProjectsPanel } from '../projects-panel';
 
-const actions = vi.hoisted(() => ({ createItem: vi.fn() }));
+const actions = vi.hoisted(() => ({ createItem: vi.fn(), deleteProject: vi.fn() }));
 const pushMock = vi.fn();
 
 vi.mock('../../actions/project-actions', () => ({
@@ -14,6 +14,7 @@ vi.mock('../../actions/project-actions', () => ({
   updateItemAction: vi.fn(),
   createProjectAction: vi.fn(),
   updateProjectAction: vi.fn(),
+  deleteProjectAction: actions.deleteProject,
 }));
 
 vi.mock('next/navigation', () => ({
@@ -26,6 +27,7 @@ describe('componentes de proyectos', () => {
     vi.resetAllMocks();
     pushMock.mockClear();
     actions.createItem.mockResolvedValue({ error: null, success: null });
+    actions.deleteProject.mockResolvedValue({ error: null, success: 'Proyecto eliminado.' });
   });
 
   it('el listado usa PageHeader, filtros, tabla con meta y avance', () => {
@@ -90,6 +92,7 @@ describe('componentes de proyectos', () => {
     expect(screen.getByRole('heading', { name: 'Sin proyectos en este ámbito' })).toBeVisible();
     expect(screen.queryByRole('link', { name: 'Nuevo proyecto' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Editar' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Eliminar' })).toBeNull();
   });
 
   it('navega al editar un proyecto', () => {
@@ -104,6 +107,146 @@ describe('componentes de proyectos', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Editar' }));
     expect(pushMock).toHaveBeenCalledWith('/admin/proyectos/proj-1/editar');
+  });
+
+  it('ofrece Eliminar por fila, muestra el nombre en la confirmación y no muta al cancelar', () => {
+    render(
+      <ProjectsPanel
+        projects={[
+          makeProject({ id: 'proj-1', title: 'Proyecto de portada' }),
+          makeProject({ id: 'proj-2', title: 'Proyecto secundario' }),
+        ]}
+        currency="USD"
+        scopeLabel="Sede A"
+        canManage
+      />,
+    );
+
+    expect(screen.getAllByRole('button', { name: 'Eliminar' })).toHaveLength(2);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Eliminar' })[0]);
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveTextContent('Eliminar proyecto');
+    expect(dialog).toHaveTextContent('«Proyecto de portada»');
+    expect(dialog).toHaveTextContent('checklist');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(actions.deleteProject).not.toHaveBeenCalled();
+    expect(screen.getByText('Proyecto de portada')).toBeVisible();
+    expect(screen.getByText('Proyecto secundario')).toBeVisible();
+  });
+
+  it('muestra pending, no borra de forma optimista y retira la fila solo al confirmar el éxito', async () => {
+    let resolveAction!: (value: { error: string | null; success: string | null }) => void;
+    actions.deleteProject.mockReturnValue(
+      new Promise((resolve) => {
+        resolveAction = resolve;
+      }),
+    );
+
+    render(
+      <ProjectsPanel
+        projects={[
+          makeProject({ id: 'proj-1', title: 'Proyecto a eliminar' }),
+          makeProject({ id: 'proj-2', title: 'Proyecto que perdura' }),
+        ]}
+        currency="USD"
+        scopeLabel="Sede A"
+        canManage
+      />,
+    );
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Eliminar' })[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar proyecto' }));
+
+    expect(await screen.findByRole('button', { name: 'Procesando…' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Cancelar' })).toBeDisabled();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByText('Proyecto a eliminar')).toBeVisible();
+
+    await act(async () => {
+      resolveAction({ error: null, success: 'Proyecto eliminado.' });
+    });
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Proyecto eliminado.');
+    expect(screen.getByRole('status')).toHaveFocus();
+    expect(screen.queryByText('Proyecto a eliminar')).toBeNull();
+    expect(screen.getByText('Proyecto que perdura')).toBeVisible();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(actions.deleteProject).toHaveBeenCalledTimes(1);
+    const [, formData] = actions.deleteProject.mock.calls[0] as [unknown, FormData];
+    expect(formData.get('projectId')).toBe('proj-1');
+  });
+
+  it('al eliminar el último proyecto muestra el estado vacío del listado', async () => {
+    render(
+      <ProjectsPanel
+        projects={[makeProject({ id: 'proj-unico', title: 'Único proyecto' })]}
+        currency="USD"
+        scopeLabel="Sede A"
+        canManage
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar proyecto' }));
+
+    expect(await screen.findByRole('heading', { name: 'Sin proyectos en este ámbito' })).toBeVisible();
+    expect(screen.queryByText('Único proyecto')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Crear proyecto' })).toHaveAttribute(
+      'href',
+      '/admin/proyectos/nuevo',
+    );
+  });
+
+  it('muestra el error en línea con foco, cierra el diálogo y conserva las filas', async () => {
+    actions.deleteProject.mockResolvedValue({
+      error: 'No tienes permiso para eliminar proyectos en este ámbito.',
+      success: null,
+    });
+
+    render(
+      <ProjectsPanel
+        projects={[makeProject({ id: 'proj-1', title: 'Proyecto persistente' })]}
+        currency="USD"
+        scopeLabel="Sede A"
+        canManage
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar proyecto' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('No tienes permiso para eliminar proyectos en este ámbito.');
+    await waitFor(() => expect(alert).toHaveFocus());
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByText('Proyecto persistente')).toBeVisible();
+  });
+
+  it('un rechazo de la acción muestra error genérico sin retirar la fila', async () => {
+    actions.deleteProject.mockRejectedValue(new Error('fallo de red'));
+
+    render(
+      <ProjectsPanel
+        projects={[makeProject({ id: 'proj-1', title: 'Proyecto persistente' })]}
+        currency="USD"
+        scopeLabel="Sede A"
+        canManage
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar proyecto' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('No se pudo eliminar el proyecto. Inténtalo de nuevo.');
+    expect(alert).not.toHaveTextContent('fallo de red');
+    expect(alert).toHaveFocus();
+    expect(screen.getByText('Proyecto persistente')).toBeVisible();
   });
 
   it('el checklist permite marcar y añadir tareas', async () => {

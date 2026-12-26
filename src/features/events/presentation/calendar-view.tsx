@@ -10,6 +10,7 @@ import {
   ChevronRight,
   Clock,
   Sun,
+  Trash2,
 } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import {
@@ -50,6 +51,8 @@ export interface CalendarViewProps {
   eventLink?: CalendarEventLink;
   hrefForEvent?: (event: CalendarEventItem) => string;
   emptyMessage?: string;
+  onDeleteEvent?: (event: CalendarEventItem) => void;
+  deletePending?: boolean;
 }
 
 const VIEW_ICONS = {
@@ -94,6 +97,8 @@ export function CalendarView({
   eventLink = 'none',
   hrefForEvent,
   emptyMessage = 'No hay eventos para este periodo.',
+  onDeleteEvent,
+  deletePending = false,
 }: CalendarViewProps) {
   const resolveHref = (event: CalendarEventItem): string | undefined => {
     if (hrefForEvent) return hrefForEvent(event);
@@ -385,16 +390,30 @@ export function CalendarView({
                       {event.location ?? 'Lugar por confirmar'}
                     </span>
                   </div>
-                  {href ? (
-                    <Link
-                      href={href}
-                      className="min-w-0 break-words rounded text-title-md text-primary underline-offset-2 transition-colors duration-state-change ease-state-change hover:text-primary-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none"
-                    >
-                      {event.title}
-                    </Link>
-                  ) : (
-                    <p className="min-w-0 break-words text-title-md text-ink">{event.title}</p>
-                  )}
+                  <div className="flex min-w-0 items-start justify-between gap-gutter-sm">
+                    {href ? (
+                      <Link
+                        href={href}
+                        className="min-w-0 break-words rounded text-title-md text-primary underline-offset-2 transition-colors duration-state-change ease-state-change hover:text-primary-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none"
+                      >
+                        {event.title}
+                      </Link>
+                    ) : (
+                      <p className="min-w-0 break-words text-title-md text-ink">{event.title}</p>
+                    )}
+                    {onDeleteEvent ? (
+                      <button
+                        type="button"
+                        onClick={() => onDeleteEvent(event)}
+                        disabled={deletePending}
+                        aria-label={`Eliminar ${event.title}`}
+                        title="Eliminar evento"
+                        className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded border border-line bg-surface text-danger transition-colors duration-state-change ease-state-change hover:border-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60 motion-reduce:transition-none"
+                      >
+                        <Trash2 aria-hidden="true" size={16} strokeWidth={1.8} />
+                      </button>
+                    ) : null}
+                  </div>
                 </li>
               );
             })}

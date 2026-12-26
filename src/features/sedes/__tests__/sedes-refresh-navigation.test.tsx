@@ -48,6 +48,13 @@ vi.mock('../data/sede-repository', () => ({
     clearMain = async () => {
       state.sedes.forEach((sede) => { sede.isMain = false; });
     };
+    deleteEligible = async (id: string) => {
+      const index = state.sedes.findIndex((sede) => sede.id === id);
+      if (index < 0) return 'notfound';
+      const [removed] = state.sedes.splice(index, 1);
+      if (removed.isMain && state.sedes.length > 0) state.sedes[0].isMain = true;
+      return 'deleted';
+    };
     transaction = async (callback: any) => {
       return callback(this);
     };
@@ -73,6 +80,7 @@ import AdminSedesPage from '@/app/(admin)/admin/sedes/page';
 import AdminPanelPage from '@/app/(admin)/admin/panel/page';
 import {
   createSedeAction,
+  deleteSedeAction,
   INITIAL_SEDE_STATE,
   updateSedeAction,
 } from '../actions/sede-actions';
@@ -132,7 +140,23 @@ describe('navegación conectada de sedes tras acciones', () => {
     page.unmount();
   });
 
-  it('un rol de sede no puede crear ni actualizar sedes', async () => {
+  it('eliminar una sede vacía la retira de AdminSedesPage tras deleteSedeAction', async () => {
+    state.sedes = [
+      makeSede({ id: 'sede-1', slug: 'templo-principal' }),
+      makeSede({ id: 'sede-2', slug: 'capilla-norte', name: 'Capilla Norte', isMain: false }),
+    ];
+
+    const result = await deleteSedeAction(INITIAL_SEDE_STATE, form());
+    expect(result).toEqual({ error: null, success: 'Sede “Templo Principal” eliminada.' });
+    expect(revalidatePath).toHaveBeenCalledTimes(2);
+
+    const page = render(await AdminSedesPage());
+    expect(screen.getByText('Gestor con 1 sedes, gestionar=true')).toBeVisible();
+    expect(state.sedes.map((sede) => [sede.id, sede.isMain])).toEqual([['sede-2', true]]);
+    page.unmount();
+  });
+
+  it('un rol de sede no puede crear, actualizar ni eliminar sedes', async () => {
     state.user = sedeAdmin;
 
     const created = await createSedeAction(INITIAL_SEDE_STATE, form());
@@ -145,6 +169,11 @@ describe('navegación conectada de sedes tras acciones', () => {
     );
     expect(updated).toEqual({ error: 'No tienes permiso para gestionar sedes.', success: null });
     expect(revalidatePath).not.toHaveBeenCalled();
+
+    const removed = await deleteSedeAction(INITIAL_SEDE_STATE, form());
+    expect(removed).toEqual({ error: 'No tienes permiso para gestionar sedes.', success: null });
+    expect(revalidatePath).not.toHaveBeenCalled();
+    expect(state.sedes.map((sede) => sede.id)).toEqual(['sede-1']);
 
     const page = render(await AdminSedesPage());
     expect(screen.getByText('Gestor con 1 sedes, gestionar=false')).toBeVisible();

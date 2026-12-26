@@ -46,7 +46,7 @@ export default async function AdminUsuariosPage() {
         invitations={invitations}
         canInvite={canInvite}
       />
-      <RolesPanel users={managedUsers} canManage={canManage} />
+      <RolesPanel users={managedUsers} canManage={canManage} currentUserId={user.id} />
     </div>
   );
 }

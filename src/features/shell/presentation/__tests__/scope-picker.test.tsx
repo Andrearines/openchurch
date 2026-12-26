@@ -187,10 +187,12 @@ describe('ScopePicker', () => {
 
     rerender(<ScopePicker scope={sedeA} allowedScopes={[globalScope, sedeA]} />);
 
+    const newSelect = screen.getByLabelText('Ámbito activo') as HTMLSelectElement;
+
     await waitFor(() => {
       expect(screen.queryByRole('alert')).toBeNull();
-      expect(select).toHaveValue('sede-a');
-      expect(select).not.toHaveAttribute('aria-invalid', 'true');
+      expect(newSelect).toHaveValue('sede-a');
+      expect(newSelect).not.toHaveAttribute('aria-invalid', 'true');
     });
   });
 

@@ -16,6 +16,7 @@ export interface DonationRepository {
     confirmedById: string,
     confirmedAt: Date,
   ): Promise<ConfirmResult>;
+  deletePending(id: string, sedeId: string): Promise<boolean>;
 }
 
 export class PrismaDonationRepository implements DonationRepository {
@@ -58,5 +59,12 @@ export class PrismaDonationRepository implements DonationRepository {
       updated: result.count === 1,
       donation: await this.findById(id, scope),
     };
+  }
+
+  async deletePending(id: string, sedeId: string): Promise<boolean> {
+    const result = await prisma.donation.deleteMany({
+      where: { id, sedeId, status: 'pending' },
+    });
+    return result.count === 1;
   }
 }

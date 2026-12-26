@@ -92,8 +92,19 @@ vi.mock('@/features/users/presentation/users-panel', () => ({
   ),
 }));
 vi.mock('@/features/users/presentation/roles-panel', () => ({
-  RolesPanel: ({ users, canManage }: { users: unknown[]; canManage: boolean }) => (
-    <div>{`Roles con ${users.length} usuarios, gestionar=${canManage}`}</div>
+  RolesPanel: ({
+    users,
+    canManage,
+    currentUserId,
+  }: {
+    users: unknown[];
+    canManage: boolean;
+    currentUserId: string;
+  }) => (
+    <div>
+      <div>{`Roles con ${users.length} usuarios, gestionar=${canManage}`}</div>
+      <div>{`Usuario actual ${currentUserId}`}</div>
+    </div>
   ),
 }));
 
@@ -120,6 +131,7 @@ describe('AdminUsuariosPage', () => {
     expect(screen.getByText('Panel con 2 sede, 1 invitación, invitar=true')).toBeVisible();
     expect(document.querySelector('button[form="invitar-usuario"]')).toBeNull();
     expect(screen.getByText('Roles con 2 usuarios, gestionar=true')).toBeVisible();
+    expect(screen.getByText('Usuario actual admin-1')).toBeVisible();
   });
 
   it('acota al pastor a su sede: ve solo la invitación de A, nunca la de B', async () => {
@@ -136,5 +148,6 @@ describe('AdminUsuariosPage', () => {
     expect(screen.queryByText('de-b@gracia.org')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Invitar usuario' })).toBeNull();
     expect(screen.getByText('Roles con 1 usuarios, gestionar=false')).toBeVisible();
+    expect(screen.getByText('Usuario actual user-2')).toBeVisible();
   });
 });

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { makePublicEvent } from '../../__tests__/fixtures';
 import { EventCard } from '../event-card';
@@ -61,6 +61,9 @@ describe('componentes públicos de eventos', () => {
       'href',
       '/web/eventos?view=tres-dias&date=2026-12-01',
     );
+    fireEvent.click(screen.getByRole('button', { name: /^domingo 20 de diciembre de 2026.*1 evento/ }));
+    expect(screen.getAllByRole('link', { name: /Evento uno/ }).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: /Eliminar/ })).toBeNull();
   });
 
   it('estado vacío cálido', () => {

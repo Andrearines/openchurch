@@ -57,6 +57,14 @@ export function makeDonationRepository(initial: Donation[] = []) {
       donation.confirmedAt = confirmedAt;
       return { updated: true, donation: { ...donation } };
     },
+    deletePending: async (id, sedeId) => {
+      const index = rows.findIndex(
+        (row) => row.id === id && row.sedeId === sedeId && row.status === 'pending',
+      );
+      if (index < 0) return false;
+      rows.splice(index, 1);
+      return true;
+    },
   };
   return { rows, repository };
 }
