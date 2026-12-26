@@ -6,7 +6,8 @@ import { PrismaSedeRepository } from '@/features/sedes/data/sede-repository';
 import { SlugService } from '@/features/sedes/domain/slug';
 import { isNextRedirectError } from '@/features/shell/domain/navigation-error';
 import { revalidateAdminLayout } from '@/lib/cache/revalidate-cms';
-import { cookies } from 'next/headers';
+import { resolveCookieSecure } from '@/lib/http/cookie-secure';
+import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { resolveActiveScope } from '../application/scope-resolver';
 import { SCOPE_COOKIE_NAME, type ActiveScope } from '../domain/active-scope';
@@ -26,11 +27,11 @@ const SEDE_DEEP_LINK = /^\/admin\/sedes\/([^/]+)\/?$/;
 
 const slugService = new SlugService();
 
-function scopeCookieOptions() {
+function scopeCookieOptions(secure: boolean) {
   return {
     httpOnly: true,
     sameSite: 'lax' as const,
-    secure: process.env.NODE_ENV === 'production',
+    secure,
     path: '/',
   };
 }
@@ -54,12 +55,16 @@ function deepLinkDestination(
   return acceptedSlug === match[1] ? null : `/admin/sedes/${acceptedSlug}`;
 }
 
-function restoreScopeCookie(store: CookieStore, previousValue: string | undefined): void {
+function restoreScopeCookie(
+  store: CookieStore,
+  previousValue: string | undefined,
+  secure: boolean,
+): void {
   try {
     if (previousValue === undefined) {
       store.delete(SCOPE_COOKIE_NAME);
     } else {
-      store.set(SCOPE_COOKIE_NAME, previousValue, scopeCookieOptions());
+      store.set(SCOPE_COOKIE_NAME, previousValue, scopeCookieOptions(secure));
     }
   } catch {
     // La compensación es best-effort: el error original se informa igualmente.
@@ -98,11 +103,12 @@ async function commitActiveScope(
     }
 
     const previousValue = store.get(SCOPE_COOKIE_NAME)?.value;
+    const secure = resolveCookieSecure(await headers());
     try {
       if (requested === '') {
         store.delete(SCOPE_COOKIE_NAME);
       } else {
-        store.set(SCOPE_COOKIE_NAME, requested, scopeCookieOptions());
+        store.set(SCOPE_COOKIE_NAME, requested, scopeCookieOptions(secure));
       }
     } catch (error) {
       if (isNextRedirectError(error)) throw error;
@@ -113,7 +119,7 @@ async function commitActiveScope(
       revalidateAdminLayout();
     } catch (error) {
       if (isNextRedirectError(error)) throw error;
-      restoreScopeCookie(store, previousValue);
+      restoreScopeCookie(store, previousValue, secure);
       return { ok: false, error: SCOPE_ERROR };
     }
 

@@ -1,6 +1,7 @@
 'use server';
 
-import { cookies } from 'next/headers';
+import { resolveCookieSecure } from '@/lib/http/cookie-secure';
+import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { INVALID_CREDENTIALS, signIn } from '../application/sign-in';
 import { signOut } from '../application/sign-out';
@@ -34,10 +35,11 @@ export async function signInAction(
   if (result.status === 'invalid') return { error: INVALID_CREDENTIALS };
 
   const cookieStore = await cookies();
+  const requestHeaders = await headers();
   cookieStore.set(SESSION_COOKIE_NAME, result.token, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    secure: resolveCookieSecure(requestHeaders),
     path: '/',
     expires: result.expiresAt,
   });
