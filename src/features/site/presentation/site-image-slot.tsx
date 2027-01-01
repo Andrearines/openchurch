@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { InputField } from '@/components/ui/input-field';
 import { ArrowDown, ArrowUp, ImagePlus, Trash2 } from 'lucide-react';
-import { validateImageFileForUpload, validateImageFormData } from '@/lib/upload-limits';
+import { validateImageFileForUpload, validateImageFormData, IMAGE_TOO_LARGE_ERROR } from '@/lib/upload-limits';
 import {
   startTransition,
   useActionState,
@@ -14,7 +14,7 @@ import {
   type ChangeEvent,
   type FormEvent,
 } from 'react';
-import { INITIAL_SITE_IMAGE_STATE } from '../actions/site-action-states';
+import { INITIAL_SITE_IMAGE_STATE, type SiteImageActionState } from '../actions/site-action-states';
 import {
   deleteSiteImageAction,
   reorderSiteImagesAction,
@@ -22,6 +22,32 @@ import {
   uploadSiteImageAction,
 } from '../actions/site-image-actions';
 import { siteImageUrl, type SiteImage, type SiteImageSlotInfo } from '../domain/site-image';
+
+const UPLOAD_ERROR = 'No se pudo enviar el formulario. Comprueba que la imagen sea PNG, JPEG o WebP de hasta 5 MB e inténtalo de nuevo.';
+
+function isRedirectError(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    typeof (error as Error & { digest?: unknown }).digest === 'string' &&
+    (error as Error & { digest: string }).digest.startsWith('NEXT_REDIRECT')
+  );
+}
+
+async function uploadWithGuard(
+  previous: SiteImageActionState,
+  formData: FormData,
+): Promise<SiteImageActionState> {
+  try {
+    return await uploadSiteImageAction(previous, formData);
+  } catch (error) {
+    if (isRedirectError(error)) throw error;
+    const message = error instanceof Error ? error.message : '';
+    if (message.includes('Body exceeded') || message.includes('413')) {
+      return { error: IMAGE_TOO_LARGE_ERROR, success: null };
+    }
+    return { error: UPLOAD_ERROR, success: null };
+  }
+}
 
 interface SiteImageSlotProps {
   slot: SiteImageSlotInfo;
@@ -163,7 +189,7 @@ function SiteImageItem({
 
 export function SiteImageSlot({ slot, images, emptyNote }: SiteImageSlotProps) {
   const [uploadState, uploadAction, uploadPending] = useActionState(
-    uploadSiteImageAction,
+    uploadWithGuard,
     INITIAL_SITE_IMAGE_STATE,
   );
   const [orderState, orderAction, orderPending] = useActionState(

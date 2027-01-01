@@ -4,10 +4,37 @@ import { startTransition, useActionState, useEffect, useRef, useState, type Chan
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { InputField } from '@/components/ui/input-field';
-import { validateImageFileForUpload, validateImageFormData } from '@/lib/upload-limits';
-import { INITIAL_SEDE_STATE } from '../actions/sede-action-state';
+import { validateImageFileForUpload, validateImageFormData, IMAGE_TOO_LARGE_ERROR } from '@/lib/upload-limits';
+import { INITIAL_SEDE_STATE, type SedeActionState } from '../actions/sede-action-state';
 import { createSedeAction, updateSedeAction } from '../actions/sede-actions';
 import type { Sede } from '../domain/sede';
+
+const UPLOAD_ERROR = 'No se pudo enviar el formulario. Comprueba que el logo sea PNG, JPEG o WebP de hasta 5 MB e inténtalo de nuevo.';
+
+function isRedirectError(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    typeof (error as Error & { digest?: unknown }).digest === 'string' &&
+    (error as Error & { digest: string }).digest.startsWith('NEXT_REDIRECT')
+  );
+}
+
+async function submitWithUploadGuard(
+  previous: SedeActionState,
+  formData: FormData,
+  action: (prev: SedeActionState, fd: FormData) => Promise<SedeActionState>,
+): Promise<SedeActionState> {
+  try {
+    return await action(previous, formData);
+  } catch (error) {
+    if (isRedirectError(error)) throw error;
+    const message = error instanceof Error ? error.message : '';
+    if (message.includes('Body exceeded') || message.includes('413')) {
+      return { error: IMAGE_TOO_LARGE_ERROR, success: null };
+    }
+    return { error: UPLOAD_ERROR, success: null };
+  }
+}
 
 interface SedeFormProps {
   sede?: Sede;
@@ -15,8 +42,11 @@ interface SedeFormProps {
 }
 
 export function SedeForm({ sede, onDone }: SedeFormProps) {
-  const action = sede ? updateSedeAction : createSedeAction;
-  const [state, formAction, pending] = useActionState(action, INITIAL_SEDE_STATE);
+  const baseAction = sede ? updateSedeAction : createSedeAction;
+  const [state, formAction, pending] = useActionState(
+    (prev: SedeActionState, fd: FormData) => submitWithUploadGuard(prev, fd, baseAction),
+    INITIAL_SEDE_STATE,
+  );
   const [logoError, setLogoError] = useState<string | null>(null);
   const [handledSuccess, setHandledSuccess] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);

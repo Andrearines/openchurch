@@ -1,18 +1,44 @@
 'use client';
 
 import { CURRENCIES } from '@/features/setup/domain/install-input';
-import { validateImageFileForUpload, validateImageFormData } from '@/lib/upload-limits';
+import { validateImageFileForUpload, validateImageFormData, IMAGE_TOO_LARGE_ERROR } from '@/lib/upload-limits';
 import { startTransition, useActionState, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { FormSection } from '@/components/ui/form-section';
 import { InputField } from '@/components/ui/input-field';
 import { updateSiteSettingsAction } from '../actions/site-settings-action';
-import { INITIAL_SETTINGS_STATE } from '../actions/site-action-states';
+import { INITIAL_SETTINGS_STATE, type SiteSettingsActionState } from '../actions/site-action-states';
 import { siteSettingsLogoUrl, type SiteSettings } from '../domain/site-settings';
+
+const UPLOAD_ERROR = 'No se pudo enviar el formulario. Comprueba que el logo sea PNG, JPEG o WebP de hasta 5 MB e inténtalo de nuevo.';
+
+function isRedirectError(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    typeof (error as Error & { digest?: unknown }).digest === 'string' &&
+    (error as Error & { digest: string }).digest.startsWith('NEXT_REDIRECT')
+  );
+}
+
+async function submitWithUploadGuard(
+  previous: SiteSettingsActionState,
+  formData: FormData,
+): Promise<SiteSettingsActionState> {
+  try {
+    return await updateSiteSettingsAction(previous, formData);
+  } catch (error) {
+    if (isRedirectError(error)) throw error;
+    const message = error instanceof Error ? error.message : '';
+    if (message.includes('Body exceeded') || message.includes('413')) {
+      return { error: IMAGE_TOO_LARGE_ERROR, success: null };
+    }
+    return { error: UPLOAD_ERROR, success: null };
+  }
+}
 
 export function SiteSettingsForm({ settings }: { settings: SiteSettings }) {
   const [state, action, pending] = useActionState(
-    updateSiteSettingsAction,
+    submitWithUploadGuard,
     INITIAL_SETTINGS_STATE,
   );
   const [preview, setPreview] = useState<string | null>(null);

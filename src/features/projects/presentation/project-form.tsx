@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { InputField } from '@/components/ui/input-field';
-import { validateImageFileForUpload, validateImageFormData } from '@/lib/upload-limits';
+import { validateImageFileForUpload, validateImageFormData, IMAGE_TOO_LARGE_ERROR } from '@/lib/upload-limits';
 import { startTransition, useActionState, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   createProjectAction,
@@ -13,6 +13,33 @@ import {
 import { projectCoverUrl, type Project } from '../domain/project';
 
 const INITIAL: ProjectActionState = { error: null, success: null };
+
+const UPLOAD_ERROR = 'No se pudo enviar el formulario. Comprueba que la portada sea PNG, JPEG o WebP de hasta 5 MB e inténtalo de nuevo.';
+
+function isRedirectError(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    typeof (error as Error & { digest?: unknown }).digest === 'string' &&
+    (error as Error & { digest: string }).digest.startsWith('NEXT_REDIRECT')
+  );
+}
+
+async function submitWithUploadGuard(
+  previous: ProjectActionState,
+  formData: FormData,
+  action: (prev: ProjectActionState, fd: FormData) => Promise<ProjectActionState>,
+): Promise<ProjectActionState> {
+  try {
+    return await action(previous, formData);
+  } catch (error) {
+    if (isRedirectError(error)) throw error;
+    const message = error instanceof Error ? error.message : '';
+    if (message.includes('Body exceeded') || message.includes('413')) {
+      return { error: IMAGE_TOO_LARGE_ERROR, success: null };
+    }
+    return { error: UPLOAD_ERROR, success: null };
+  }
+}
 
 export function ProjectForm({
   project,
@@ -25,8 +52,9 @@ export function ProjectForm({
   allowedSedeIds: readonly string[];
   currency: string;
 }) {
+  const baseAction = project ? updateProjectAction : createProjectAction;
   const [state, action, pending] = useActionState(
-    project ? updateProjectAction : createProjectAction,
+    (prev: ProjectActionState, fd: FormData) => submitWithUploadGuard(prev, fd, baseAction),
     INITIAL,
   );
   const [preview, setPreview] = useState<string | null>(null);

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { InputField } from '@/components/ui/input-field';
 import { SectionHeader } from '@/components/ui/section-header';
-import { startTransition, useActionState, useEffect, useRef, type FormEvent } from 'react';
+import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   createItemAction,
   toggleItemAction,
@@ -129,8 +129,13 @@ export function ChecklistPanel({
   canEdit: boolean;
 }) {
   const [state, addAction, pending] = useActionState(createItemAction, INITIAL);
+  const [handledSuccess, setHandledSuccess] = useState<string | null>(null);
   const addFormRef = useRef<HTMLFormElement>(null);
   const progress = calculateProgress(items);
+
+  if (state.success !== handledSuccess) {
+    setHandledSuccess(state.success);
+  }
 
   useEffect(() => {
     if (state.success) addFormRef.current?.reset();

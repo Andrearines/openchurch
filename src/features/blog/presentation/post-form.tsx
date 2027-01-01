@@ -3,16 +3,44 @@
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { InputField } from '@/components/ui/input-field';
-import { validateImageFileForUpload, validateImageFormData } from '@/lib/upload-limits';
+import { validateImageFileForUpload, validateImageFormData, IMAGE_TOO_LARGE_ERROR } from '@/lib/upload-limits';
 import { startTransition, useActionState, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { createPostAction, updatePostAction, type PostActionState } from '../actions/post-actions';
 import { postCoverUrl, type Post } from '../domain/post';
 
 const INITIAL_STATE: PostActionState = { error: null, success: null };
 
+const UPLOAD_ERROR = `No se pudo enviar el formulario. Comprueba que la portada sea PNG, JPEG o WebP de hasta 5 MB e inténtalo de nuevo.`;
+
+function isRedirectError(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    typeof (error as Error & { digest?: unknown }).digest === 'string' &&
+    (error as Error & { digest: string }).digest.startsWith('NEXT_REDIRECT')
+  );
+}
+
+async function submitWithUploadGuard(
+  previous: PostActionState,
+  formData: FormData,
+  action: (prev: PostActionState, fd: FormData) => Promise<PostActionState>,
+): Promise<PostActionState> {
+  try {
+    return await action(previous, formData);
+  } catch (error) {
+    if (isRedirectError(error)) throw error;
+    const message = error instanceof Error ? error.message : '';
+    if (message.includes('Body exceeded') || message.includes('413')) {
+      return { error: IMAGE_TOO_LARGE_ERROR, success: null };
+    }
+    return { error: UPLOAD_ERROR, success: null };
+  }
+}
+
 export function PostForm({ post }: { post?: Post }) {
+  const baseAction = post ? updatePostAction : createPostAction;
   const [state, action, pending] = useActionState(
-    post ? updatePostAction : createPostAction,
+    (prev: PostActionState, fd: FormData) => submitWithUploadGuard(prev, fd, baseAction),
     INITIAL_STATE,
   );
   const [preview, setPreview] = useState<string | null>(null);

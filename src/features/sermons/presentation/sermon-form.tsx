@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { InputField } from '@/components/ui/input-field';
-import { validateImageFileForUpload, validateImageFormData } from '@/lib/upload-limits';
+import { validateImageFileForUpload, validateImageFormData, IMAGE_TOO_LARGE_ERROR } from '@/lib/upload-limits';
 import { startTransition, useActionState, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   createSermonAction,
@@ -14,6 +14,33 @@ import { validateAudioMetadata } from '../domain/audio';
 import { sermonCoverUrl, type Sermon, type SermonAudioRef } from '../domain/sermon';
 
 const INITIAL_STATE: SermonActionState = { error: null, success: null };
+
+const UPLOAD_ERROR = 'No se pudo enviar el formulario. Comprueba que la portada sea PNG, JPEG o WebP de hasta 5 MB e inténtalo de nuevo.';
+
+function isRedirectError(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    typeof (error as Error & { digest?: unknown }).digest === 'string' &&
+    (error as Error & { digest: string }).digest.startsWith('NEXT_REDIRECT')
+  );
+}
+
+async function submitWithUploadGuard(
+  previous: SermonActionState,
+  formData: FormData,
+  action: (prev: SermonActionState, fd: FormData) => Promise<SermonActionState>,
+): Promise<SermonActionState> {
+  try {
+    return await action(previous, formData);
+  } catch (error) {
+    if (isRedirectError(error)) throw error;
+    const message = error instanceof Error ? error.message : '';
+    if (message.includes('Body exceeded') || message.includes('413')) {
+      return { error: IMAGE_TOO_LARGE_ERROR, success: null };
+    }
+    return { error: UPLOAD_ERROR, success: null };
+  }
+}
 
 interface AudioUploadResponse {
   key?: string;
@@ -27,8 +54,9 @@ function formatDate(date: Date): string {
 }
 
 export function SermonForm({ sermon }: { sermon?: Sermon }) {
+  const baseAction = sermon ? updateSermonAction : createSermonAction;
   const [state, action, pending] = useActionState(
-    sermon ? updateSermonAction : createSermonAction,
+    (prev: SermonActionState, fd: FormData) => submitWithUploadGuard(prev, fd, baseAction),
     INITIAL_STATE,
   );
   const [audio, setAudio] = useState<SermonAudioRef | null>(

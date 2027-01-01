@@ -3,12 +3,39 @@
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { InputField } from '@/components/ui/input-field';
-import { validateImageFileForUpload, validateImageFormData } from '@/lib/upload-limits';
+import { validateImageFileForUpload, validateImageFormData, IMAGE_TOO_LARGE_ERROR } from '@/lib/upload-limits';
 import { startTransition, useActionState, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { createEventAction, updateEventAction, type EventActionState } from '../actions/event-actions';
 import { eventCoverUrl, type Event } from '../domain/event';
 
 const INITIAL_STATE: EventActionState = { error: null, success: null };
+
+const UPLOAD_ERROR = 'No se pudo enviar el formulario. Comprueba que la portada sea PNG, JPEG o WebP de hasta 5 MB e inténtalo de nuevo.';
+
+function isRedirectError(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    typeof (error as Error & { digest?: unknown }).digest === 'string' &&
+    (error as Error & { digest: string }).digest.startsWith('NEXT_REDIRECT')
+  );
+}
+
+async function submitWithUploadGuard(
+  previous: EventActionState,
+  formData: FormData,
+  action: (prev: EventActionState, fd: FormData) => Promise<EventActionState>,
+): Promise<EventActionState> {
+  try {
+    return await action(previous, formData);
+  } catch (error) {
+    if (isRedirectError(error)) throw error;
+    const message = error instanceof Error ? error.message : '';
+    if (message.includes('Body exceeded') || message.includes('413')) {
+      return { error: IMAGE_TOO_LARGE_ERROR, success: null };
+    }
+    return { error: UPLOAD_ERROR, success: null };
+  }
+}
 
 function localDateTime(date: Date): string {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
@@ -23,8 +50,9 @@ interface EventFormProps {
 }
 
 export function EventForm({ event, sedes, allowedSedeIds, defaultStart, defaultEnd }: EventFormProps) {
+  const baseAction = event ? updateEventAction : createEventAction;
   const [state, action, pending] = useActionState(
-    event ? updateEventAction : createEventAction,
+    (prev: EventActionState, fd: FormData) => submitWithUploadGuard(prev, fd, baseAction),
     INITIAL_STATE,
   );
   const [preview, setPreview] = useState<string | null>(null);
