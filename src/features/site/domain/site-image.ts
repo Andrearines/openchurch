@@ -24,9 +24,18 @@ export const SITE_IMAGE_SLOT_CATALOG: readonly SiteImageSlotInfo[] = [
   { slot: 'giving', label: 'Ofrendar', description: 'El marco de las páginas de ofrendas.' },
 ];
 
-export const MAX_SITE_IMAGE_BYTES = 2 * 1024 * 1024;
+import {
+  ALLOWED_IMAGE_MIMES,
+  IMAGE_EMPTY_ERROR,
+  IMAGE_FORMAT_ERROR,
+  IMAGE_SVG_ERROR,
+  IMAGE_TOO_LARGE_ERROR,
+  MAX_IMAGE_BYTES,
+} from '@/lib/upload-limits';
 
-export const ALLOWED_SITE_IMAGE_MIMES = ['image/png', 'image/jpeg', 'image/webp'] as const;
+export const MAX_SITE_IMAGE_BYTES = MAX_IMAGE_BYTES;
+
+export const ALLOWED_SITE_IMAGE_MIMES = ALLOWED_IMAGE_MIMES;
 
 export interface SiteImageFile {
   fileName: string;
@@ -203,14 +212,10 @@ function matchesImageMime(bytes: Uint8Array, mime: string): boolean {
 
 export function validateSiteImageFile(file: SiteImageFile | null): string | null {
   if (!file) return 'Selecciona una imagen PNG, JPEG o WebP.';
-  if (file.mime === 'image/svg+xml') {
-    return 'Los SVG no son compatibles. Sube un PNG, JPEG o WebP.';
-  }
-  if (!ALLOWED_SITE_IMAGE_MIMES.some((mime) => mime === file.mime)) {
-    return 'Formato no admitido. Usa PNG, JPEG o WebP.';
-  }
-  if (file.size <= 0) return 'El archivo está vacío.';
-  if (file.size > MAX_SITE_IMAGE_BYTES) return 'La imagen no puede superar 2 MB.';
+  if (file.mime === 'image/svg+xml') return IMAGE_SVG_ERROR;
+  if (!ALLOWED_SITE_IMAGE_MIMES.some((mime) => mime === file.mime)) return IMAGE_FORMAT_ERROR;
+  if (file.size <= 0) return IMAGE_EMPTY_ERROR;
+  if (file.size > MAX_SITE_IMAGE_BYTES) return IMAGE_TOO_LARGE_ERROR;
   if (file.bytes.byteLength !== file.size) {
     return 'El archivo llegó incompleto. Vuelve a intentarlo.';
   }

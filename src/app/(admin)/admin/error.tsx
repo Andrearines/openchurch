@@ -17,6 +17,7 @@ export default function AdminError({ error, retry }: AdminErrorProps) {
       title="No pudimos mostrar esta sección del panel"
       description="Tu sesión sigue activa. Puedes reintentar la carga o volver al panel de control."
       note="Si estabas guardando, comprueba el registro antes de volver a enviarlo."
+      showTechnicalDetail
     />
   );
 }

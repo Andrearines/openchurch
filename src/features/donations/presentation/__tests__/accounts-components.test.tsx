@@ -124,3 +124,41 @@ describe('componentes de cuentas bancarias', () => {
     expect(accountInput.accountNumber).toBeTruthy();
   });
 });
+
+describe('BankAccountForm · conservación y limpieza', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    actions.create.mockResolvedValue({ error: null, success: null });
+  });
+
+  it('conserva los datos escritos cuando la acción devuelve error', async () => {
+    actions.create.mockResolvedValue({
+      error: 'El número de cuenta ya está registrado.',
+      success: null,
+    });
+    render(<BankAccountForm sedeId="sede-1" />);
+    fireEvent.change(screen.getByLabelText('Banco'), { target: { value: 'Banco Nuevo' } });
+    fireEvent.change(screen.getByLabelText('Número de cuenta'), {
+      target: { value: '1234-5678' },
+    });
+    fireEvent.submit(screen.getByRole('button', { name: 'Añadir cuenta' }).closest('form')!);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('ya está registrado');
+    expect(screen.getByLabelText('Banco')).toHaveValue('Banco Nuevo');
+    expect(screen.getByLabelText('Número de cuenta')).toHaveValue('1234-5678');
+  });
+
+  it('limpia el formulario solo después de crear la cuenta', async () => {
+    actions.create.mockResolvedValue({ error: null, success: 'Cuenta añadida.' });
+    render(<BankAccountForm sedeId="sede-1" />);
+    fireEvent.change(screen.getByLabelText('Banco'), { target: { value: 'Banco Nuevo' } });
+    fireEvent.change(screen.getByLabelText('Número de cuenta'), {
+      target: { value: '1234-5678' },
+    });
+    fireEvent.submit(screen.getByRole('button', { name: 'Añadir cuenta' }).closest('form')!);
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Cuenta añadida.');
+    expect(screen.getByLabelText('Banco')).toHaveValue('');
+    expect(screen.getByLabelText('Número de cuenta')).toHaveValue('');
+  });
+});

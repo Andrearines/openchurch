@@ -1,7 +1,8 @@
 'use client';
 
 import { CURRENCIES } from '@/features/setup/domain/install-input';
-import { useActionState, useEffect, useState } from 'react';
+import { validateImageFileForUpload, validateImageFormData } from '@/lib/upload-limits';
+import { startTransition, useActionState, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { FormSection } from '@/components/ui/form-section';
 import { InputField } from '@/components/ui/input-field';
@@ -15,6 +16,9 @@ export function SiteSettingsForm({ settings }: { settings: SiteSettings }) {
     INITIAL_SETTINGS_STATE,
   );
   const [preview, setPreview] = useState<string | null>(null);
+  const [logoError, setLogoError] = useState<string | null>(null);
+  const [handledSuccess, setHandledSuccess] = useState<string | null>(null);
+  const logoInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(
     () => () => {
@@ -23,12 +27,50 @@ export function SiteSettingsForm({ settings }: { settings: SiteSettings }) {
     [preview],
   );
 
+  if (state.success !== handledSuccess) {
+    setHandledSuccess(state.success);
+    if (state.success) {
+      setPreview(null);
+      setLogoError(null);
+    }
+  }
+
+  useEffect(() => {
+    if (state.success && logoInputRef.current) logoInputRef.current.value = '';
+  }, [state.success]);
+
+  function selectLogo(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0] ?? null;
+    if (preview) URL.revokeObjectURL(preview);
+    const error = validateImageFileForUpload(file);
+    if (error) {
+      setLogoError(error);
+      setPreview(null);
+      return;
+    }
+    setLogoError(null);
+    setPreview(file ? URL.createObjectURL(file) : null);
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    const formData = new FormData(event.currentTarget);
+    const error = validateImageFormData(formData, 'logo') ?? logoError;
+    if (error) {
+      setLogoError(error);
+      return;
+    }
+    setLogoError(null);
+    startTransition(() => action(formData));
+  }
+
   return (
     <FormSection
       title="Configuración global del sitio público"
       description="Nombre, correo, teléfono, moneda, zona horaria y logo de toda la iglesia. Son globales: cada sede puede personalizar sus propios textos e imágenes, pero el logo, la moneda y la zona horaria solo se cambian aquí."
     >
-      <form action={action} className="flex min-w-0 flex-col gap-gutter-md">
+      <form onSubmit={handleSubmit} className="flex min-w-0 flex-col gap-gutter-md">
         <div className="grid min-w-0 gap-gutter-md sm:grid-cols-2">
           <InputField
             label="Nombre de la iglesia"
@@ -74,19 +116,24 @@ export function SiteSettingsForm({ settings }: { settings: SiteSettings }) {
 
         <div className="flex min-w-0 flex-col gap-gutter-sm">
           <label htmlFor="logo" className="text-label-md text-ink">
-            Logo (PNG, JPEG o WebP de hasta 2 MB)
+            Logo (PNG, JPEG o WebP de hasta 5 MB)
           </label>
           <input
+            ref={logoInputRef}
             id="logo"
             name="logo"
             type="file"
             accept="image/png,image/jpeg,image/webp"
-            onChange={(event) => {
-              const file = event.currentTarget.files?.[0];
-              setPreview(file ? URL.createObjectURL(file) : null);
-            }}
-            className="min-w-0 rounded border border-line bg-surface-2 px-3.5 py-2.5 text-body-md text-ink file:mr-3 file:rounded file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-on-primary"
+            onChange={selectLogo}
+            aria-invalid={logoError ? true : undefined}
+            aria-describedby={logoError ? 'logo-error' : undefined}
+            className={`min-w-0 rounded border border-line bg-surface-2 px-3.5 py-2.5 text-body-md text-ink file:mr-3 file:rounded file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-on-primary ${logoError ? 'border-danger' : ''}`}
           />
+          {logoError ? (
+            <p id="logo-error" role="alert" className="text-body-sm text-danger">
+              {logoError}
+            </p>
+          ) : null}
           <div className="flex min-w-0 flex-wrap items-center gap-gutter-md">
             {siteSettingsLogoUrl(settings) ? (
               // eslint-disable-next-line @next/next/no-img-element

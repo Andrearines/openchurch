@@ -31,7 +31,11 @@ describe('AdminError (src/app/(admin)/admin/error.tsx)', () => {
         'Si estabas guardando, comprueba el registro antes de volver a enviarlo.',
       ),
     ).toBeVisible();
-    expect(document.body.textContent).not.toContain('secreto admin');
+    const summary = screen.getByText('Detalle técnico');
+    expect(summary.closest('details')).not.toBeNull();
+    fireEvent.click(summary);
+    expect(summary).toBeVisible();
+    expect(screen.getByText('secreto admin SQL')).toBeVisible();
     expect(document.body.textContent).not.toMatch(/se guardó|se deshizo/i);
     expect(container.querySelector('main')).toBeNull();
     expect(screen.queryByRole('navigation')).toBeNull();

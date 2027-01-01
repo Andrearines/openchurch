@@ -89,10 +89,15 @@ describe('SedeSiteSettingsForm', () => {
       success: null,
     });
     render(<SedeSiteSettingsForm settings={settings} sedeName="Templo Principal" />);
+    fireEvent.change(screen.getByLabelText('Nombre visible del sitio (opcional)'), {
+      target: { value: 'Nombre conservado' },
+    });
 
     fireEvent.submit(screen.getByRole('button', { name: 'Guardar cambios' }).closest('form')!);
 
     expect(await screen.findByRole('alert')).toHaveTextContent('correo de contacto válido');
-    expect(screen.getByLabelText('Nombre visible del sitio (opcional)')).toBeVisible();
+    expect(screen.getByLabelText('Nombre visible del sitio (opcional)')).toHaveValue(
+      'Nombre conservado',
+    );
   });
 });

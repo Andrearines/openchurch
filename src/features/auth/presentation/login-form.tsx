@@ -1,7 +1,7 @@
 'use client';
 
 import { Church } from 'lucide-react';
-import { useActionState } from 'react';
+import { startTransition, useActionState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { InputField } from '@/components/ui/input-field';
@@ -12,6 +12,12 @@ const INITIAL_STATE: LoginActionState = { error: null };
 
 export function LoginForm() {
   const [state, action, pending] = useActionState(signInAction, INITIAL_STATE);
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    startTransition(() => action(new FormData(event.currentTarget)));
+  }
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-gutter-md py-gutter-xl">
@@ -30,7 +36,7 @@ export function LoginForm() {
             </p>
           </div>
 
-          <form action={action} className="flex flex-col gap-gutter-md">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md">
             <InputField
               label="Correo electrónico"
               name="email"

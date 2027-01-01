@@ -2,7 +2,7 @@
 
 import { Trash2 } from 'lucide-react';
 import { UserAvatar } from '@/components/ui/user-avatar';
-import { useActionState, useEffect, useRef, useState, useTransition } from 'react';
+import { startTransition, useActionState, useEffect, useRef, useState, useTransition, type FormEvent } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -43,6 +43,12 @@ function RoleRow({
   const [state, action, pending] = useActionState(updateUserRoleAction, INITIAL_ROLE_STATE);
   const locked = user.isSuperadmin || user.role === 'SUPERADMIN';
 
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    startTransition(() => action(new FormData(event.currentTarget)));
+  }
+
   return (
     <Card className="flex min-w-0 flex-wrap items-center justify-between gap-gutter-md overflow-hidden p-gutter-md">
       <div className="flex min-w-0 flex-1 items-center gap-gutter-md">
@@ -56,7 +62,7 @@ function RoleRow({
         {locked ? (
           <Badge tone="primary">Superadministrador</Badge>
         ) : canManage ? (
-          <form action={action} className="flex min-w-0 flex-wrap items-center gap-gutter-sm">
+          <form onSubmit={handleSubmit} className="flex min-w-0 flex-wrap items-center gap-gutter-sm">
             <input type="hidden" name="userId" value={user.id} />
             <select
               name="role"

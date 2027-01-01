@@ -3,15 +3,24 @@
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { InputField } from '@/components/ui/input-field';
-import { useActionState, useEffect, useState } from 'react';
+import { validateImageFileForUpload, validateImageFormData } from '@/lib/upload-limits';
+import { startTransition, useActionState, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   createSermonAction,
   updateSermonAction,
   type SermonActionState,
 } from '../actions/sermon-actions';
+import { validateAudioMetadata } from '../domain/audio';
 import { sermonCoverUrl, type Sermon, type SermonAudioRef } from '../domain/sermon';
 
 const INITIAL_STATE: SermonActionState = { error: null, success: null };
+
+interface AudioUploadResponse {
+  key?: string;
+  mime?: string;
+  size?: number;
+  error?: string;
+}
 
 function formatDate(date: Date): string {
   return date.toISOString().slice(0, 10);
@@ -31,6 +40,9 @@ export function SermonForm({ sermon }: { sermon?: Sermon }) {
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [coverError, setCoverError] = useState<string | null>(null);
+  const [handledSuccess, setHandledSuccess] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(
     () => () => {
@@ -39,24 +51,76 @@ export function SermonForm({ sermon }: { sermon?: Sermon }) {
     [preview],
   );
 
+  if (state.success !== handledSuccess) {
+    setHandledSuccess(state.success);
+    if (!sermon && state.success) {
+      setAudio(null);
+      setAudioName(null);
+      setPreview(null);
+      setCoverError(null);
+      setUploadError(null);
+    }
+  }
+
+  useEffect(() => {
+    if (!sermon && state.success) formRef.current?.reset();
+  }, [sermon, state.success]);
+
+  function selectCover(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0] ?? null;
+    if (preview) URL.revokeObjectURL(preview);
+    const error = validateImageFileForUpload(file);
+    if (error) {
+      setCoverError(error);
+      setPreview(null);
+      return;
+    }
+    setCoverError(null);
+    setPreview(file ? URL.createObjectURL(file) : null);
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending || uploading) return;
+    const formData = new FormData(event.currentTarget);
+    const error = validateImageFormData(formData, 'cover') ?? coverError;
+    if (error) {
+      setCoverError(error);
+      return;
+    }
+    setCoverError(null);
+    startTransition(() => action(formData));
+  }
+
   async function uploadAudio(file: File) {
+    const metadataError = validateAudioMetadata({ name: file.name, type: file.type, size: file.size });
+    if (metadataError) {
+      setUploadError(metadataError);
+      return;
+    }
     setUploading(true);
     setUploadError(null);
     try {
       const data = new FormData();
       data.set('audio', file);
       const response = await fetch('/api/uploads/audio', { method: 'POST', body: data });
-      const result: { key?: string; mime?: string; size?: number; error?: string } =
-        await response.json();
-      if (!response.ok || !result.key || !result.mime || result.size === undefined) {
-        setAudio(null);
-        setUploadError(result.error ?? 'No se pudo subir el audio.');
+      let result: AudioUploadResponse | null = null;
+      try {
+        result = (await response.json()) as AudioUploadResponse;
+      } catch {
+        result = null;
+      }
+      if (!response.ok || !result?.key || !result.mime || result.size === undefined) {
+        const fallback =
+          response.status === 413
+            ? 'El audio es demasiado grande para el servidor.'
+            : 'No se pudo subir el audio.';
+        setUploadError(result?.error ?? fallback);
         return;
       }
       setAudio({ key: result.key, mime: result.mime, size: result.size });
       setAudioName(`${file.name} · ${(file.size / 1024 / 1024).toFixed(1)} MB`);
     } catch {
-      setAudio(null);
       setUploadError('No se pudo subir el audio. Inténtalo de nuevo.');
     } finally {
       setUploading(false);
@@ -65,7 +129,7 @@ export function SermonForm({ sermon }: { sermon?: Sermon }) {
 
   return (
     <Card className="min-w-0 overflow-hidden p-gutter-lg">
-      <form action={action} className="flex min-w-0 flex-col gap-gutter-md">
+      <form ref={formRef} onSubmit={handleSubmit} className="flex min-w-0 flex-col gap-gutter-md">
         {sermon ? <input type="hidden" name="sermonId" value={sermon.id} /> : null}
         <input type="hidden" name="audioKey" value={audio?.key ?? ''} />
         <input type="hidden" name="audioMime" value={audio?.mime ?? ''} />
@@ -124,7 +188,7 @@ export function SermonForm({ sermon }: { sermon?: Sermon }) {
 
         <div className="flex min-w-0 flex-col gap-gutter-sm">
           <label htmlFor="sermon-audio" className="text-label-md text-ink">
-            Audio (MP3, M4A, WAV o WebM de hasta 100 MB)
+            Audio (MP3, M4A, WAV o WebM)
           </label>
           <input
             id="sermon-audio"
@@ -151,19 +215,23 @@ export function SermonForm({ sermon }: { sermon?: Sermon }) {
 
         <div className="flex min-w-0 flex-col gap-gutter-sm">
           <label htmlFor="sermon-cover" className="text-label-md text-ink">
-            Portada opcional (PNG, JPEG o WebP de hasta 2 MB)
+            Portada opcional (PNG, JPEG o WebP de hasta 5 MB)
           </label>
           <input
             id="sermon-cover"
             name="cover"
             type="file"
             accept="image/png,image/jpeg,image/webp"
-            onChange={(event) => {
-              const file = event.currentTarget.files?.[0];
-              setPreview(file ? URL.createObjectURL(file) : null);
-            }}
-            className="min-w-0 rounded border border-line bg-surface-2 px-3.5 py-2.5 text-body-md text-ink file:mr-3 file:rounded file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-on-primary"
+            onChange={selectCover}
+            aria-invalid={coverError ? true : undefined}
+            aria-describedby={coverError ? 'sermon-cover-error' : undefined}
+            className={`min-w-0 rounded border border-line bg-surface-2 px-3.5 py-2.5 text-body-md text-ink file:mr-3 file:rounded file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-on-primary ${coverError ? 'border-danger' : ''}`}
           />
+          {coverError ? (
+            <p id="sermon-cover-error" role="alert" className="text-body-sm text-danger">
+              {coverError}
+            </p>
+          ) : null}
           <div className="flex min-w-0 flex-wrap items-center gap-gutter-md">
             {sermon && sermonCoverUrl(sermon) ? (
               // eslint-disable-next-line @next/next/no-img-element

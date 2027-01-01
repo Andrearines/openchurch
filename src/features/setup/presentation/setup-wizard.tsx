@@ -2,7 +2,7 @@
 
 import { ArrowLeft, ArrowRight, Church } from 'lucide-react';
 import { AnimatePresence, useReducedMotion } from 'motion/react';
-import { useActionState, useEffect, useRef, useState, type FormEvent } from 'react';
+import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -47,7 +47,7 @@ const STEP_FIELDS: readonly (readonly InstallField[])[] = [
 const INITIAL_STATE: SetupActionState = { errors: {}, message: null };
 
 const UPLOAD_ERROR =
-  'No se pudo enviar el formulario. Comprueba que el logo sea PNG, JPEG o WebP de hasta 2 MB e inténtalo de nuevo.';
+  'No se pudo enviar el formulario. Comprueba que el logo sea PNG, JPEG o WebP de hasta 5 MB e inténtalo de nuevo.';
 
 function stepForField(field: InstallField): number {
   const index = STEP_FIELDS.findIndex((fields) => fields.includes(field));
@@ -163,7 +163,7 @@ export function SetupWizard() {
       if (typeof value === 'string' && !formData.has(field)) formData.set(field, value);
     }
     if (logo) formData.set('logo', logo.file);
-    formAction(formData);
+    startTransition(() => formAction(formData));
   }
 
   function setField<K extends keyof InstallInput>(field: K, value: InstallInput[K]) {

@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { InputField } from '@/components/ui/input-field';
-import { useActionState } from 'react';
+import { startTransition, useActionState, useEffect, useRef, type FormEvent } from 'react';
 import { createAccountAction, updateAccountAction } from '../actions/bank-account-actions';
 import type { AccountActionState } from '../actions/donation-action-states';
 import { accountTypeLabel, type BankAccount } from '../domain/bank-account';
@@ -23,10 +23,21 @@ export function BankAccountForm({
     account ? updateAccountAction : createAccountAction,
     INITIAL,
   );
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    if (!account && state.success) formRef.current?.reset();
+  }, [account, state.success]);
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    startTransition(() => action(new FormData(event.currentTarget)));
+  }
 
   return (
     <Card className="min-w-0 p-gutter-lg">
-      <form action={action} className="flex min-w-0 flex-col gap-gutter-md">
+      <form ref={formRef} onSubmit={handleSubmit} className="flex min-w-0 flex-col gap-gutter-md">
         <input type="hidden" name="sedeId" value={sedeId} />
         {account ? <input type="hidden" name="accountId" value={account.id} /> : null}
         <div className="grid min-w-0 gap-gutter-md sm:grid-cols-2">

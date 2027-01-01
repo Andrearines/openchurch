@@ -1,9 +1,10 @@
 'use client';
 
-import { useActionState } from 'react';
+import { startTransition, useActionState, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { InputField } from '@/components/ui/input-field';
+import { validateImageFileForUpload, validateImageFormData } from '@/lib/upload-limits';
 import { INITIAL_SEDE_STATE } from '../actions/sede-action-state';
 import { createSedeAction, updateSedeAction } from '../actions/sede-actions';
 import type { Sede } from '../domain/sede';
@@ -16,10 +17,41 @@ interface SedeFormProps {
 export function SedeForm({ sede, onDone }: SedeFormProps) {
   const action = sede ? updateSedeAction : createSedeAction;
   const [state, formAction, pending] = useActionState(action, INITIAL_SEDE_STATE);
+  const [logoError, setLogoError] = useState<string | null>(null);
+  const [handledSuccess, setHandledSuccess] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  if (state.success !== handledSuccess) {
+    setHandledSuccess(state.success);
+    if (!sede && state.success) setLogoError(null);
+  }
+
+  useEffect(() => {
+    if (!sede && state.success) formRef.current?.reset();
+  }, [sede, state.success]);
+
+  function selectLogo(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0] ?? null;
+    setLogoError(validateImageFileForUpload(file));
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    const formData = new FormData(event.currentTarget);
+    const error = validateImageFormData(formData, 'logo') ?? logoError;
+    if (error) {
+      setLogoError(error);
+      event.currentTarget.querySelector<HTMLInputElement>('#logo')?.focus();
+      return;
+    }
+    setLogoError(null);
+    startTransition(() => formAction(formData));
+  }
 
   return (
     <Card className="min-w-0 overflow-hidden p-gutter-lg">
-      <form action={formAction} className="flex min-w-0 flex-col gap-gutter-md">
+      <form ref={formRef} onSubmit={handleSubmit} className="flex min-w-0 flex-col gap-gutter-md">
         {sede ? <input type="hidden" name="sedeId" value={sede.id} /> : null}
         <div className="grid min-w-0 gap-gutter-md sm:grid-cols-2">
           <InputField
@@ -77,9 +109,17 @@ export function SedeForm({ sede, onDone }: SedeFormProps) {
             name="logo"
             type="file"
             accept="image/png,image/jpeg,image/webp"
-            className="min-w-0 rounded border border-line bg-surface-2 px-3.5 py-2.5 text-body-md text-ink file:mr-3 file:rounded file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-on-primary"
+            onChange={selectLogo}
+            aria-invalid={logoError ? true : undefined}
+            aria-describedby={logoError ? 'logo-error' : undefined}
+            className={`min-w-0 rounded border border-line bg-surface-2 px-3.5 py-2.5 text-body-md text-ink file:mr-3 file:rounded file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-on-primary ${logoError ? 'border-danger' : ''}`}
           />
-          <p className="text-body-sm text-ink-2">PNG, JPEG o WebP · máximo 2 MB.</p>
+          {logoError ? (
+            <p id="logo-error" role="alert" className="text-body-sm text-danger">
+              {logoError}
+            </p>
+          ) : null}
+          <p className="text-body-sm text-ink-2">PNG, JPEG o WebP · máximo 5 MB.</p>
           {sede?.logoKey ? (
             <label className="flex items-center gap-gutter-sm text-body-sm text-ink-2">
               <input type="checkbox" name="removeLogo" />

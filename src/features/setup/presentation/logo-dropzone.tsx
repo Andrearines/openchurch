@@ -88,7 +88,7 @@ export function LogoDropzone({ value, error, onFile, onClear }: LogoDropzoneProp
             <>
               <UploadCloud size={24} strokeWidth={1.6} className="text-primary" />
               <span className="text-body-sm text-ink">Arrastra el logo aquí o pulsa para elegirlo</span>
-              <span className="text-body-sm text-ink-2">PNG, JPEG o WebP · máximo 2 MB</span>
+              <span className="text-body-sm text-ink-2">PNG, JPEG o WebP · máximo 5 MB</span>
             </>
           )}
         </div>

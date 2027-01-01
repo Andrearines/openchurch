@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MAX_IMAGE_BYTES } from '@/lib/upload-limits';
 import type { SiteImage } from '../../domain/site-image';
 import { SITE_IMAGE_SLOT_CATALOG } from '../../domain/site-image';
 import { SiteImageSlot } from '../site-image-slot';
@@ -81,14 +82,14 @@ describe('SiteImageSlot', () => {
 
   it('muestra el error junto al control sin anunciar un éxito falso', async () => {
     actions.uploadSiteImageAction.mockResolvedValue({
-      error: 'La imagen no puede superar 2 MB.',
+      error: 'La imagen no puede superar 5 MB.',
       success: null,
     });
     render(<SiteImageSlot slot={hero} images={[]} />);
 
     submit(screen.getByRole('button', { name: 'Añadir imagen' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('2 MB');
+    expect(await screen.findByRole('alert')).toHaveTextContent('5 MB');
     expect(screen.queryByRole('status')).toBeNull();
   });
 
@@ -196,5 +197,61 @@ describe('SiteImageSlot', () => {
 
     expect(screen.getByText(/Todavía no hay imágenes en esta galería/)).toBeVisible();
     expect(screen.getByText(note)).toBeVisible();
+  });
+});
+
+describe('SiteImageSlot · validación y conservación', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    for (const action of Object.values(actions)) {
+      action.mockResolvedValue({ error: null, success: null });
+    }
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: vi.fn(() => 'blob:vista-previa'),
+    });
+    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() });
+  });
+
+  it('rechaza en línea una imagen mayor a 5 MB sin enviar la acción', () => {
+    render(<SiteImageSlot slot={hero} images={[]} />);
+    const input = screen.getByLabelText(/Imagen para Inicio/);
+    fireEvent.change(input, {
+      target: {
+        files: [
+          new File([new Uint8Array(MAX_IMAGE_BYTES + 1)], 'grande.png', { type: 'image/png' }),
+        ],
+      },
+    });
+    submit(screen.getByRole('button', { name: 'Añadir imagen' }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent('La imagen no puede superar 5 MB.');
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(actions.uploadSiteImageAction).not.toHaveBeenCalled();
+  });
+
+  it('conserva el alt escrito y la vista previa cuando la acción devuelve error', async () => {
+    actions.uploadSiteImageAction.mockResolvedValue({
+      error: 'No se pudo subir la imagen.',
+      success: null,
+    });
+    render(<SiteImageSlot slot={hero} images={[]} />);
+    const input = screen.getByLabelText(/Imagen para Inicio/);
+    fireEvent.change(input, {
+      target: { files: [new File([new Uint8Array([1])], 'ok.png', { type: 'image/png' })] },
+    });
+    fireEvent.change(screen.getByLabelText('Descripción de la imagen para Inicio'), {
+      target: { value: 'Comunidad reunida' },
+    });
+    submit(screen.getByRole('button', { name: 'Añadir imagen' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo subir la imagen.');
+    expect(screen.getByLabelText('Descripción de la imagen para Inicio')).toHaveValue(
+      'Comunidad reunida',
+    );
+    expect(screen.getByAltText('Vista previa para Inicio')).toHaveAttribute(
+      'src',
+      'blob:vista-previa',
+    );
   });
 });

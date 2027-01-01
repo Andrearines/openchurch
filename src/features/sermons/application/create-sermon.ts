@@ -10,7 +10,6 @@ import {
   type SermonAudioRef,
   type SermonInput,
 } from '../domain/sermon';
-import { MAX_AUDIO_BYTES } from '../domain/audio';
 
 export type SermonResult =
   | { status: 'ok'; sermon: Sermon }
@@ -34,8 +33,7 @@ export function isValidAudioRef(ref: SermonAudioRef): boolean {
   return (
     AUDIO_KEY.test(ref.key) &&
     AUDIO_MIMES.includes(ref.mime) &&
-    ref.size > 0 &&
-    ref.size <= MAX_AUDIO_BYTES
+    ref.size > 0
   );
 }
 

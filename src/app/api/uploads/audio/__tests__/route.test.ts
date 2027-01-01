@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SessionUser } from '@/features/auth/domain/session';
 import { executableBytes, mp3Bytes } from '@/features/sermons/__tests__/fixtures';
 import { sedeAdmin } from '@/features/users/__tests__/fixtures';
-import { MAX_AUDIO_BYTES } from '@/features/sermons/domain/audio';
 
 const state = vi.hoisted(() => ({
   user: null as SessionUser | null,
@@ -82,13 +81,15 @@ describe('POST /api/uploads/audio', () => {
     expect(state.put).not.toHaveBeenCalled();
   });
 
-  it('rechaza antes de subir un archivo mayor a 100 MB', async () => {
+  it('acepta audios mayores a 100 MB sin límite de tamaño', async () => {
     const file = new File([mp3Bytes()], 'grande.mp3', { type: 'audio/mpeg' });
-    Object.defineProperty(file, 'size', { value: MAX_AUDIO_BYTES + 1 });
+    const hugeSize = 200 * 1024 * 1024;
+    Object.defineProperty(file, 'size', { value: hugeSize });
 
     const response = await POST(request(file));
 
-    expect(response.status).toBe(400);
-    expect(state.put).not.toHaveBeenCalled();
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({ mime: 'audio/mpeg', size: hugeSize });
+    expect(state.put).toHaveBeenCalled();
   });
 });

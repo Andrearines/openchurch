@@ -103,7 +103,7 @@ describe('uploadSiteImage', () => {
       /Formato no admitido/,
     ],
     ['MIME no admitido', input({ file: file({ mime: 'image/gif' }) }), /Formato no admitido/],
-    ['más de 2 MB', input({ file: file({ size: MAX_SITE_IMAGE_BYTES + 1 }) }), /2 MB/],
+    ['más de 5 MB', input({ file: file({ size: MAX_SITE_IMAGE_BYTES + 1 }) }), /5 MB/],
     ['slot desconocido', input({ slot: 'inventado' }), /galería no existe/],
     ['alt vacío', input({ alt: '   ' }), /Describe la imagen/],
   ])('rechaza %s sin escribir en BD ni RustFS', async (_name, invalid, error) => {

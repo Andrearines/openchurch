@@ -36,10 +36,10 @@ describe('SetupWizard · errores de carga', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Instalar OpenChurch' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(/logo.*2 MB/i);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/logo.*5 MB/i);
   });
 
-  it('rechaza en el selector un logo mayor a 2 MB y un SVG antes de enviarlo', async () => {
+  it('rechaza en el selector un logo mayor a 5 MB y un SVG antes de enviarlo', async () => {
     action.setupAction.mockResolvedValue({ errors: {}, message: null });
     render(createElement(SetupWizard));
     await goNext(HEADINGS[1]);
@@ -50,7 +50,7 @@ describe('SetupWizard · errores de carga', () => {
         files: [new File([new Uint8Array(MAX_LOGO_BYTES + 1)], 'grande.png', { type: 'image/png' })],
       },
     });
-    expect(await screen.findByRole('alert')).toHaveTextContent(/2 MB/);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/5 MB/);
     expect(logoInput.value).toBe('');
 
     fireEvent.change(logoInput, {

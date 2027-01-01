@@ -32,6 +32,7 @@ describe('GlobalError (src/app/global-error.tsx)', () => {
     expect(html).not.toContain('toast-viewport');
     expect(html).not.toContain('MotionProvider');
     expect(html).not.toContain('ToastProvider');
+    expect(html).not.toContain('Detalle técnico');
 
     const source = readFileSync('src/app/global-error.tsx', 'utf8');
     expect(source).toContain("'use client'");

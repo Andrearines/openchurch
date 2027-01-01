@@ -163,7 +163,7 @@ describe('galerías ordenadas', () => {
 });
 
 describe('validación de imagen y alt', () => {
-  it('acepta PNG, JPEG y WebP de hasta 2 MB', () => {
+  it('acepta PNG, JPEG y WebP de hasta 5 MB', () => {
     for (const mime of ALLOWED_SITE_IMAGE_MIMES) {
       expect(validateSiteImageFile(file({ mime }))).toBeNull();
     }
@@ -175,7 +175,7 @@ describe('validación de imagen y alt', () => {
     ['archivo vacío', file({ size: 0 }), /está vacío/],
     ['SVG', file({ mime: 'image/svg+xml' }), /SVG no son compatibles/],
     ['MIME no admitido', file({ mime: 'application/pdf' }), /Formato no admitido/],
-    ['más de 2 MB', file({ size: MAX_SITE_IMAGE_BYTES + 1 }), /no puede superar 2 MB/],
+    ['más de 5 MB', file({ size: MAX_SITE_IMAGE_BYTES + 1 }), /no puede superar 5 MB/],
     ['bytes incompletos', file({ size: 8, bytes: new Uint8Array(3) }), /incompleto/],
   ])('rechaza %s', (_name, input, error) => {
     expect(validateSiteImageFile(input)).toMatch(error);

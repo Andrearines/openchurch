@@ -59,6 +59,8 @@ describe('DonationForm', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('El monto debe ser mayor a cero.');
     expect(screen.getByRole('button', { name: 'Registrar mi ofrenda' })).toBeVisible();
+    expect(screen.getByLabelText('Tu nombre')).toHaveValue('María Ruiz');
+    expect(screen.getByLabelText(/Monto en/)).toHaveValue('25.50');
   });
 
   it('agradace sin decir "pago realizado" y oculta el formulario', async () => {
