@@ -1,7 +1,15 @@
 'use client';
 
 import { Trash2 } from 'lucide-react';
-import { useActionState, useEffect, useRef, useState, useTransition } from 'react';
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+  type FormEvent,
+} from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { UserAvatar } from '@/components/ui/user-avatar';
@@ -53,6 +61,7 @@ export function UsersPanel({ sedes, invitations, canInvite }: UsersPanelProps) {
   const [deleteSuccess, setDeleteSuccess] = useState<string | null>(null);
   const [deletePending, startDelete] = useTransition();
   const deleteFeedbackRef = useRef<HTMLParagraphElement>(null);
+  const inviteFormRef = useRef<HTMLFormElement>(null);
 
   if (invitations !== syncedInvitations) {
     setSyncedInvitations(invitations);
@@ -62,6 +71,17 @@ export function UsersPanel({ sedes, invitations, canInvite }: UsersPanelProps) {
   useEffect(() => {
     if (deleteError || deleteSuccess) deleteFeedbackRef.current?.focus();
   }, [deleteError, deleteSuccess]);
+
+  useEffect(() => {
+    if (state.link && !state.error) inviteFormRef.current?.reset();
+  }, [state.link, state.error]);
+
+  function submitInvite(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    const formData = new FormData(event.currentTarget);
+    startTransition(() => action(formData));
+  }
 
   const visibleInvitations = invitations.filter((invitation) => !removedIds.has(invitation.id));
 
@@ -114,7 +134,7 @@ export function UsersPanel({ sedes, invitations, canInvite }: UsersPanelProps) {
             description="Sin registro público: comparte el enlace o envíalo por correo si configuraste el correo."
           />
           <Card className="min-w-0 overflow-hidden p-gutter-lg">
-            <form action={action} id="invitar-usuario" className="flex min-w-0 flex-col gap-gutter-md">
+            <form ref={inviteFormRef} onSubmit={submitInvite} id="invitar-usuario" className="flex min-w-0 flex-col gap-gutter-md">
               <InputField
                 label="Nombre de la persona"
                 name="name"

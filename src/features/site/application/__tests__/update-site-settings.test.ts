@@ -47,7 +47,7 @@ describe('updateSiteSettings', () => {
     expect(storage.objects.has(result.settings.logoKey!)).toBe(true);
   });
 
-  it('rechaza SVG y mayores a 2 MB sin subir nada', async () => {
+  it('rechaza SVG y mayores a 5 MB sin subir nada', async () => {
     const { repository } = makeSettingsRepository();
     const update = vi.fn(repository.update);
     repository.update = update;
@@ -57,7 +57,7 @@ describe('updateSiteSettings', () => {
       settings: repository,
       storage,
     });
-    const big = await updateSiteSettings(superadmin, settingsInput, logo('image/png', 2 * 1024 * 1024 + 1), {
+    const big = await updateSiteSettings(superadmin, settingsInput, logo('image/png', 5 * 1024 * 1024 + 1), {
       settings: repository,
       storage,
     });

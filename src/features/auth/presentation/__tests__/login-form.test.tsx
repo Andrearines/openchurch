@@ -27,13 +27,19 @@ describe('LoginForm', () => {
     expect(screen.getByRole('button', { name: 'Iniciar sesión' }).className).toContain('bg-primary');
   });
 
-  it('muestra el error genérico en línea cuando fallan las credenciales', async () => {
+  it('muestra el error genérico en línea cuando fallan las credenciales y conserva lo escrito', async () => {
     action.signInAction.mockResolvedValue({ error: 'Correo o contraseña incorrectos' });
     render(<LoginForm />);
+    fireEvent.change(screen.getByLabelText('Correo electrónico'), {
+      target: { value: 'admin@gracia.org' },
+    });
+    fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'clave-incorrecta' } });
 
     fireEvent.submit(screen.getByRole('button', { name: 'Iniciar sesión' }).closest('form')!);
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Correo o contraseña incorrectos');
+    expect(screen.getByLabelText('Correo electrónico')).toHaveValue('admin@gracia.org');
+    expect(screen.getByLabelText('Contraseña')).toHaveValue('clave-incorrecta');
   });
 
   it('revela y oculta la contraseña con un control accesible', () => {

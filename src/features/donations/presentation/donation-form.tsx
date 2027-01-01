@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { InputField } from '@/components/ui/input-field';
-import { useActionState } from 'react';
+import { startTransition, useActionState, type FormEvent } from 'react';
 import type { PublicDonationActionState } from '../actions/donation-action-states';
 import { submitDonationAction } from '../actions/public-donation-actions';
 import type { BankAccount } from '../domain/bank-account';
@@ -20,6 +20,12 @@ export function DonationForm({
   currency: string;
 }) {
   const [state, action, pending] = useActionState(submitDonationAction, INITIAL);
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    startTransition(() => action(new FormData(event.currentTarget)));
+  }
 
   if (state.status === 'success') {
     return (
@@ -45,7 +51,7 @@ export function DonationForm({
         </p>
       </div>
 
-      <form action={action} className="flex min-w-0 flex-col gap-gutter-md">
+      <form onSubmit={handleSubmit} className="flex min-w-0 flex-col gap-gutter-md">
         <input type="hidden" name="sedeSlug" value={sedeSlug} />
 
         <InputField

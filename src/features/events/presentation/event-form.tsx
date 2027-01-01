@@ -3,7 +3,8 @@
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { InputField } from '@/components/ui/input-field';
-import { useActionState, useEffect, useState } from 'react';
+import { validateImageFileForUpload, validateImageFormData } from '@/lib/upload-limits';
+import { startTransition, useActionState, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { createEventAction, updateEventAction, type EventActionState } from '../actions/event-actions';
 import { eventCoverUrl, type Event } from '../domain/event';
 
@@ -27,6 +28,9 @@ export function EventForm({ event, sedes, allowedSedeIds, defaultStart, defaultE
     INITIAL_STATE,
   );
   const [preview, setPreview] = useState<string | null>(null);
+  const [coverError, setCoverError] = useState<string | null>(null);
+  const [handledSuccess, setHandledSuccess] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const allowed = sedes.filter((sede) => allowedSedeIds.includes(sede.id));
 
   useEffect(
@@ -36,9 +40,47 @@ export function EventForm({ event, sedes, allowedSedeIds, defaultStart, defaultE
     [preview],
   );
 
+  if (state.success !== handledSuccess) {
+    setHandledSuccess(state.success);
+    if (!event && state.success) {
+      setPreview(null);
+      setCoverError(null);
+    }
+  }
+
+  useEffect(() => {
+    if (!event && state.success) formRef.current?.reset();
+  }, [event, state.success]);
+
+  function selectCover(changeEvent: ChangeEvent<HTMLInputElement>) {
+    const file = changeEvent.currentTarget.files?.[0] ?? null;
+    if (preview) URL.revokeObjectURL(preview);
+    const error = validateImageFileForUpload(file);
+    if (error) {
+      setCoverError(error);
+      setPreview(null);
+      return;
+    }
+    setCoverError(null);
+    setPreview(file ? URL.createObjectURL(file) : null);
+  }
+
+  function handleSubmit(submitEvent: FormEvent<HTMLFormElement>) {
+    submitEvent.preventDefault();
+    if (pending) return;
+    const formData = new FormData(submitEvent.currentTarget);
+    const error = validateImageFormData(formData, 'cover') ?? coverError;
+    if (error) {
+      setCoverError(error);
+      return;
+    }
+    setCoverError(null);
+    startTransition(() => action(formData));
+  }
+
   return (
     <Card className="min-w-0 overflow-hidden p-gutter-lg">
-      <form action={action} className="flex min-w-0 flex-col gap-gutter-md">
+      <form ref={formRef} onSubmit={handleSubmit} className="flex min-w-0 flex-col gap-gutter-md">
         {event ? <input type="hidden" name="eventId" value={event.id} /> : null}
         <div className="grid min-w-0 gap-gutter-md sm:grid-cols-2">
           <InputField label="Título" name="title" defaultValue={event?.title} required />
@@ -103,19 +145,23 @@ export function EventForm({ event, sedes, allowedSedeIds, defaultStart, defaultE
 
         <div className="flex min-w-0 flex-col gap-gutter-sm">
           <label htmlFor="event-cover" className="text-label-md text-ink">
-            Portada opcional (PNG, JPEG o WebP de hasta 2 MB)
+            Portada opcional (PNG, JPEG o WebP de hasta 5 MB)
           </label>
           <input
             id="event-cover"
             name="cover"
             type="file"
             accept="image/png,image/jpeg,image/webp"
-            onChange={(changeEvent) => {
-              const file = changeEvent.currentTarget.files?.[0];
-              setPreview(file ? URL.createObjectURL(file) : null);
-            }}
-            className="min-w-0 rounded border border-line bg-surface-2 px-3.5 py-2.5 text-body-md text-ink file:mr-3 file:rounded file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-on-primary"
+            onChange={selectCover}
+            aria-invalid={coverError ? true : undefined}
+            aria-describedby={coverError ? 'event-cover-error' : undefined}
+            className={`min-w-0 rounded border border-line bg-surface-2 px-3.5 py-2.5 text-body-md text-ink file:mr-3 file:rounded file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-on-primary ${coverError ? 'border-danger' : ''}`}
           />
+          {coverError ? (
+            <p id="event-cover-error" role="alert" className="text-body-sm text-danger">
+              {coverError}
+            </p>
+          ) : null}
           <div className="flex min-w-0 flex-wrap items-center gap-gutter-md">
             {event && eventCoverUrl(event) ? (
               // eslint-disable-next-line @next/next/no-img-element

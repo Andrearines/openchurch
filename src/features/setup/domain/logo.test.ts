@@ -16,11 +16,11 @@ describe('validateLogo', () => {
     expect(validateLogo({ fileName: 'a.gif', mime: 'image/gif', size: 100 })).toMatch(/Formato/);
   });
 
-  it('rechaza archivos vacíos y mayores a 2 MB', () => {
+  it('rechaza archivos vacíos y mayores a 5 MB', () => {
     expect(validateLogo({ fileName: 'a.png', mime: 'image/png', size: 0 })).toMatch(/vacío/);
     expect(
       validateLogo({ fileName: 'a.png', mime: 'image/png', size: MAX_LOGO_BYTES + 1 }),
-    ).toMatch(/2 MB/);
+    ).toMatch(/5 MB/);
   });
 
   it('acepta la ausencia de logo', () => {

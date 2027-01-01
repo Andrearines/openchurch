@@ -1,5 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MAX_IMAGE_BYTES } from '@/lib/upload-limits';
 import { makeEvent } from '../../__tests__/fixtures';
 import { EventForm } from '../event-form';
 
@@ -56,5 +57,57 @@ describe('EventForm', () => {
     fireEvent.submit(screen.getByRole('button', { name: 'Crear evento' }).closest('form')!);
 
     expect(await screen.findByRole('alert')).toHaveTextContent('posterior al inicio');
+  });
+});
+
+describe('EventForm · validación y conservación de datos', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    actions.create.mockResolvedValue({ error: null, success: null });
+    actions.update.mockResolvedValue({ error: null, success: null });
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: vi.fn(() => 'blob:portada-evento'),
+    });
+    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() });
+  });
+
+  it('rechaza una portada mayor a 5 MB en línea antes de enviar y conserva el título', () => {
+    render(<EventForm sedes={sedes} allowedSedeIds={['sede-1']} />);
+    fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Encuentro de jóvenes' } });
+
+    const file = new File(
+      [new Uint8Array(MAX_IMAGE_BYTES + 1)],
+      'grande.png',
+      { type: 'image/png' },
+    );
+    const input = document.getElementById('event-cover') as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [file] } });
+    fireEvent.submit(screen.getByRole('button', { name: 'Crear evento' }).closest('form')!);
+
+    expect(screen.getByRole('alert')).toHaveTextContent('La imagen no puede superar 5 MB.');
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(actions.create).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Título')).toHaveValue('Encuentro de jóvenes');
+  });
+
+  it('conserva el título y la vista previa de la portada cuando la acción devuelve error', async () => {
+    actions.create.mockResolvedValue({ error: 'El fin debe ser posterior al inicio.', success: null });
+    render(<EventForm sedes={sedes} allowedSedeIds={['sede-1']} />);
+    fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Encuentro de jóvenes' } });
+    const input = document.getElementById('event-cover') as HTMLInputElement;
+    fireEvent.change(input, {
+      target: { files: [new File([new Uint8Array([1])], 'ok.png', { type: 'image/png' })] },
+    });
+
+    fireEvent.submit(screen.getByRole('button', { name: 'Crear evento' }).closest('form')!);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('posterior al inicio');
+    await waitFor(() => expect(actions.create).toHaveBeenCalledTimes(1));
+    expect(screen.getByLabelText('Título')).toHaveValue('Encuentro de jóvenes');
+    expect(screen.getByAltText('Vista previa de la portada')).toHaveAttribute(
+      'src',
+      'blob:portada-evento',
+    );
   });
 });

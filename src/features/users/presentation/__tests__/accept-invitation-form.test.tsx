@@ -88,3 +88,21 @@ describe('AcceptInvitationForm', () => {
     );
   });
 });
+
+describe('AcceptInvitationForm · conservación de contraseñas', () => {
+  it('mantiene las contraseñas escritas cuando la activación devuelve error', async () => {
+    action.acceptInvitationAction.mockResolvedValue({
+      error: 'Las contraseñas no coinciden.',
+    });
+    render(<AcceptInvitationForm token="tok" name="María" email="maria@gracia.org" />);
+    fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'clave1234' } });
+    fireEvent.change(screen.getByLabelText('Confirmar contraseña'), {
+      target: { value: 'otra-clave' },
+    });
+    fireEvent.submit(screen.getByRole('button', { name: 'Activar mi cuenta' }).closest('form')!);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('contraseñas no coinciden');
+    expect(screen.getByLabelText('Contraseña')).toHaveValue('clave1234');
+    expect(screen.getByLabelText('Confirmar contraseña')).toHaveValue('otra-clave');
+  });
+});

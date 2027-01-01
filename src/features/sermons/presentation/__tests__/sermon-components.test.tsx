@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MAX_IMAGE_BYTES } from '@/lib/upload-limits';
 import { makeSermon } from '../../__tests__/fixtures';
 import { SermonForm } from '../sermon-form';
 import { SermonsPanel } from '../sermons-panel';
@@ -231,5 +232,123 @@ describe('componentes de prédicas', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Formato de audio no reconocido');
     expect(screen.getByRole('button', { name: 'Guardar borrador' })).toBeDisabled();
+  });
+});
+
+describe('SermonForm · audio sin límite y validación de portada', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    actions.create.mockResolvedValue({ error: null, success: null });
+    actions.update.mockResolvedValue({ error: null, success: null });
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => ({ key: 'sermons/nuevo.mp3', mime: 'audio/mpeg', size: 2048 }),
+    });
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: vi.fn(() => 'blob:portada-predica'),
+    });
+    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() });
+  });
+
+  it('rechaza una portada mayor a 5 MB en línea sin enviar la acción', () => {
+    render(<SermonForm />);
+    fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Predica nueva' } });
+    const input = document.getElementById('sermon-cover') as HTMLInputElement;
+    fireEvent.change(input, {
+      target: {
+        files: [
+          new File([new Uint8Array(MAX_IMAGE_BYTES + 1)], 'grande.png', { type: 'image/png' }),
+        ],
+      },
+    });
+    fireEvent.submit(screen.getByRole('button', { name: 'Guardar borrador' }).closest('form')!);
+
+    expect(screen.getByRole('alert')).toHaveTextContent('La imagen no puede superar 5 MB.');
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(actions.create).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Título')).toHaveValue('Predica nueva');
+  });
+
+  it('rechaza antes de subir un audio vacío o con formato no permitido', async () => {
+    render(<SermonForm />);
+    const audioInput = document.getElementById('sermon-audio') as HTMLInputElement;
+
+    fireEvent.change(audioInput, {
+      target: { files: [new File([], 'vacio.mp3', { type: 'audio/mpeg' })] },
+    });
+    expect(await screen.findByRole('alert')).toHaveTextContent('vacío');
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    fireEvent.change(audioInput, {
+      target: { files: [new File([new Uint8Array([1])], 'video.mp4', { type: 'video/mp4' })] },
+    });
+    expect(await screen.findByRole('alert')).toHaveTextContent('Formato de audio no reconocido');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('acepta y sube un audio de más de 100 MB sin límite artificial', async () => {
+    render(<SermonForm />);
+    const audioInput = document.getElementById('sermon-audio') as HTMLInputElement;
+    const file = new File([new Uint8Array([73, 68, 51])], 'predica-larga.mp3', {
+      type: 'audio/mpeg',
+    });
+    Object.defineProperty(file, 'size', { value: 500 * 1024 * 1024 });
+    fireEvent.change(audioInput, { target: { files: [file] } });
+
+    expect(await screen.findByText('Audio listo para guardar.')).toBeVisible();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const body = (fetchMock.mock.calls[0][1] as RequestInit).body as FormData;
+    expect((body.get('audio') as File).size).toBe(500 * 1024 * 1024);
+  });
+
+  it('muestra un error comprensible si el servidor responde 413 sin JSON', async () => {
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 413,
+      json: async () => {
+        throw new SyntaxError('Unexpected token < in JSON');
+      },
+    });
+    render(<SermonForm />);
+    const audioInput = document.getElementById('sermon-audio') as HTMLInputElement;
+    fireEvent.change(audioInput, {
+      target: {
+        files: [new File([new Uint8Array([73, 68, 51])], 'predica.mp3', { type: 'audio/mpeg' })],
+      },
+    });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'El audio es demasiado grande para el servidor.',
+    );
+    expect(screen.getByRole('button', { name: 'Guardar borrador' })).toBeDisabled();
+  });
+
+  it('conserva título, audio cargado y vista previa de portada cuando guardar devuelve error', async () => {
+    actions.create.mockResolvedValue({ error: 'El pasaje bíblico es obligatorio.', success: null });
+    render(<SermonForm />);
+    fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Predica nueva' } });
+    const audioInput = document.getElementById('sermon-audio') as HTMLInputElement;
+    fireEvent.change(audioInput, {
+      target: {
+        files: [new File([new Uint8Array([73, 68, 51])], 'predica.mp3', { type: 'audio/mpeg' })],
+      },
+    });
+    await screen.findByText('Audio listo para guardar.');
+    const coverInput = document.getElementById('sermon-cover') as HTMLInputElement;
+    fireEvent.change(coverInput, {
+      target: { files: [new File([new Uint8Array([1])], 'ok.png', { type: 'image/png' })] },
+    });
+    fireEvent.submit(screen.getByRole('button', { name: 'Guardar borrador' }).closest('form')!);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('pasaje bíblico es obligatorio');
+    expect(screen.getByLabelText('Título')).toHaveValue('Predica nueva');
+    expect((document.querySelector('input[name="audioKey"]') as HTMLInputElement).value).toBe(
+      'sermons/nuevo.mp3',
+    );
+    expect(screen.getByAltText('Vista previa de la portada')).toHaveAttribute(
+      'src',
+      'blob:portada-predica',
+    );
   });
 });

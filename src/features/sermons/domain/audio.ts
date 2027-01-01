@@ -1,5 +1,3 @@
-export const MAX_AUDIO_BYTES = 100 * 1024 * 1024;
-
 export type AudioFormat = 'mp3' | 'm4a' | 'wav' | 'webm';
 
 const FORMATS: Record<AudioFormat, { ext: string; mime: string; aliases: string[] }> = {
@@ -33,9 +31,27 @@ export function detectAudioFormat(header: Uint8Array): AudioFormat | null {
   return null;
 }
 
+export interface AudioMetadata {
+  name: string;
+  type: string;
+  size: number;
+}
+
+const FORMAT_ALIASES = Object.values(FORMATS);
+
+export function validateAudioMetadata(file: AudioMetadata): string | null {
+  if (file.size <= 0) return 'El archivo de audio está vacío.';
+  const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
+  const config = FORMAT_ALIASES.find((format) => format.ext === extension);
+  if (!config) return 'Formato de audio no reconocido. Usa MP3, M4A, WAV o WebM.';
+  if (!config.aliases.includes(file.type.toLowerCase())) {
+    return 'El tipo de archivo no coincide con el audio.';
+  }
+  return null;
+}
+
 export function validateAudio(upload: AudioUpload): AudioValidation {
   if (upload.size <= 0) return { error: 'El archivo de audio está vacío.' };
-  if (upload.size > MAX_AUDIO_BYTES) return { error: 'El audio no puede superar 100 MB.' };
 
   const format = detectAudioFormat(upload.bytes.slice(0, 12));
   if (!format) {

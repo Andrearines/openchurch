@@ -3,7 +3,7 @@ import { getCurrentUser } from '@/features/auth/application/get-current-user';
 import { SESSION_COOKIE_NAME } from '@/features/auth/domain/session';
 import { resolveScopeFromRequest } from '@/features/shell/application/scope-resolver';
 import { scopeSedeId } from '@/features/shell/domain/active-scope';
-import { MAX_AUDIO_BYTES, validateAudio } from '@/features/sermons/domain/audio';
+import { validateAudio } from '@/features/sermons/domain/audio';
 import { RustfsFileStorageRepository, rustfsConfigFromEnv } from '@/features/storage/data/rustfs-file-storage-repository';
 import { randomUUID } from 'node:crypto';
 import { cookies } from 'next/headers';
@@ -34,9 +34,6 @@ export async function POST(request: Request) {
   }
   if (file.size === 0) {
     return Response.json({ error: 'El archivo de audio está vacío.' }, { status: 400 });
-  }
-  if (file.size > MAX_AUDIO_BYTES) {
-    return Response.json({ error: 'El audio no puede superar 100 MB.' }, { status: 400 });
   }
 
   const bytes = new Uint8Array(await file.arrayBuffer());

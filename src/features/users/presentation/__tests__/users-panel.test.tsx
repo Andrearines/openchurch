@@ -227,3 +227,67 @@ describe('UsersPanel', () => {
     expect(screen.getByText('María Ruiz')).toBeVisible();
   });
 });
+
+describe('UsersPanel · conservación del formulario de invitación', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    action.inviteUserAction.mockResolvedValue({
+      error: null,
+      link: null,
+      emailSent: false,
+      emailStatus: null,
+    });
+  });
+
+  it('conserva nombre, correo, sede y rol cuando la invitación devuelve error', async () => {
+    action.inviteUserAction.mockResolvedValue({
+      error: 'Ya existe una invitación pendiente para ese correo.',
+      link: null,
+      emailSent: false,
+      emailStatus: null,
+    });
+    render(<UsersPanel sedes={sedes} invitations={[]} canInvite />);
+    const form = document.querySelector('form#invitar-usuario')!;
+    fireEvent.change(screen.getByLabelText('Nombre de la persona'), {
+      target: { value: 'María Ruiz' },
+    });
+    fireEvent.change(screen.getByLabelText('Correo electrónico'), {
+      target: { value: 'maria@gracia.org' },
+    });
+    fireEvent.change(form.querySelector('select[name="role"]')!, { target: { value: 'PASTOR' } });
+
+    fireEvent.submit(form);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('invitación pendiente');
+    expect(screen.getByLabelText('Nombre de la persona')).toHaveValue('María Ruiz');
+    expect(screen.getByLabelText('Correo electrónico')).toHaveValue('maria@gracia.org');
+    expect(form.querySelector('select[name="role"]')).toHaveValue('PASTOR');
+  });
+
+  it('limpia el formulario solo cuando la invitación se crea con éxito', async () => {
+    action.inviteUserAction.mockResolvedValue({
+      error: null,
+      link: 'http://localhost:8000/invitacion/token-unico',
+      emailSent: false,
+      emailStatus: null,
+    });
+    render(<UsersPanel sedes={sedes} invitations={[]} canInvite />);
+    const form = document.querySelector('form#invitar-usuario')!;
+    fireEvent.change(screen.getByLabelText('Nombre de la persona'), {
+      target: { value: 'María Ruiz' },
+    });
+    fireEvent.change(screen.getByLabelText('Correo electrónico'), {
+      target: { value: 'maria@gracia.org' },
+    });
+
+    fireEvent.submit(form);
+
+    expect(await screen.findByLabelText('Enlace de invitación')).toHaveValue(
+      'http://localhost:8000/invitacion/token-unico',
+    );
+    await waitFor(() => {
+      expect(screen.getByLabelText('Nombre de la persona')).toHaveValue('');
+      expect(screen.getByLabelText('Correo electrónico')).toHaveValue('');
+    });
+  });
+});

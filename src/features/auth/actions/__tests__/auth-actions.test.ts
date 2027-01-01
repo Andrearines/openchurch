@@ -228,6 +228,61 @@ describe('auth-actions', () => {
     ]);
   });
 
+  it('devuelve un error en español si signIn falla sin filtrar el detalle', async () => {
+    vi.mocked(signIn).mockRejectedValueOnce(new Error('FATAL: DATABASE_URL=postgres://user:clave@db/openchurch'));
+
+    const result = await signInAction({ error: null }, credentialsForm());
+
+    expect(result).toEqual({ error: 'No se pudo iniciar sesión. Inténtalo de nuevo.' });
+    expect(JSON.stringify(result)).not.toContain('DATABASE_URL');
+    expect(state.set).not.toHaveBeenCalled();
+    expect(redirect).not.toHaveBeenCalled();
+  });
+
+  it('devuelve un error en español si falla guardar la cookie de sesión', async () => {
+    state.set.mockImplementationOnce(() => {
+      throw new Error('cookie store no disponible');
+    });
+
+    const result = await signInAction({ error: null }, credentialsForm());
+
+    expect(result).toEqual({ error: 'No se pudo iniciar sesión. Inténtalo de nuevo.' });
+    expect(redirect).not.toHaveBeenCalled();
+  });
+
+  it('conserva la redirección de Next lanzada durante signIn', async () => {
+    const redirectError = Object.assign(new Error('NEXT_REDIRECT'), {
+      digest: 'NEXT_REDIRECT;replace;/setup;303;',
+    });
+    vi.mocked(signIn).mockRejectedValueOnce(redirectError);
+
+    await expect(signInAction({ error: null }, credentialsForm())).rejects.toBe(redirectError);
+  });
+
+  it('devuelve un error en español si signOut falla al revocar la sesión', async () => {
+    state.cookieToken = 'tok-sesion';
+    vi.mocked(signOut).mockRejectedValueOnce(new Error('db caída'));
+
+    const result = await signOutAction();
+
+    expect(result).toEqual({ error: 'No se pudo cerrar sesión. Inténtalo de nuevo.' });
+    expect(state.delete).not.toHaveBeenCalled();
+    expect(redirect).not.toHaveBeenCalled();
+  });
+
+  it('devuelve un error en español si signOut no puede borrar la cookie', async () => {
+    state.cookieToken = 'tok-sesion';
+    state.delete.mockImplementationOnce(() => {
+      throw new Error('cookie store no disponible');
+    });
+
+    const result = await signOutAction();
+
+    expect(result).toEqual({ error: 'No se pudo cerrar sesión. Inténtalo de nuevo.' });
+    expect(signOut).toHaveBeenCalledWith('tok-sesion', expect.any(Object));
+    expect(redirect).not.toHaveBeenCalled();
+  });
+
   it('no lee NODE_ENV para decidir Secure', () => {
     const source = readFileSync(
       resolve(process.cwd(), 'src/features/auth/actions/auth-actions.ts'),

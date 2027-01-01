@@ -213,3 +213,27 @@ describe('RolesPanel', () => {
     expect(screen.getByText(/Todavía no hay usuarios/)).toBeVisible();
   });
 });
+
+describe('RolesPanel · conservación del rol seleccionado', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    action.updateUserRoleAction.mockResolvedValue({ error: null, success: 'Rol actualizado.' });
+    action.deleteUserAction.mockResolvedValue({ error: null, success: 'Usuario eliminado.' });
+  });
+
+  it('mantiene el rol elegido cuando la actualización devuelve error', async () => {
+    action.updateUserRoleAction.mockResolvedValue({
+      error: 'No puedes cambiar el rol de este usuario.',
+      success: null,
+    });
+    render(<RolesPanel users={[pastorRow]} canManage currentUserId="u-current" />);
+    const select = screen.getByLabelText('Rol de Ana Pérez');
+    fireEvent.change(select, { target: { value: 'VIEWER' } });
+    fireEvent.submit(select.closest('form')!);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No puedes cambiar el rol de este usuario.',
+    );
+    expect(select).toHaveValue('VIEWER');
+  });
+});

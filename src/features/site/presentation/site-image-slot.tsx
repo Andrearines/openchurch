@@ -4,7 +4,16 @@ import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { InputField } from '@/components/ui/input-field';
 import { ArrowDown, ArrowUp, ImagePlus, Trash2 } from 'lucide-react';
-import { startTransition, useActionState, useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { validateImageFileForUpload, validateImageFormData } from '@/lib/upload-limits';
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from 'react';
 import { INITIAL_SITE_IMAGE_STATE } from '../actions/site-action-states';
 import {
   deleteSiteImageAction,
@@ -67,6 +76,12 @@ function SiteImageItem({
   const [confirmBaseState, setConfirmBaseState] = useState<typeof deleteState | null>(null);
   const dialogOpen = confirmBaseState !== null && deleteState === confirmBaseState;
 
+  function submitAlt(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (altPending) return;
+    altAction(new FormData(event.currentTarget));
+  }
+
   return (
     <li className="flex min-w-0 flex-col gap-gutter-md rounded border border-line bg-surface p-gutter-md sm:flex-row">
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -77,7 +92,7 @@ function SiteImageItem({
       />
       <div className="flex min-w-0 flex-1 flex-col gap-gutter-sm">
         <p className="text-label-md tabular-nums text-ink-2">{`${index + 1} de ${total}`}</p>
-        <form action={altAction} className="flex min-w-0 flex-wrap items-end gap-gutter-sm">
+        <form onSubmit={submitAlt} className="flex min-w-0 flex-wrap items-end gap-gutter-sm">
           <input type="hidden" name="imageId" value={image.id} />
           <InputField
             id={`alt-${image.id}`}
@@ -158,7 +173,10 @@ export function SiteImageSlot({ slot, images, emptyNote }: SiteImageSlotProps) {
   const [lastImages, setLastImages] = useState(images);
   const [order, setOrder] = useState<string[]>(() => images.map((image) => image.id));
   const [preview, setPreview] = useState<{ url: string; name: string } | null>(null);
+  const [imageError, setImageError] = useState<string | null>(null);
+  const [handledSuccess, setHandledSuccess] = useState<string | null>(null);
   const previewUrl = useRef<string | null>(null);
+  const uploadFormRef = useRef<HTMLFormElement>(null);
 
   if (images !== lastImages) {
     setLastImages(images);
@@ -172,17 +190,60 @@ export function SiteImageSlot({ slot, images, emptyNote }: SiteImageSlotProps) {
     [],
   );
 
+  if (uploadState.success !== handledSuccess) {
+    setHandledSuccess(uploadState.success);
+    if (uploadState.success) {
+      setPreview(null);
+      setImageError(null);
+    }
+  }
+
+  useEffect(() => {
+    if (!uploadState.success) return;
+    uploadFormRef.current?.reset();
+    if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
+    previewUrl.current = null;
+  }, [uploadState.success]);
+
   function selectFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0] ?? null;
     if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
     if (!file) {
       previewUrl.current = null;
       setPreview(null);
+      setImageError(null);
+      return;
+    }
+    const error = validateImageFileForUpload(file);
+    if (error) {
+      previewUrl.current = null;
+      setPreview(null);
+      setImageError(error);
       return;
     }
     const url = URL.createObjectURL(file);
     previewUrl.current = url;
+    setImageError(null);
     setPreview({ url, name: file.name });
+  }
+
+  function submitUpload(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (uploadPending) return;
+    const formData = new FormData(event.currentTarget);
+    const error = validateImageFormData(formData, 'image') ?? imageError;
+    if (error) {
+      setImageError(error);
+      return;
+    }
+    setImageError(null);
+    uploadAction(formData);
+  }
+
+  function submitOrder(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (orderPending) return;
+    orderAction(new FormData(event.currentTarget));
   }
 
   function move(index: number, delta: number) {
@@ -206,15 +267,16 @@ export function SiteImageSlot({ slot, images, emptyNote }: SiteImageSlotProps) {
         <p className="text-body-sm text-ink-2">{slot.description}</p>
       </div>
 
-      <form action={uploadAction} className="flex min-w-0 flex-col gap-gutter-sm">
+      <form ref={uploadFormRef} onSubmit={submitUpload} className="flex min-w-0 flex-col gap-gutter-sm">
         <input type="hidden" name="slot" value={slot.slot} />
         <InputField
           id={`image-${slot.slot}`}
-          label={`Imagen para ${slot.label} (PNG, JPEG o WebP de hasta 2 MB)`}
+          label={`Imagen para ${slot.label} (PNG, JPEG o WebP de hasta 5 MB)`}
           name="image"
           type="file"
           accept="image/png,image/jpeg,image/webp"
           onChange={selectFile}
+          error={imageError ?? undefined}
         />
         <InputField
           id={`alt-${slot.slot}`}
@@ -258,7 +320,7 @@ export function SiteImageSlot({ slot, images, emptyNote }: SiteImageSlotProps) {
               );
             })}
           </ol>
-          <form action={orderAction} className="flex min-w-0 flex-wrap items-center gap-gutter-sm">
+          <form onSubmit={submitOrder} className="flex min-w-0 flex-wrap items-center gap-gutter-sm">
             <input type="hidden" name="slot" value={slot.slot} />
             {order.map((id) => (
               <input key={id} type="hidden" name="imageIds" value={id} />

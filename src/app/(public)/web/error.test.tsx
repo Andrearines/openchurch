@@ -28,6 +28,7 @@ describe('PublicError (src/app/(public)/web/error.tsx)', () => {
     expect(document.body.textContent).not.toContain('secreto público');
     expect(document.body.textContent).not.toContain('FormData');
     expect(container.querySelector('main')).toBeNull();
+    expect(screen.queryByText('Detalle técnico')).toBeNull();
     expect(document.querySelector('[data-testid="toast-viewport"]')).toBeNull();
   });
 

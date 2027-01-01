@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { FormSection } from '@/components/ui/form-section';
 import { InputField } from '@/components/ui/input-field';
-import { useActionState } from 'react';
+import { startTransition, useActionState, type FormEvent } from 'react';
 import { INITIAL_SETTINGS_STATE } from '../actions/site-action-states';
 import { updateSiteSettingsAction } from '../actions/site-settings-action';
 import type { SedeSiteSettings } from '../domain/sede-site-settings';
@@ -19,12 +19,18 @@ export function SedeSiteSettingsForm({ settings, sedeName }: SedeSiteSettingsFor
     INITIAL_SETTINGS_STATE,
   );
 
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    startTransition(() => action(new FormData(event.currentTarget)));
+  }
+
   return (
     <FormSection
       title="Configuración del sitio de esta sede"
       description="Nombre visible, correo y teléfono propios de esta sede. Si dejas un campo vacío, se usa el respaldo que se indica."
     >
-      <form action={action} className="flex min-w-0 flex-col gap-gutter-md">
+      <form onSubmit={handleSubmit} className="flex min-w-0 flex-col gap-gutter-md">
         <div className="grid min-w-0 gap-gutter-md sm:grid-cols-2">
           <InputField
             label="Nombre visible del sitio (opcional)"

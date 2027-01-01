@@ -1,19 +1,27 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MAX_IMAGE_BYTES } from '@/lib/upload-limits';
 import { makeItem, makeProject } from '../../__tests__/fixtures';
 import { ChecklistPanel } from '../checklist-panel';
 import { ProjectForm } from '../project-form';
 import { ProjectsPanel } from '../projects-panel';
 
-const actions = vi.hoisted(() => ({ createItem: vi.fn(), deleteProject: vi.fn() }));
+const actions = vi.hoisted(() => ({
+  createItem: vi.fn(),
+  toggleItem: vi.fn(),
+  updateItem: vi.fn(),
+  createProject: vi.fn(),
+  updateProject: vi.fn(),
+  deleteProject: vi.fn(),
+}));
 const pushMock = vi.fn();
 
 vi.mock('../../actions/project-actions', () => ({
   createItemAction: actions.createItem,
-  toggleItemAction: vi.fn(),
-  updateItemAction: vi.fn(),
-  createProjectAction: vi.fn(),
-  updateProjectAction: vi.fn(),
+  toggleItemAction: actions.toggleItem,
+  updateItemAction: actions.updateItem,
+  createProjectAction: actions.createProject,
+  updateProjectAction: actions.updateProject,
   deleteProjectAction: actions.deleteProject,
 }));
 
@@ -27,6 +35,10 @@ describe('componentes de proyectos', () => {
     vi.resetAllMocks();
     pushMock.mockClear();
     actions.createItem.mockResolvedValue({ error: null, success: null });
+    actions.toggleItem.mockResolvedValue({ error: null, success: null });
+    actions.updateItem.mockResolvedValue({ error: null, success: null });
+    actions.createProject.mockResolvedValue({ error: null, success: null });
+    actions.updateProject.mockResolvedValue({ error: null, success: null });
     actions.deleteProject.mockResolvedValue({ error: null, success: 'Proyecto eliminado.' });
   });
 
@@ -245,7 +257,7 @@ describe('componentes de proyectos', () => {
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('No se pudo eliminar el proyecto. Inténtalo de nuevo.');
     expect(alert).not.toHaveTextContent('fallo de red');
-    expect(alert).toHaveFocus();
+    await waitFor(() => expect(alert).toHaveFocus());
     expect(screen.getByText('Proyecto persistente')).toBeVisible();
   });
 
@@ -264,7 +276,7 @@ describe('componentes de proyectos', () => {
     fireEvent.change(screen.getByLabelText('Nueva tarea'), { target: { value: 'Otra tarea' } });
     fireEvent.submit(screen.getByRole('button', { name: 'Añadir tarea' }).closest('form')!);
 
-    expect(actions.createItem).toHaveBeenCalled();
+    await waitFor(() => expect(actions.createItem).toHaveBeenCalled());
   });
 
   it('estado vacío cálido y sin acciones de escritura', () => {
@@ -286,5 +298,101 @@ describe('componentes de proyectos', () => {
     );
 
     expect(screen.getByLabelText('Meta (COP)')).toBeVisible();
+  });
+});
+
+describe('ProjectForm y ChecklistPanel · validación y conservación de datos', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    actions.createItem.mockResolvedValue({ error: null, success: null });
+    actions.toggleItem.mockResolvedValue({ error: null, success: null });
+    actions.updateItem.mockResolvedValue({ error: null, success: null });
+    actions.createProject.mockResolvedValue({ error: null, success: null });
+    actions.updateProject.mockResolvedValue({ error: null, success: null });
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: vi.fn(() => 'blob:portada-proyecto'),
+    });
+    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() });
+  });
+
+  it('ProjectForm rechaza una portada mayor a 5 MB en línea y no envía', () => {
+    render(
+      <ProjectForm sedes={[{ id: 'sede-1', name: 'Sede A' }]} allowedSedeIds={['sede-1']} currency="USD" />,
+    );
+    fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Proyecto nuevo' } });
+    const input = document.getElementById('project-cover') as HTMLInputElement;
+    fireEvent.change(input, {
+      target: {
+        files: [
+          new File([new Uint8Array(MAX_IMAGE_BYTES + 1)], 'grande.png', { type: 'image/png' }),
+        ],
+      },
+    });
+    fireEvent.submit(screen.getByRole('button', { name: 'Crear proyecto' }).closest('form')!);
+
+    expect(screen.getByRole('alert')).toHaveTextContent('La imagen no puede superar 5 MB.');
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(actions.createProject).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Título')).toHaveValue('Proyecto nuevo');
+  });
+
+  it('ProjectForm conserva título y vista previa cuando la acción devuelve error', async () => {
+    actions.createProject.mockResolvedValue({ error: 'La meta debe ser mayor a cero.', success: null });
+    render(
+      <ProjectForm sedes={[{ id: 'sede-1', name: 'Sede A' }]} allowedSedeIds={['sede-1']} currency="USD" />,
+    );
+    fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Proyecto nuevo' } });
+    const input = document.getElementById('project-cover') as HTMLInputElement;
+    fireEvent.change(input, {
+      target: { files: [new File([new Uint8Array([1])], 'ok.png', { type: 'image/png' })] },
+    });
+    fireEvent.submit(screen.getByRole('button', { name: 'Crear proyecto' }).closest('form')!);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('meta debe ser mayor');
+    await waitFor(() => expect(actions.createProject).toHaveBeenCalledTimes(1));
+    expect(screen.getByLabelText('Título')).toHaveValue('Proyecto nuevo');
+    expect(screen.getByAltText('Vista previa de la portada')).toHaveAttribute(
+      'src',
+      'blob:portada-proyecto',
+    );
+  });
+
+  it('ChecklistPanel conserva la nueva tarea si la acción devuelve error', async () => {
+    actions.createItem.mockResolvedValue({ error: 'No se pudo añadir la tarea.', success: null });
+    render(<ChecklistPanel project={makeProject()} items={[]} canEdit />);
+
+    fireEvent.change(screen.getByLabelText('Nueva tarea'), { target: { value: 'Mi tarea' } });
+    fireEvent.submit(screen.getByRole('button', { name: 'Añadir tarea' }).closest('form')!);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo añadir la tarea.');
+    expect(screen.getByLabelText('Nueva tarea')).toHaveValue('Mi tarea');
+  });
+
+  it('ChecklistPanel limpia la nueva tarea solo tras éxito', async () => {
+    actions.createItem.mockResolvedValue({ error: null, success: 'Tarea añadida.' });
+    render(<ChecklistPanel project={makeProject()} items={[]} canEdit />);
+
+    fireEvent.change(screen.getByLabelText('Nueva tarea'), { target: { value: 'Mi tarea' } });
+    fireEvent.submit(screen.getByRole('button', { name: 'Añadir tarea' }).closest('form')!);
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Tarea guardada.');
+    expect(screen.getByLabelText('Nueva tarea')).toHaveValue('');
+  });
+
+  it('ChecklistPanel muestra errores al marcar y al editar una tarea sin perder lo escrito', async () => {
+    actions.toggleItem.mockResolvedValue({ error: 'No se pudo actualizar el estado.', success: null });
+    actions.updateItem.mockResolvedValue({ error: 'No se pudo guardar la tarea.', success: null });
+    render(<ChecklistPanel project={makeProject()} items={[makeItem()]} canEdit />);
+
+    fireEvent.click(screen.getByLabelText('Marcar Primera tarea'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo actualizar el estado.');
+
+    const label = screen.getByLabelText('Etiqueta de Primera tarea');
+    fireEvent.change(label, { target: { value: 'Etiqueta editada' } });
+    fireEvent.submit(label.closest('form')!);
+
+    expect(await screen.findByText('No se pudo guardar la tarea.')).toBeVisible();
+    expect(label).toHaveValue('Etiqueta editada');
   });
 });

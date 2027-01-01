@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_AUDIO_BYTES, detectAudioFormat, validateAudio } from '../audio';
+import { detectAudioFormat, validateAudio, validateAudioMetadata } from '../audio';
 import { m4aBytes, mp3Bytes, wavBytes, webmBytes } from '../../__tests__/fixtures';
 
 describe('validación de audio por magic bytes', () => {
@@ -45,17 +45,40 @@ describe('validación de audio por magic bytes', () => {
     ).toMatchObject({ error: /extensión/ });
   });
 
-  it('rechaza vacío y mayor a 100 MB', () => {
+  it('rechaza vacío y acepta audios de cualquier tamaño sin límite', () => {
     expect(
       validateAudio({ fileName: 'a.mp3', mime: 'audio/mpeg', size: 0, bytes: mp3Bytes() }),
     ).toMatchObject({ error: /vacío/ });
+    const hugeSize = 1024 * 1024 * 1024;
     expect(
       validateAudio({
         fileName: 'a.mp3',
         mime: 'audio/mpeg',
-        size: MAX_AUDIO_BYTES + 1,
+        size: hugeSize,
         bytes: mp3Bytes(),
       }),
-    ).toMatchObject({ error: /100 MB/ });
+    ).toEqual({ format: 'mp3', ext: 'mp3', mime: 'audio/mpeg', size: hugeSize });
+  });
+});
+
+
+describe('validación previa de metadatos de audio', () => {
+  it('no impone límite de tamaño: acepta audios enormes', () => {
+    const hugeSize = 5 * 1024 * 1024 * 1024;
+    expect(
+      validateAudioMetadata({ name: 'predica.mp3', type: 'audio/mpeg', size: hugeSize }),
+    ).toBeNull();
+  });
+
+  it('rechaza vacío, extensión no admitida y MIME incoherente sin mirar el tamaño', () => {
+    expect(
+      validateAudioMetadata({ name: 'predica.mp3', type: 'audio/mpeg', size: 0 }),
+    ).toMatch(/vacío/);
+    expect(
+      validateAudioMetadata({ name: 'video.mp4', type: 'video/mp4', size: 100 }),
+    ).toMatch(/Formato de audio no reconocido/);
+    expect(
+      validateAudioMetadata({ name: 'predica.mp3', type: 'audio/wav', size: 100 }),
+    ).toMatch(/no coincide/);
   });
 });

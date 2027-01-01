@@ -232,15 +232,15 @@ describe('flujo conectado /setup → /admin/panel', () => {
     });
   });
 
-  it('el transporte admite el logo de hasta 2 MB que la regla de dominio permite', () => {
-    expect(nextConfig.experimental?.serverActions?.bodySizeLimit).toBe('3mb');
-    expect(MAX_LOGO_BYTES).toBe(2 * 1024 * 1024);
+  it('el transporte admite el logo de hasta 5 MB que la regla de dominio permite', () => {
+    expect(nextConfig.experimental?.serverActions?.bodySizeLimit).toBe('6mb');
+    expect(MAX_LOGO_BYTES).toBe(5 * 1024 * 1024);
     expect(
       validateLogo({ fileName: 'logo.png', mime: 'image/png', size: MAX_LOGO_BYTES }),
     ).toBeNull();
     expect(
       validateLogo({ fileName: 'logo.png', mime: 'image/png', size: MAX_LOGO_BYTES + 1 }),
-    ).toMatch(/2 MB/);
+    ).toMatch(/5 MB/);
   });
 
   it('completar setup abre el panel con datos reales y deja /setup redirigiendo al panel', async () => {
@@ -337,9 +337,9 @@ describe('flujo conectado /setup → /admin/panel', () => {
     expect(screen.getByRole('heading', { level: 1, name: /Templo Principal/ })).toBeVisible();
   });
 
-  it('la Server Action sigue rechazando logo mayor a 2 MB y SVG sin instalar nada', async () => {
+  it('la Server Action sigue rechazando logo mayor a 5 MB y SVG sin instalar nada', async () => {
     const tooBig = await setupAction(INITIAL, formWithLogo(MAX_LOGO_BYTES + 1));
-    expect(tooBig.errors.logo).toMatch(/2 MB/);
+    expect(tooBig.errors.logo).toMatch(/5 MB/);
 
     const svg = await setupAction(INITIAL, formWithLogo(100, 'image/svg+xml', 'logo.svg'));
     expect(svg.errors.logo).toMatch(/SVG/);

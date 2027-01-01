@@ -45,7 +45,7 @@ describe('createSede', () => {
     expect(storage.objects.size).toBe(0);
   });
 
-  it('rechaza SVG y logo mayor a 2 MB antes de subir', async () => {
+  it('rechaza SVG y logo mayor a 5 MB antes de subir', async () => {
     const { repo } = makeRepository();
     const storage = new FakeFileStorageRepository();
 
@@ -53,7 +53,7 @@ describe('createSede', () => {
       sedes: repo,
       storage,
     });
-    const big = await createSede(superadmin, sedeInput(), makeLogo('image/png', 2 * 1024 * 1024 + 1), {
+    const big = await createSede(superadmin, sedeInput(), makeLogo('image/png', 5 * 1024 * 1024 + 1), {
       sedes: repo,
       storage,
     });

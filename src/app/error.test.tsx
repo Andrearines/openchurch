@@ -32,6 +32,7 @@ describe('RootError (src/app/error.tsx)', () => {
     expect(document.body.textContent).not.toContain('mensaje-privado');
     expect(document.body.textContent).not.toContain('SELECT');
     expect(document.body.textContent).not.toContain('password');
+    expect(screen.queryByText('Detalle técnico')).toBeNull();
     expect(document.querySelector('[data-testid="toast-viewport"]')).toBeNull();
     expect(screen.queryByRole('status')).toBeNull();
   });
