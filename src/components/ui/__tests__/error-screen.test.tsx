@@ -69,6 +69,10 @@ describe('readErrorReason', () => {
     ['límite de body de Server Action', new Error('Body exceeded 1 Mb limit')],
     ['bodySizeLimit', new Error('The Server Action body size limit was exceeded')],
     ['Error: Body exceeded 1 Mb limit (simulado)', { name: 'PayloadTooLargeError', message: 'Body exceeded 1 Mb limit' }],
+    [
+      'digest de producción del límite 1 MB',
+      Object.assign(new Error('An error occurred in the Server Components render.'), { digest: '1373561566' }),
+    ],
   ])('traduce %s a una causa comprensible de tamaño', (_label, error) => {
     const reason = readErrorReason(error);
     expect(reason?.cause).toMatch(/demasiado grandes/i);

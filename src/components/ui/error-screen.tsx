@@ -7,6 +7,9 @@ import { Card } from './card';
 
 const ERROR_DIGEST_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 
+/** Digest de producción de Next para `Body exceeded 1 MB limit` (límite por defecto). */
+const BODY_LIMIT_DIGESTS = new Set(['1373561566']);
+
 const BODY_LIMIT_PATTERN =
   /(body exceeded|bodysizelimit|payload too large|request entity too large|entity too large|failed to parse body|body size limit|exceeded .{0,20}limit|\b413\b)/i;
 const CHUNK_LOAD_PATTERN =
@@ -48,9 +51,11 @@ export function readErrorReason(error: unknown): ErrorReason | null {
   const name = readText(error, 'name') ?? '';
   const message = readText(error, 'message') ?? '';
   const status = readProperty(error, 'status');
+  const digest = readErrorDigest(error);
 
   if (
     status === 413 ||
+    (digest !== null && BODY_LIMIT_DIGESTS.has(digest)) ||
     (name === 'PayloadTooLargeError' && BODY_LIMIT_PATTERN.test(name)) ||
     BODY_LIMIT_PATTERN.test(message)
   ) {

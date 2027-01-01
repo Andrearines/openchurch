@@ -35,6 +35,8 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/scripts ./scripts
+# next start vuelve a leer next.config.*; sin este archivo, bodySizeLimit cae al default de 1 MB.
+COPY --from=builder /app/next.config.ts ./next.config.ts
 
 RUN chmod +x ./scripts/start.sh
 

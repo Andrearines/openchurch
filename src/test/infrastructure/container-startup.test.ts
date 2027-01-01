@@ -185,10 +185,12 @@ describe('scripts/start.sh static contract', () => {
 });
 
 describe('Docker startup contract', () => {
-  it('copies prisma and scripts into the runner image and uses start.sh as CMD', () => {
+  it('copies prisma, scripts and next.config.ts into the runner image and uses start.sh as CMD', () => {
     const dockerfile = fs.readFileSync(DOCKERFILE, 'utf8');
     expect(dockerfile).toContain('COPY --from=builder /app/prisma ./prisma');
     expect(dockerfile).toContain('COPY --from=builder /app/scripts ./scripts');
+    // Sin next.config.ts en el runner, next start usa el bodySizeLimit por defecto (1 MB).
+    expect(dockerfile).toContain('COPY --from=builder /app/next.config.ts ./next.config.ts');
     expect(dockerfile).toContain('chmod +x ./scripts/start.sh');
     expect(dockerfile).toContain('CMD ["sh", "./scripts/start.sh"]');
   });
